@@ -102,8 +102,6 @@ img{max-width:100%;}
 .hero-bg video{width:100%;height:100%;object-fit:cover;display:block;}
 .hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(22,12,10,.62) 0%,rgba(22,12,10,.14) 26%,rgba(22,12,10,.24) 48%,rgba(22,12,10,.70) 74%,rgba(22,12,10,.90) 100%);}
 .hero-inner{position:relative;z-index:2;max-width:1360px;margin:0 auto;width:100%;padding:112px clamp(20px,4vw,56px) clamp(28px,5.5vh,60px);text-align:left;pointer-events:none;}
-.hero-eyebrow{display:flex;align-items:center;gap:14px;text-transform:uppercase;letter-spacing:.28em;font-size:11.5px;font-weight:700;color:#e6cfb3;margin:0 0 clamp(10px,2vh,20px);}
-.hero-eyebrow::before{content:"";flex:none;width:44px;height:1px;background:currentColor;}
 .hero-title{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;color:#fff;font-size:min(14.2vw,28vh,192px);line-height:.92;letter-spacing:-.012em;margin:0 0 0 -.03em;white-space:nowrap;}
 .hero-title .w{display:inline-block;}
 .hero-title .amp{font-style:italic;font-weight:500;color:#f2a3b3;padding:0 .04em;}
@@ -119,16 +117,13 @@ img{max-width:100%;}
 .hero-btn:active{transform:scale(.96);}
 .hero-inner>*{animation:heroIn .9s cubic-bezier(.2,.7,.2,1) both;}
 .hero-inner>:nth-child(1){animation-delay:.1s;}
-.hero-inner>:nth-child(2){animation-delay:.2s;}
-.hero-inner>:nth-child(3){animation-delay:.35s;}
+.hero-inner>:nth-child(2){animation-delay:.25s;}
 @keyframes heroIn{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
 @media(prefers-reduced-motion:reduce){.hero-inner>*{animation:none;}}
 @media(max-width:900px){
   .hero-foot{flex-direction:column;align-items:flex-start;}
 }
 @media(max-width:600px){
-  .hero-eyebrow{font-size:10px;letter-spacing:.2em;gap:10px;}
-  .hero-eyebrow::before{width:24px;}
   .hero-title{font-size:min(27vw,15vh);line-height:.9;white-space:normal;}
   .hero-title .w{display:block;white-space:nowrap;}
   .hero-btns{flex-direction:column;width:100%;}
@@ -323,7 +318,6 @@ img{max-width:100%;}
     </div>
     <div class="hero-shade"></div>
     <div class="hero-inner" data-reveal-skip>
-      <p class="hero-eyebrow">Artisan Italian Bakery · Melbourne</p>
       <h1 class="hero-title"><span class="w">Ferretti</span> <span class="w"><span class="amp">&amp;</span> Figlia</span></h1>
       <div class="hero-foot">
         <p class="hero-tag">Sourdough, pastries, and Italian tradition, baked fresh in Melbourne since&nbsp;1996.</p>
