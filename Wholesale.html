@@ -22,6 +22,7 @@
   --sb-green:#463239; --accent:#ED6B86; --accent-deep:#D6516C;
   --house:#463239; --uplift:#C6AD94; --green-light:#7FB285; --gold:#C6AD94;
   --nav-green:#4F8A64;
+  --gutter:clamp(16px,2vw,32px);
   --ink:rgba(70,50,57,.92); --ink-soft:rgba(70,50,57,.60);
   --white-soft:rgba(255,255,255,.70); --input-border:#d6dbde;
   --serif:'Lora',Georgia,serif; --sans:'Manrope',system-ui,sans-serif;
@@ -42,10 +43,8 @@ input,select,textarea{font-family:var(--sans);letter-spacing:-.01em;}
 /* Header: clear over the hero, cream once you scroll */
 .site-header{position:fixed;top:0;left:0;right:0;z-index:50;border-bottom:1px solid transparent;transition:background .35s ease,border-color .35s ease,box-shadow .35s ease;}
 .site-header.is-solid,.site-header:has(.mobile-menu.open){background:rgba(252,239,236,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:rgba(70,50,57,.10);box-shadow:0 10px 30px -18px rgba(70,50,57,.35);}
-.nav-inner{max-width:1360px;margin:0 auto;padding:14px clamp(20px,4vw,56px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;position:relative;transition:padding .35s ease;}
-.nav-inner::after{content:"";position:absolute;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:-1px;height:1px;background:rgba(255,255,255,.22);transition:opacity .35s ease;}
+.nav-inner{padding:14px var(--gutter);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;position:relative;transition:padding .35s ease;}
 .is-solid .nav-inner{padding-top:8px;padding-bottom:8px;}
-.is-solid .nav-inner::after{opacity:0;}
 .nav-logo{grid-column:2;grid-row:1;display:block;line-height:0;}
 .nav-logo img{height:72px;width:auto;display:block;filter:brightness(0) invert(1);transition:height .35s ease,filter .35s ease;}
 .is-solid .nav-logo img{height:54px;filter:none;}
@@ -53,7 +52,7 @@ input,select,textarea{font-family:var(--sans);letter-spacing:-.01em;}
 .nav-links{grid-row:1;display:flex;align-items:center;gap:clamp(24px,3vw,48px);}
 .nav-left{grid-column:1;justify-content:flex-start;}
 .nav-right{grid-column:3;justify-content:flex-end;}
-.nav-links a{position:relative;font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;color:#fff;padding:10px 0;transition:color .25s ease;}
+.nav-links a{position:relative;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#fff;padding:10px 0;transition:color .25s ease;}
 .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s ease;}
 .nav-links a:hover{color:#fff;}
 .nav-links a:hover::after,.nav-links a:focus-visible::after{transform:scaleX(1);}
@@ -68,7 +67,7 @@ input,select,textarea{font-family:var(--sans);letter-spacing:-.01em;}
 .hamburger span{width:26px;height:1.5px;background:#fff;display:block;border-radius:2px;transition:background .25s ease;}
 .hamburger span:last-child{width:18px;}
 .is-solid .hamburger span,.site-header:has(.mobile-menu.open) .hamburger span{background:var(--house);}
-.mobile-menu{display:none;flex-direction:column;padding:4px clamp(20px,4vw,56px) 20px;max-height:calc(100dvh - 80px);overflow-y:auto;}
+.mobile-menu{display:none;flex-direction:column;padding:4px var(--gutter) 20px;max-height:calc(100dvh - 80px);overflow-y:auto;}
 .mobile-menu.open{display:flex;}
 .mobile-menu a{font-family:'Cormorant Garamond',Georgia,serif;font-size:25px;font-weight:600;color:var(--house);padding:11px 0;border-bottom:1px solid rgba(70,50,57,.12);}
 .mobile-menu a.hl,.mobile-menu a.cta{color:var(--accent-deep);}
@@ -87,7 +86,7 @@ input,select,textarea{font-family:var(--sans);letter-spacing:-.01em;}
 
 /* ---------- Hero ---------- */
 .hero{background:var(--sb-green);}
-.hero-inner{max-width:1280px;margin:0 auto;padding:clamp(120px,15vw,160px) clamp(16px,4vw,40px) clamp(40px,6vw,88px);display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(28px,4vw,60px);align-items:center;}
+.hero-inner{padding:clamp(112px,10vw,128px) var(--gutter) clamp(32px,4vw,56px);display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(28px,4vw,60px);align-items:center;}
 .eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:10.4px;font-weight:700;margin:0 0 16px;}
 .hero-eyebrow{letter-spacing:.15em;font-size:10.4px;font-weight:700;color:var(--green-light);margin:0 0 18px;text-transform:uppercase;}
 .hero-title{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.8vw,57.6px);line-height:1.03;margin:0 0 22px;color:#fff;text-wrap:balance;text-align:left;}
@@ -97,9 +96,10 @@ input,select,textarea{font-family:var(--sans);letter-spacing:-.01em;}
 .hero-cta:active{transform:scale(.95);}
 .hero-media{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;box-shadow:var(--shadow-card);background:var(--ceramic);}
 .hero-media video{width:100%;height:100%;object-fit:cover;display:block;}
+@media(min-width:700px){.hero-media{aspect-ratio:auto;height:clamp(380px,76vh,760px);}}
 
 /* ---------- Supply ---------- */
-.section-inner{max-width:1280px;margin:0 auto;padding:clamp(48px,6vw,96px) clamp(16px,4vw,40px);}
+.section-inner{padding:clamp(48px,6vw,96px) var(--gutter);}
 .sec-head{max-width:600px;margin:0 0 clamp(32px,4vw,52px);}
 .sec-head .eyebrow{color:var(--accent);letter-spacing:.14em;}
 .h2{font-family:var(--serif);font-weight:600;font-size:clamp(24px,3.2vw,38.4px);line-height:1.06;margin:0;color:var(--sb-green);text-wrap:balance;}
@@ -142,7 +142,8 @@ input,select,textarea{font-family:var(--sans);letter-spacing:-.01em;}
 
 /* ---------- Enquiry ---------- */
 .enquiry{background-color:var(--canvas);background-image:linear-gradient(180deg,rgba(252,239,236,.85),rgba(252,239,236,.85)),url('assets/story-bg.jpg');background-size:auto,480px auto;background-repeat:repeat,repeat;scroll-margin-top:90px;}
-.enq-inner{max-width:820px;margin:0 auto;padding:clamp(48px,7vw,104px) clamp(16px,4vw,40px);}
+.enq-inner{padding:clamp(48px,7vw,104px) var(--gutter);}
+@media(min-width:1000px){.enq-inner{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--gutter);align-items:center;}.enq-inner .enq-head{margin:0;}}
 .enq-head{text-align:center;margin:0 0 clamp(28px,4vw,44px);}
 .enq-head .eyebrow{color:var(--accent);}
 .enq-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(25.6px,3.6vw,43.2px);line-height:1.05;margin:0 0 14px;color:var(--sb-green);text-wrap:balance;}
@@ -173,8 +174,10 @@ input,select,textarea{font-family:var(--sans);letter-spacing:-.01em;}
 
 /* ---------- Footer ---------- */
 .ff-foot{background:#463239;color:#fff;font-family:var(--sans);letter-spacing:-.01em;}
-.ff-foot-inner{max-width:1280px;margin:0 auto;padding:clamp(48px,6vw,84px) clamp(16px,4vw,40px) 0;}
-.ff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:clamp(28px,4vw,56px);}
+.ff-foot-inner{padding:clamp(48px,6vw,84px) var(--gutter) 0;}
+.ff-grid{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:clamp(28px,4vw,56px);}
+@media(max-width:900px){.ff-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:460px){.ff-grid{grid-template-columns:minmax(0,1fr);}}
 .ff-brand{grid-column:1/-1;}
 .ff-brand img{height:82px;width:auto;display:block;margin:0 auto;filter:brightness(0) invert(1);opacity:.9;}
 .ff-brand p{font-family:var(--serif);font-style:italic;font-weight:500;font-size:16px;line-height:1.45;color:var(--white-soft);margin:18px 0 0;text-align:center;}
@@ -206,15 +209,15 @@ input,select,textarea{font-family:var(--sans);letter-spacing:-.01em;}
   <div class="nav-bar" data-nav-bar>
     <div class="nav-inner">
       <nav class="nav-links nav-left" aria-label="Primary">
-        <a href="index.html#story">Our Story</a>
-        <a href="index.html#what">What We Make</a>
+        <a href="index.html#story">Story</a>
+        <a href="index.html#what">Menu</a>
       </nav>
       <a href="index.html#top" class="nav-logo" aria-label="Ferretti &amp; Figlia — home">
         <img src="assets/logo-trimmed.png" alt="Ferretti &amp; Figlia">
       </a>
       <nav class="nav-links nav-right" aria-label="More">
-        <a href="Wholesale.html">Wholesale &amp; Catering</a>
-        <a href="index.html#locations">Visit Us</a>
+        <a href="Wholesale.html">Wholesale</a>
+        <a href="index.html#locations">Visit</a>
       </nav>
       <div class="nav-mobile">
         <a href="#enquiry" class="enquire-btn">Enquire</a>
@@ -224,10 +227,10 @@ input,select,textarea{font-family:var(--sans);letter-spacing:-.01em;}
       </div>
     </div>
     <nav class="mobile-menu" data-mobile-menu aria-label="Mobile">
-      <a href="index.html#story" data-menu-close>Our Story</a>
-      <a href="index.html#what" data-menu-close>What We Make</a>
-      <a href="Wholesale.html" data-menu-close>Wholesale &amp; Catering</a>
-      <a href="index.html#locations" data-menu-close>Visit Us</a>
+      <a href="index.html#story" data-menu-close>Story</a>
+      <a href="index.html#what" data-menu-close>Menu</a>
+      <a href="Wholesale.html" data-menu-close>Wholesale</a>
+      <a href="index.html#locations" data-menu-close>Visit</a>
       <a href="#enquiry" class="cta" data-menu-close>Start an enquiry</a>
     </nav>
   </div>
