@@ -102,27 +102,16 @@ img{max-width:100%;}
 .hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:
   linear-gradient(180deg,rgba(20,12,10,.38) 0%,rgba(20,12,10,.20) 7%,rgba(20,12,10,.07) 14%,rgba(20,12,10,0) 22%),
   linear-gradient(0deg,rgba(20,12,10,.58) 0%,rgba(20,12,10,.36) 14%,rgba(20,12,10,.14) 26%,rgba(20,12,10,.04) 34%,rgba(20,12,10,0) 42%);}
-.hero-logo{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:96px var(--gutter) 140px;pointer-events:none;animation:heroIn .9s .1s cubic-bezier(.2,.7,.2,1) both;}
+.hero-logo{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:80px var(--gutter);pointer-events:none;animation:heroIn .9s .1s cubic-bezier(.2,.7,.2,1) both;}
 .hero-logo img{width:clamp(280px,46vw,760px);max-height:100%;height:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 22px rgba(20,12,10,.35));}
-.hero-inner{position:relative;z-index:2;width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:16px 40px;padding:112px var(--gutter) clamp(22px,4vh,40px);pointer-events:none;animation:heroIn .9s .15s cubic-bezier(.2,.7,.2,1) both;}
-.hero-title{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;color:#fff;font-size:clamp(52px,8vw,128px);line-height:.9;letter-spacing:-.01em;margin:0 0 0 -.03em;white-space:nowrap;text-shadow:0 2px 30px rgba(20,12,10,.35);}
-.hero-title .w{display:inline-block;}
-.hero-tag{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(17px,1.5vw,22px);line-height:1.35;color:#fff;max-width:26ch;margin:0;text-align:right;text-wrap:balance;font-variant-numeric:lining-nums;text-shadow:0 1px 14px rgba(20,12,10,.6);}
 @keyframes heroIn{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:none;}}
-@media(prefers-reduced-motion:reduce){.hero-inner,.hero-logo{animation:none;}}
-@media(max-width:900px){
-  .hero-inner{flex-direction:column;align-items:flex-start;}
-  .hero-tag{text-align:left;}
-}
+@media(prefers-reduced-motion:reduce){.hero-logo{animation:none;}}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
 @media(max-width:600px){
   .hero-logo img{width:min(88vw,360px);}
-  .hero-title{font-size:min(21vw,13vh);white-space:normal;}
-  .hero-title .w{display:block;white-space:nowrap;}
 }
 @media(max-height:500px) and (orientation:landscape){
-  .hero-inner{flex-direction:row;align-items:flex-end;padding-top:70px;padding-bottom:16px;}
-  .hero-title{font-size:min(8vw,18vh);}
-  .hero-tag{text-align:right;font-size:16px;}
+  .hero-logo{padding-top:56px;padding-bottom:16px;}
 }
 
 .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:10.4px;font-weight:700;color:var(--accent);margin:0 0 16px;}
@@ -276,11 +265,8 @@ img{max-width:100%;}
     </div>
     <div class="hero-shade"></div>
     <div class="hero-logo" data-reveal-skip>
+      <h1 class="vh">Ferretti &amp; Figlia</h1>
       <img src="assets/logo-ff-white.png" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817">
-    </div>
-    <div class="hero-inner" data-reveal-skip>
-      <h1 class="hero-title"><span class="w">Ferretti</span> <span class="w">&amp; Figlia</span></h1>
-      <p class="hero-tag">Sourdough, pastries, and Italian tradition, baked fresh in Melbourne since&nbsp;1996.</p>
     </div>
   </section>
 
