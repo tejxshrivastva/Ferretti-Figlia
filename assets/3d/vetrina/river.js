@@ -18,8 +18,8 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 const frac = x => x - Math.floor(x);
 
 // One line of thought that stays for the whole river: a long line, ONE short word set huge in the middle, a long line.
-const TEXT = ['EVERYTHING GOOD TAKES', 'TIME', 'AND A LOT OF BUTTER'];
-const TEXT_NARROW = ['EVERYTHING', 'GOOD TAKES', 'TIME', 'AND A LOT', 'OF BUTTER'];   // the same words, broken up for a tall phone screen
+const TEXT = ['DON’T FORGET TO', 'TREAT YOURSELF', 'TO SOMETHING GOOD TODAY'];
+const TEXT_NARROW = ['DON’T FORGET', 'TO TREAT', 'YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // the same words, broken up for a tall phone screen
 
 // The order the dishes ride in. Not by counter: every group on screen is a mix, with the prettiest pieces (the pastries) spread evenly
 // so the opening screen, the closing screen and everything between all look their best. Pastries sit at 0, 3, 7, 11, 15 and 20.
