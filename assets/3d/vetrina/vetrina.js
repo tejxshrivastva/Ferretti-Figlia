@@ -1,12 +1,12 @@
-// La Vetrina: every dish in a list on the left, and on the right the plates of one counter
-// laid out in a semicircle, drawn straight onto the page (transparent canvas).
-// One plate at a time comes forward and turns. After about five seconds the next one does,
-// and when a counter runs out the semicircle changes to the next counter.
-// Food is a child of the plate, so it can never leave it.
+// La Vetrina: one dish at a time, big, turning on its own (no plate), with the previous and next dish
+// peeking in from either side. Every few seconds the ring travels on (the dishes swing round in 3D, spinning),
+// and four thin textbook-style label lines point at the food with little facts.
+// The dish list and counter tabs live on the left.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CATS, DISHES, FEATURED } from './vetrina-data.js?v=3';
+import { NOTES } from './vetrina-notes.js?v=1';
+import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=2';
 
 const root = document.getElementById('vetrina');
 if (root) init();
@@ -14,378 +14,268 @@ if (root) init();
 function init() {
   const BASE = new URL('../', import.meta.url).href; // the 3d/ folder
   const N = DISHES.length;
-  const TAU = Math.PI * 2;
-  const rad = THREE.MathUtils.degToRad;
-  const clamp = THREE.MathUtils.clamp;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = s => root.querySelector(s);
   const stage = $('[data-vt-stage]');
+  const tabsEl = $('[data-vt-tabs]');
   const listEl = $('[data-vt-list]');
+  const nameEl = $('[data-vt-name]');
+  const numEl = $('[data-vt-num]');
+  const countEl = $('[data-vt-count]');
   const statusEl = $('[data-vt-status]');
   const hintEl = $('[data-vt-hint]');
-  const catEl = $('[data-vt-cat]');
+  const openEl = $('[data-vt-open]');
+  const linesEl = $('[data-vt-lines]');
+  const callsEl = $('[data-vt-calls]');
+  const tickEl = $('[data-vt-tick]');
+  const playEl = $('[data-vt-play]');
 
-  const DWELL = 5000;      // how long one plate stays in front
-  const HOLD_AFTER = 9000; // after you pick something, wait this long before auto-play resumes
+  const DWELL = 5500;       // how long one dish stays in front
+  const HOLD_AFTER = 9000;  // after you pick something, wait before auto-play resumes
+  const TARGET = 2.7;       // the dish's longest side, in world units
+    const STEP = 0.55;        // how far round the ring one place is (radians)
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   DISHES.forEach(d => { d.slug = slugify(d.name); });
-
-  /* ---------------- The list ---------------- */
+  const wrap = a => ((a % N) + N) % N;
+  const diff = (m, c) => { let x = wrap(m - c); if (x > N / 2) x -= N; return x; };
   const catIdx = key => DISHES.map((d, i) => d.cat === key ? i : -1).filter(i => i >= 0);
-  const groupHTML = c => '<div class="vt-group"><p class="vt-gh"><b>' + esc(c.label) + '</b><span>' + esc(c.en) + '</span></p><ul>' +
-    catIdx(c.key).map(i => '<li><button type="button" class="vt-item" data-i="' + i + '" aria-current="false"><span class="no">' + pad(i + 1) + '</span><span class="nm">' + esc(DISHES[i].name) + '</span></button></li>').join('') +
-    '</ul></div>';
-  const byKey = k => CATS.find(c => c.key === k);
-  listEl.innerHTML =
-    '<div class="vt-col">' + groupHTML(byKey('pasticceria')) + groupHTML(byKey('speciali')) + '</div>' +
-    '<div class="vt-col">' + groupHTML(byKey('torte')) + groupHTML(byKey('cucina')) + '</div>';
-  const items = [...listEl.querySelectorAll('.vt-item')];
+  const catOf = i => CATS.find(c => c.key === DISHES[i].cat);
+  // two balanced lines for the giant name
+  const splitName = s => {
+    const w = s.split(' ');
+    if (w.length < 2) return [s];
+    let best = 1, bd = 1e9;
+    for (let k = 1; k < w.length; k++) { const a = w.slice(0, k).join(' ').length, b = w.slice(k).join(' ').length; if (Math.abs(a - b) < bd) { bd = Math.abs(a - b); best = k; } }
+    return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
+  };
+
+  /* ---------------- The left panel ---------------- */
+  tabsEl.innerHTML = CATS.map(c => '<button type="button" class="vt-tab" data-cat="' + c.key + '" aria-pressed="false">' + esc(c.label) + '<sup>' + catIdx(c.key).length + '</sup></button>').join('');
+  tickEl.innerHTML = '<div class="vt-tick-in">' + [0, 1].map(() => '<span>' + DISHES.map(d => esc(d.dish).toUpperCase()).join(' <i>✦</i> ') + ' <i>✦</i> </span>').join('') + '</div>';
 
   let cur = FEATURED >= 0 ? FEATURED : 0;
-  let catKey = DISHES[cur].cat;
+  let catKey = '';
   let activeSince = performance.now();
   let lastInteract = -1e9;
   let hovering = false;
+  let paused = false;
+  let items = [];
 
+  function buildList(key) {
+    catKey = key;
+    listEl.innerHTML = catIdx(key).map(i => '<li><button type="button" class="vt-item" data-i="' + i + '" aria-current="false"><span class="no">' + pad(i + 1) + '</span><span class="nm">' + esc(DISHES[i].name) + '</span><span class="it">' + esc(DISHES[i].dish) + '</span><span class="go" aria-hidden="true">→</span></button></li>').join('');
+    items = [...listEl.querySelectorAll('.vt-item')];
+    tabsEl.querySelectorAll('.vt-tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === key));
+    listEl.classList.remove('is-in'); void listEl.offsetWidth; listEl.classList.add('is-in');
+  }
   function markActive() {
+    if (DISHES[cur].cat !== catKey) buildList(DISHES[cur].cat);
     items.forEach(b => {
       const on = +b.dataset.i === cur;
       b.setAttribute('aria-current', on);
       if (!on) b.style.removeProperty('--p');
     });
-  }
-  markActive();
-
-  function select(i, byUser) {
-    i = ((i % N) + N) % N;
-    if (byUser) lastInteract = performance.now();
-    if (i === cur) return;
-    cur = i;
-    activeSince = performance.now();
-    markActive();
-    if (DISHES[i].cat !== catKey) buildCategory(DISHES[i].cat);
-    kick();
+    countEl.innerHTML = '<b>' + pad(cur + 1) + '</b> / ' + N;
   }
 
-  listEl.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i, true); });
-  listEl.addEventListener('pointerenter', () => { hovering = true; });
-  listEl.addEventListener('pointerleave', () => { hovering = false; activeSince = Math.max(activeSince, performance.now() - DWELL * 0.4); });
+  const d0 = DISHES[cur];
+  function setHead() {
+    const d = DISHES[cur];
+    const lines = splitName(d.name);
+    nameEl.innerHTML = lines.map(l => '<span>' + esc(l) + '</span>').join('');
+    const longest = Math.max(...lines.map(l => l.length));
+    nameEl.dataset.chars = longest;
+    numEl.textContent = pad(cur + 1);
+    openEl.href = '#/product/' + d.slug;
+    openEl.querySelector('span').textContent = d.dish;
+    fitName();
+    stage.classList.remove('is-swap'); void stage.offsetWidth; stage.classList.add('is-swap');
+  }
+  function fitName() {
+    const w = stage.clientWidth || 800;
+    const chars = +nameEl.dataset.chars || 10;
+    nameEl.style.fontSize = Math.round(clamp(w * 0.94 / (chars * 0.5), 40, w * 0.26)) + 'px';
+  }
 
   /* ---------------- 3D ---------------- */
   let started = false, ready = false, visible = false, raf = 0;
-  let renderer, scene, camera, plateProto, PLATE_TOP = 0.03, shadowGeo, shadowTex, foodShadowGeo, foodShadowMat;
-  const cache = new Map();      // dish index -> parsed GLB
-  const loader = new GLTFLoader();
-  let servings = [];            // the plates on the table now (current counter)
-  let dying = [];               // plates of the previous counter, shrinking away
-  let layoutInfo = { R: 3.4, thMax: rad(70), n: 1 };
-  let buildToken = 0, statusTimer = 0;
-  const view = { d: 13, elev: rad(56), lookY: 0.2, lookZ: -1.6 };
-  const drag = { down: false, on: false, id: 0, x: 0, y: 0, x0: 0, y0: 0, t: 0, t0: 0, vel: 0, sv: null };
-  let hintGone = false;
+  let renderer, scene, camera, blobMat, blobGeo, lemon;
+  const view = { d: 10, elev: rad(9), pw: 500, cx: 0, cy: 0, w: 1, h: 1 };
+  const inst = new Map();   // dish index -> instance on the ring
+  let statusTimer = 0, token = 0, hintGone = false;
+  const drag = { down: false, on: false, id: 0, x0: 0, y0: 0, x: 0, t: 0, t0: 0, vel: 0, sv: null };
 
   function setStatus(t) { statusEl.textContent = t || ''; statusEl.classList.toggle('is-on', !!t); }
 
-  function contactShadowTexture() {
-    const S = 256, c = document.createElement('canvas');
-    c.width = c.height = S;
-    const g = c.getContext('2d');
-    const grd = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-    grd.addColorStop(0, 'rgba(0,0,0,0.62)'); grd.addColorStop(0.55, 'rgba(0,0,0,0.38)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = grd; g.fillRect(0, 0, S, S);
-    return new THREE.CanvasTexture(c);
-  }
-  function prepMeshes(obj, envI) {
-    obj.traverse(o => {
-      if (!o.isMesh) return;
-      o.castShadow = true; o.receiveShadow = true;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      mats.forEach(m => { if ('envMapIntensity' in m) m.envMapIntensity = envI; });
-    });
-  }
-  // Up to eight plates on screen at once: keep their textures small.
-  function shrinkTextures(obj, max) {
-    const done = new Set();
-    obj.traverse(o => {
-      if (!o.isMesh) return;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      mats.forEach(m => ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'].forEach(k => {
-        const t = m[k];
-        if (!t || done.has(t)) return;
-        done.add(t);
-        const img = t.image;
-        if (!img || !img.width || Math.max(img.width, img.height) <= max) return;
-        const f = max / Math.max(img.width, img.height);
-        const c = document.createElement('canvas');
-        c.width = Math.round(img.width * f); c.height = Math.round(img.height * f);
-        const g = c.getContext('2d');
-        g.imageSmoothingQuality = 'high';
-        g.drawImage(img, 0, 0, c.width, c.height);
-        if (img.close) img.close();
-        t.image = c; t.needsUpdate = true;
-      }));
-    });
-  }
-  function uploadTextures(obj) {
-    obj.traverse(o => {
-      if (!o.isMesh) return;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      mats.forEach(m => ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'].forEach(k => { if (m[k]) renderer.initTexture(m[k]); }));
-    });
-  }
-  function disposeObj(obj) {
-    obj.traverse(o => {
-      if (!o.isMesh) return;
-      o.geometry.dispose();
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      mats.forEach(m => { Object.values(m).forEach(v => { if (v && v.isTexture) v.dispose(); }); m.dispose(); });
-    });
-  }
-
-  function getDish(i) {
-    const hit = cache.get(i);
-    if (hit) { hit.used = performance.now(); return hit.promise; }
-    const d = DISHES[i];
-    const entry = { used: performance.now(), scene: null };
-    entry.promise = loader.loadAsync(BASE + d.model).then(g => {
-      const sc = g.scene;
-      prepMeshes(sc, 0.6);
-      shrinkTextures(sc, 768);
-      sc.updateMatrixWorld(true);
-      // measure the dish the way it will sit on the plate (some are laid on their side)
-      const probe = new THREE.Group();
-      probe.add(sc.clone(true));
-      if (d.rot) probe.rotation.set(d.rot[0], d.rot[1], d.rot[2]);
-      probe.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(probe, !!d.rot);
-      const size = box.getSize(new THREE.Vector3());
-      entry.box = box; entry.size = size; entry.center = box.getCenter(new THREE.Vector3());
-      entry.maxDim = Math.max(size.x, size.y, size.z);
-      uploadTextures(sc);
-      entry.scene = sc;
-      return entry;
-    });
-    entry.promise.catch(() => cache.delete(i));
-    cache.set(i, entry);
-    return entry.promise;
-  }
-  function evict() {
-    const keep = new Set(catIdx(catKey));
-    const next = CATS[(CATS.findIndex(c => c.key === catKey) + 1) % CATS.length];
-    catIdx(next.key).forEach(i => keep.add(i));
-    [...cache.entries()].forEach(([i, e]) => {
-      if (keep.has(i) || !e.scene) return;
-      disposeObj(e.scene);
-      cache.delete(i);
-    });
-  }
-
-  function makeServing(i, entry, slot) {
-    const d = DISHES[i];
-    const group = new THREE.Group();
-    const spin = new THREE.Group();
-    group.add(spin);
-    spin.add(plateProto.clone(true));
-    const holder = new THREE.Group();
-    const s = d.size / entry.maxDim;
-    const rg = new THREE.Group();
-    rg.add(entry.scene.clone(true));
-    if (d.rot) rg.rotation.set(d.rot[0], d.rot[1], d.rot[2]);
-    holder.add(rg);
-    holder.scale.setScalar(s);
-    holder.position.set(-entry.center.x * s, PLATE_TOP - entry.box.min.y * s - (d.sink || 0.008) * d.size, -entry.center.z * s);
-    spin.add(holder);
-    // a soft dark patch under the food, on the plate: this is what makes it look like it rests there
-    const rest = new THREE.Mesh(foodShadowGeo, foodShadowMat);
-    rest.rotation.x = -Math.PI / 2;
-    rest.scale.set(entry.size.x * s * 1.18, entry.size.z * s * 1.18, 1);
-    rest.position.y = PLATE_TOP + 0.003;
-    rest.renderOrder = 2;
-    spin.add(rest);
-    const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
-    const shadow = new THREE.Mesh(shadowGeo, shadowMat);
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.renderOrder = 1;
-    scene.add(group, shadow);
-    const sv = { i, group, spin, shadow, shadowMat, slot, user: 0, act: 0, born: performance.now(), die: 0, kill: false, cx: 0, cy: 0, cz: 0, cr: 1 };
-    return sv;
-  }
-  function removeServing(sv) { scene.remove(sv.group, sv.shadow); sv.shadowMat.dispose(); }
-
-  // Where do the plates of a counter go? Evenly along a semicircle that opens towards the viewer.
-  function arc(n) {
-    const step = n > 1 ? Math.min(rad(42), rad(180) / (n - 1)) : 0;
-    const thMax = step * (n - 1) / 2;
-    const sc = 0.82;
-    const R = n > 1 ? clamp(1.7 / (2 * Math.sin(step / 2)), 2.3, 4.8) : 2;
-    const slots = [];
-    for (let k = 0; k < n; k++) {
-      const th = (k - (n - 1) / 2) * step;
-      slots.push({ th, sc });
-    }
-    return { R, thMax, n, slots, sc };
-  }
-
-  async function buildCategory(key) {
-    const token = ++buildToken;
-    catKey = key;
-    const idxs = catIdx(key);
-    // the old plates shrink away
-    servings.forEach(sv => { sv.die = performance.now(); dying.push(sv); });
-    servings = [];
-    const a = arc(idxs.length);
-    layoutInfo = a;
-    catEl.style.opacity = 0;
-    setTimeout(() => { if (token === buildToken) { catEl.textContent = byKey(key).label; catEl.style.opacity = 1; } }, 220);
-    fit();
-    let done = 0;
-    clearTimeout(statusTimer);
-    statusTimer = setTimeout(() => { if (token === buildToken && done < idxs.length) setStatus('Plating'); }, 300);
-    await Promise.all(idxs.map((i, k) => getDish(i).then(entry => {
-      if (token !== buildToken) return;
-      const sv = makeServing(i, entry, a.slots[k]);
-      sv.born = performance.now() + 120 * k;
-      servings.push(sv);
-      done++;
-      kick();
-    }).catch(() => {})));
-    if (token !== buildToken) return;
-    clearTimeout(statusTimer); setStatus('');
-    evict();
-    // warm up the next counter while this one plays
-    const next = CATS[(CATS.findIndex(c => c.key === key) + 1) % CATS.length];
-    setTimeout(() => { if (token === buildToken) catIdx(next.key).forEach(i => getDish(i).catch(() => {})); }, 2500);
-  }
-
-  // The plates of counters with few items are bigger: fit the camera to the arc.
-  function fit() {
+  function layout() {
     if (!renderer) return;
     const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const tanH = Math.tan(rad(camera.fov / 2));
-    const a = layoutInfo;
-    const halfW = a.R * Math.sin(a.thMax) + 1.25 * a.sc + 0.7;
-    const dW = (halfW * 2) / (2 * tanH * camera.aspect);
-    const depth = a.R * (1 - Math.cos(a.thMax)) + 2.6 * a.sc;
-    const dH = (depth * Math.sin(view.elev) + 1.9 + 0.9 * Math.cos(view.elev)) / (2 * tanH * 0.92);
-    view.d = clamp(Math.max(dW, dH), 4.5, 30);
-    view.lookZ = -a.R * (1 - Math.cos(a.thMax) * 0.5) * 0.55 - 0.1;
+    const wide = w >= 700;
+    // the dish should be BIG: most of the stage
+    const pw = wide ? Math.min(0.6 * w, 0.76 * h) : Math.min(0.8 * w, 0.6 * h);
+    view.pw = pw; view.w = w; view.h = h;
+    view.d = clamp(TARGET / ((pw / w) * 2 * tanH * camera.aspect), 3, 40);
+    const raise = Math.round(h * (wide ? 0.05 : 0.03));
+    camera.setViewOffset(w, h, 0, raise, w, h);
     camera.updateProjectionMatrix();
+    view.cx = w / 2; view.cy = h / 2 - raise;
+    if (scene.fog) { scene.fog.near = view.d - 0.1; scene.fog.far = view.d + 1.9; }
+    fitName();
+    placeCalls();
     kick();
   }
 
-  // One plate's pose: on its spot of the arc, or pushed forward, lifted and turning when it is the one.
-  function place(sv, now, dt, isCur, holdSpin) {
-    let e = clamp((now - sv.born) / 1000, 0, 1);
-    e = 1 - Math.pow(1 - e, 3);
-    let k = 1;
-    if (sv.die) { const l = clamp((now - sv.die) / 380, 0, 1); k = 1 - l * l; if (l >= 1) sv.kill = true; }
-    sv.act += ((isCur ? 1 : 0) - sv.act) * Math.min(1, dt * (reduced ? 40 : 5));
-    const act = sv.act;
-    const { R, th, sc } = { R: layoutInfo.R, th: sv.slot.th, sc: sv.slot.sc };
-    const rr = R - 0.7 * act;
-    const x = rr * Math.sin(th);
-    const z = -rr * Math.cos(th) * 1.0;
-    const y = 0.22 * act + (1 - e) * 0.9;
-    const s = sc * (1 + 0.42 * act) * (0.82 + 0.18 * e) * k;
-    sv.group.position.set(x, y, z);
-    sv.group.scale.setScalar(Math.max(0.001, s));
-    sv.shadow.position.set(x, 0.004, z);
-    sv.shadow.scale.setScalar(Math.max(0.001, s * (1 + y * 0.25) * (0.55 + 0.45 * e)));
-    sv.shadowMat.opacity = clamp(1 - y * 0.5, 0, 1) * e * k;
-    // the one in front turns; the others turn back to face the viewer
-    if (isCur && !holdSpin && !reduced) sv.user += 0.95 * dt;
-    else if (!(drag.on && drag.sv === sv)) {
-      sv.user += sv.vel ? sv.vel * dt : 0;
-      sv.vel = (sv.vel || 0) * Math.pow(0.07, dt);
-      if (!isCur) sv.user += (Math.round(sv.user / TAU) * TAU - sv.user) * Math.min(1, dt * 2.2);
-    }
-    sv.spin.rotation.y = sv.user + th * 0.0;
-    sv.cx = x; sv.cy = y + 0.4 * s; sv.cz = z; sv.cr = 1.0 * s;
+  // Where one place on the ring sits (o = places away from the front)
+  function ringPose(o) {
+    const w = view.w, wide = w >= 700;
+    const upx = TARGET / view.pw;                       // world units per screen pixel at the front
+    const x1 = (wide ? 0.62 : 0.74) * w * upx;          // how far the next dish sits to the side
+    const Rr = x1 / Math.sin(STEP);
+    const th = clamp(o, -3, 3) * STEP;
+    return { x: Rr * Math.sin(th), z: -Rr * (1 - Math.cos(th)), s: 1 - 0.13 * Math.min(Math.abs(o), 1.6) };
   }
 
-  /* ---------------- Pointer: tap a plate to bring it forward (again to open it), drag to turn ---------------- */
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), sph = new THREE.Sphere();
-  function pick(e) {
-    const r = stage.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    let best = null, bd = Infinity;
-    const hit = new THREE.Vector3();
-    servings.forEach(sv => {
-      sph.center.set(sv.cx, sv.cy, sv.cz); sph.radius = sv.cr;
-      if (ray.ray.intersectSphere(sph, hit)) {
-        const d = hit.distanceTo(ray.ray.origin);
-        if (d < bd) { bd = d; best = sv; }
-      }
-    });
-    return best;
+  function makeInst(i, entry, startO) {
+    const d = DISHES[i];
+    const dd = buildDish(entry, d, TARGET, 12);
+    const blob = new THREE.Mesh(blobGeo, blobMat.clone());
+    blob.rotation.x = -Math.PI / 2;
+    blob.renderOrder = 1;
+    scene.add(dd.root, blob);
+    dd.ground = -(dd.height / 2) - 0.34;
+    return Object.assign(dd, { i, blob, o: startO, to: startO, user: Math.random() * 6, spinV: 0, leaving: false, born: performance.now(), wasFront: false, phase: Math.random() * 6 });
   }
-  function bindPointer() {
-    stage.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      const now = performance.now();
-      drag.down = true; drag.id = e.pointerId; drag.x0 = drag.x = e.clientX; drag.y0 = drag.y = e.clientY;
-      drag.t = drag.t0 = now; drag.vel = 0;
-      const sv = pick(e);
-      drag.sv = sv && sv.i === cur ? sv : null;
-      drag.on = !!drag.sv;
-      if (drag.sv) drag.sv.vel = 0;
-      try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-      stage.classList.add('is-dragging');
-      lastInteract = now;
-      if (!hintGone) { hintGone = true; hintEl.classList.add('is-gone'); }
-    });
-    stage.addEventListener('pointermove', e => {
-      if (!drag.down) {
-        if (e.pointerType === 'mouse' && ready) {
-          const sv = pick(e);
-          stage.classList.toggle('is-link', !!sv);
-        }
-        return;
-      }
-      if (e.pointerId !== drag.id) return;
-      const now = performance.now();
-      const dx = e.clientX - drag.x;
-      drag.x = e.clientX; drag.y = e.clientY;
-      if (drag.on && drag.sv) {
-        const dt = Math.max(8, now - drag.t) / 1000;
-        drag.sv.user += dx * 0.0085;
-        drag.vel = drag.vel * 0.55 + (dx * 0.0085 / dt) * 0.45;
-      }
-      drag.t = now;
-      lastInteract = now;
+  function dropInst(sv) { scene.remove(sv.root, sv.blob); sv.blob.material.dispose(); inst.delete(sv.i); }
+
+  function targetIdx() { return [wrap(cur - 1), cur, wrap(cur + 1)]; }
+
+  function ensure(i, startO) {
+    if (inst.has(i) || inst.get(-1 - i)) return;
+    inst.set(-1 - i, true); // "loading" marker
+    loadEntry(BASE, DISHES[i]).then(entry => {
+      inst.delete(-1 - i);
+      if (!started || inst.has(i)) return;
+      if (!targetIdx().includes(i)) return; // user moved on while it loaded
+      const o = diff(i, cur) === 0 && startO === undefined ? 0 : startO;
+      const sv = makeInst(i, entry, o === undefined ? diff(i, cur) : o);
+      sv.to = diff(i, cur);
+      inst.set(i, sv);
       kick();
+      if (i === cur) { setStatus(''); showCallsSoon(0); }
+    }).catch(() => { inst.delete(-1 - i); if (i === cur) setStatus('This one is still in the oven'); });
+  }
+
+  function select(j, byUser) {
+    j = wrap(j);
+    if (byUser) lastInteract = performance.now();
+    if (j === cur) return;
+    const old = cur, dir = diff(j, old) >= 0 ? 1 : -1;
+    cur = j;
+    activeSince = performance.now();
+    markActive(); setHead();
+    hideCalls();
+    inst.forEach(sv => {
+      if (!sv.root) return;
+      const to = diff(sv.i, cur);
+      if (Math.abs(to) > 1) { sv.to = Math.sign(to || dir) * 2.7; sv.leaving = true; }
+      else { sv.to = to; sv.leaving = false; }
     });
-    const end = (e, up) => {
-      if (!drag.down || (e && e.pointerId !== drag.id)) return;
-      const now = performance.now();
-      drag.down = false;
-      stage.classList.remove('is-dragging');
-      const tap = up && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) < 7 && now - drag.t0 < 500;
-      if (tap) {
-        const sv = pick(e);
-        if (sv) {
-          if (sv.i === cur) location.hash = '#/product/' + DISHES[sv.i].slug;
-          else select(sv.i, true);
-        }
-      } else if (drag.on && drag.sv) {
-        drag.sv.vel = now - drag.t > 90 ? 0 : drag.vel;
-      }
-      drag.on = false; drag.sv = null;
-      lastInteract = now;
-    };
-    stage.addEventListener('pointerup', e => end(e, true));
-    stage.addEventListener('pointercancel', e => end(e, false));
-    stage.addEventListener('lostpointercapture', e => end(e, false));
-    stage.addEventListener('pointerleave', () => stage.classList.remove('is-link'));
+    targetIdx().forEach(i => ensure(i, dir * 2.7));
+    if (!inst.has(cur)) { clearTimeout(statusTimer); statusTimer = setTimeout(() => { if (!inst.has(cur)) setStatus('Plating'); }, 350); }
+    showCallsSoon(1000);
+    prefetch();
+    kick();
+  }
+  function prefetch() {
+    [wrap(cur + 2), wrap(cur - 2)].forEach(i => loadEntry(BASE, DISHES[i]).catch(() => {}));
+  }
+
+  /* ---------------- The label lines ---------------- */
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  // anchors on the food, as a fraction of the dish's radius from its centre (x, y)
+  const ANCH = [[-0.34, -0.30], [0.36, -0.28], [-0.38, 0.28], [0.34, 0.34]];
+  const TIGHT = [[-0.2, -0.16], [0.2, -0.14], [-0.18, 0.16], [0.2, 0.18]];
+  const ANCH_FIX = { 'Il Gattopardo': TIGHT, 'Cornetto Dorato': TIGHT, 'Il Panino di Capri': TIGHT, 'Pane del Cuore': [[-0.34, -0.2], [0.34, -0.2], [-0.3, 0.2], [0.3, 0.2]] };
+  let callTimer = 0, shown = -1;
+  function hideCalls() { clearTimeout(callTimer); callsEl.classList.remove('on'); linesEl.classList.remove('on'); shown = -1; }
+  function showCallsSoon(ms) { clearTimeout(callTimer); callTimer = setTimeout(showCalls, ms); }
+  function showCalls() {
+    const sv = inst.get(cur);
+    if (!sv || Math.abs(sv.o) > 0.05) { callTimer = setTimeout(showCalls, 250); return; }
+    shown = cur;
+    const notes = NOTES[DISHES[cur].name] || [];
+    callsEl.innerHTML = notes.map((n, k) => '<div class="vt-call vt-c' + k + '"><span class="n">' + pad(k + 1) + '</span><b>' + esc(n[0]) + '</b><span class="d">' + esc(n[1]) + '</span></div>').join('');
+    linesEl.innerHTML = notes.map((n, k) => '<g class="vt-ln vt-c' + k + '"><line/><circle class="ring" r="10"/><circle class="dot" r="4.5"/></g>').join('');
+    placeCalls();
+    void callsEl.offsetWidth;
+    callsEl.classList.add('on'); linesEl.classList.add('on');
+  }
+  function placeCalls() {
+    if (shown < 0) return;
+    const w = view.w, h = view.h, R = view.pw / 2;
+    const wide = w >= 700;
+    const bw = wide ? clamp(w * 0.2, 150, 235) : clamp(w * 0.37, 118, 150);
+    const sidePad = wide ? w * 0.03 : 10;
+    const blockH = wide ? 86 : 74;
+    const topY = wide ? h * 0.045 : 8;
+    const botY = h - (wide ? 114 : 112) - blockH;
+    const uy = wide ? 29 : 24; // where the leader underline sits inside a label
+    const fix = ANCH_FIX[DISHES[shown].name] || ANCH;
+    linesEl.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    const spots = [
+      { left: sidePad, top: topY, r: false },
+      { left: w - sidePad - bw, top: topY, r: true },
+      { left: sidePad, top: botY, r: false },
+      { left: w - sidePad - bw, top: botY, r: true }
+    ];
+    spots.forEach((s, k) => {
+      const el = callsEl.querySelector('.vt-c' + k), g = linesEl.querySelector('.vt-c' + k);
+      if (!el || !g) return;
+      el.style.left = s.left + 'px'; el.style.top = s.top + 'px'; el.style.width = bw + 'px';
+      el.classList.toggle('is-r', s.r);
+      const ax = view.cx + fix[k][0] * R, ay = view.cy + fix[k][1] * R;
+      const ex = s.r ? s.left : s.left + bw, ey = s.top + uy;
+      const ln = g.querySelector('line');
+      ln.setAttribute('x1', ex); ln.setAttribute('y1', ey); ln.setAttribute('x2', ax); ln.setAttribute('y2', ay);
+      g.style.setProperty('--len', Math.hypot(ax - ex, ay - ey).toFixed(1));
+      g.querySelectorAll('circle').forEach(c => { c.setAttribute('cx', ax); c.setAttribute('cy', ay); });
+    });
+  }
+
+  /* ---------------- Per-frame ---------------- */
+  const tmp = new THREE.Vector3();
+  function pose(sv, now, dt) {
+    sv.o += (sv.to - sv.o) * Math.min(1, dt * (reduced ? 40 : 4.2));
+    if (Math.abs(sv.to - sv.o) < 0.0008) sv.o = sv.to;
+    const o = sv.o, act = clamp(1 - Math.abs(o), 0, 1);
+    const p = ringPose(o);
+    const bob = reduced ? 0 : Math.sin(now / 1100 + sv.phase) * 0.07 * (0.4 + 0.6 * act);
+    const born = clamp((now - sv.born) / 900, 0, 1), e = 1 - Math.pow(1 - born, 3);
+    sv.root.visible = Math.abs(o) < 2.65;
+    sv.root.position.set(p.x, bob + (1 - e) * 0.9, p.z);
+    sv.root.scale.setScalar(Math.max(0.001, p.s * (0.8 + 0.2 * e)));
+    // swirl: the dish turns as it travels round the ring, and a burst of spin when it arrives in front
+    if (act > 0.6 && !sv.wasFront) { sv.wasFront = true; sv.spinV = reduced ? 0 : 6.5; }
+    if (act < 0.3) sv.wasFront = false;
+    if (!(drag.on && drag.sv === sv)) {
+      sv.user += sv.spinV * dt;
+      sv.spinV *= Math.pow(0.1, dt);
+      if (!reduced) sv.user += (0.3 + 0.55 * act) * dt;
+    }
+    sv.spin.rotation.y = sv.user - o * 1.15;
+    const bs = sv.radius * 2.2 * p.s * (0.6 + 0.4 * e);
+    sv.blob.position.set(p.x, sv.ground * p.s, p.z);
+    sv.blob.scale.set(bs, bs, 1);
+    sv.blob.material.opacity = clamp((0.45 + 0.55 * act) * e * (1 - Math.max(0, Math.abs(o) - 1.6)), 0, 1);
+    sv.cx = p.x; sv.cy = bob; sv.cz = p.z; sv.cr = TARGET * 0.5 * p.s;
   }
 
   let lastT = 0;
-  const target = new THREE.Vector3();
   function frame(t) {
     raf = 0;
     if (!visible) return;
@@ -393,32 +283,110 @@ function init() {
     const dt = Math.min(0.05, lastT ? (t - lastT) / 1000 : 0.016);
     lastT = t;
     const now = performance.now();
-
     if (ready) {
-      // auto-play: the next plate comes forward every few seconds
       const idle = now - lastInteract;
-      const auto = !reduced && idle > HOLD_AFTER && !hovering && !drag.down && servings.length > 0;
-      const holdSpin = drag.on;
+      const auto = !reduced && !paused && idle > HOLD_AFTER && !hovering && !drag.down && inst.has(cur) && Math.abs(inst.get(cur).o) < 0.08;
+      const btn = items.find(b => +b.dataset.i === cur);
       if (auto) {
         const frac = (now - activeSince) / DWELL;
-        const btn = items[cur];
         if (btn) btn.style.setProperty('--p', Math.min(1, frac).toFixed(3));
         if (frac >= 1) select(cur + 1, false);
       } else {
-        activeSince = now - (items[cur] ? parseFloat(items[cur].style.getPropertyValue('--p') || 0) * DWELL : 0);
+        activeSince = now - (btn ? parseFloat(btn.style.getPropertyValue('--p') || 0) * DWELL : 0);
       }
-      servings.forEach(sv => place(sv, now, dt, sv.i === cur, holdSpin));
-      for (let k = dying.length - 1; k >= 0; k--) {
-        place(dying[k], now, dt, false, false);
-        if (dying[k].kill) { removeServing(dying[k]); dying.splice(k, 1); }
-      }
+      inst.forEach((sv, key) => {
+        if (key < 0 || !sv.root) return;
+        pose(sv, now, dt);
+        if (sv.leaving && Math.abs(sv.o) > 2.6) dropInst(sv);
+      });
     }
-    target.set(0, view.lookY, view.lookZ);
-    camera.position.set(0, target.y + view.d * Math.sin(view.elev), target.z + view.d * Math.cos(view.elev));
-    camera.lookAt(target);
+    camera.position.set(0, view.d * Math.sin(view.elev), view.d * Math.cos(view.elev));
+    camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
   }
   function kick() { if (!raf && visible && renderer) { lastT = 0; raf = requestAnimationFrame(frame); } }
+
+  /* ---------------- Pointer ---------------- */
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), sph = new THREE.Sphere();
+  function pick(e) {
+    const r = stage.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    let best = null, bd = Infinity;
+    inst.forEach((sv, key) => {
+      if (key < 0 || !sv.root || !sv.root.visible) return;
+      sph.center.set(sv.cx, sv.cy, sv.cz); sph.radius = sv.cr;
+      if (ray.ray.intersectSphere(sph, tmp)) {
+        const dd = tmp.distanceTo(ray.ray.origin);
+        if (dd < bd) { bd = dd; best = sv; }
+      }
+    });
+    return best;
+  }
+  function bindPointer() {
+    stage.addEventListener('pointerdown', e => {
+      if (e.target.closest('a,button')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const now = performance.now();
+      drag.down = true; drag.id = e.pointerId; drag.x0 = drag.x = e.clientX; drag.y0 = e.clientY; drag.t = drag.t0 = now; drag.vel = 0;
+      const sv = pick(e);
+      drag.sv = sv && sv.i === cur ? sv : null;
+      drag.on = !!drag.sv;
+      if (drag.sv) drag.sv.spinV = 0;
+      try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+      stage.classList.add('is-dragging');
+      lastInteract = now;
+      if (!hintGone) { hintGone = true; hintEl.classList.add('is-gone'); }
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!drag.down) {
+        if (e.pointerType === 'mouse' && ready) stage.classList.toggle('is-link', !!pick(e));
+        return;
+      }
+      if (e.pointerId !== drag.id) return;
+      const now = performance.now();
+      const dx = e.clientX - drag.x;
+      drag.x = e.clientX;
+      if (drag.on && drag.sv) {
+        const dt = Math.max(8, now - drag.t) / 1000;
+        drag.sv.user += dx * 0.0085;
+        drag.vel = drag.vel * 0.55 + (dx * 0.0085 / dt) * 0.45;
+      }
+      drag.t = now; lastInteract = now;
+      kick();
+    });
+    const end = (e, up) => {
+      if (!drag.down || (e && e.pointerId !== drag.id)) return;
+      const now = performance.now();
+      drag.down = false;
+      stage.classList.remove('is-dragging');
+      const moved = Math.hypot(drag.x - drag.x0, (e ? e.clientY : drag.y0) - drag.y0);
+      const tap = up && moved < 7 && now - drag.t0 < 500;
+      if (tap) {
+        const sv = pick(e);
+        if (sv) { if (sv.i === cur) location.hash = '#/product/' + DISHES[sv.i].slug; else select(sv.i, true); }
+      } else if (up && !drag.on && Math.abs(drag.x - drag.x0) > 60) {
+        select(cur + (drag.x < drag.x0 ? 1 : -1), true); // swipe the ring
+      } else if (drag.on && drag.sv) {
+        drag.sv.spinV = now - drag.t > 90 ? 0 : drag.vel;
+      }
+      drag.on = false; drag.sv = null; lastInteract = now;
+    };
+    stage.addEventListener('pointerup', e => end(e, true));
+    stage.addEventListener('pointercancel', e => end(e, false));
+    stage.addEventListener('lostpointercapture', e => end(e, false));
+    stage.addEventListener('pointerleave', () => stage.classList.remove('is-link'));
+  }
+
+  /* ---------------- Left panel events ---------------- */
+  listEl.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i, true); });
+  tabsEl.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) select(catIdx(b.dataset.cat)[0], true); });
+  root.querySelector('[data-vt-prev]').addEventListener('click', () => select(cur - 1, true));
+  root.querySelector('[data-vt-next]').addEventListener('click', () => select(cur + 1, true));
+  playEl.addEventListener('click', () => { paused = !paused; playEl.setAttribute('aria-pressed', paused); playEl.classList.toggle('is-paused', paused); lastInteract = -1e9; });
+  const side = $('.vt-side');
+  side.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hovering = true; });
+  side.addEventListener('pointerleave', () => { hovering = false; activeSince = Math.max(activeSince, performance.now() - DWELL * 0.4); });
 
   async function start() {
     if (started) return;
@@ -428,7 +396,7 @@ function init() {
     } catch (err) {
       const p = document.createElement('p');
       p.className = 'vt-fallback';
-      p.textContent = 'The 3D table needs WebGL, which this browser has switched off.';
+      p.textContent = 'The 3D counter needs WebGL, which this browser has switched off.';
       stage.appendChild(p);
       return;
     }
@@ -436,92 +404,38 @@ function init() {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setClearColor(0x000000, 0);
     stage.prepend(renderer.domElement);
-
     scene = new THREE.Scene();
+    lemon = new THREE.Color(getComputedStyle(root).getPropertyValue('--vt-bg').trim() || '#faffc7');
+    scene.fog = new THREE.Fog(lemon, 8, 12);
     const pm = new THREE.PMREMGenerator(renderer);
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
-    camera = new THREE.PerspectiveCamera(30, 1, 0.1, 120);
-
-    scene.add(new THREE.HemisphereLight(0xfff1e0, 0x24140e, 0.62));
-    const wide = new THREE.SpotLight(0xffe6cf, 260, 0, 0.9, 1, 2);
-    wide.position.set(-1.5, 12, 1.5);
-    wide.target.position.set(0, 0, -2.2);
-    wide.castShadow = true;
-    wide.shadow.mapSize.set(2048, 2048);
-    wide.shadow.bias = -0.00015;
-    wide.shadow.normalBias = 0.012;
-    wide.shadow.camera.near = 4;
-    wide.shadow.camera.far = 26;
-    scene.add(wide, wide.target);
-    const rim = new THREE.DirectionalLight(0xffc6b4, 1.0);
-    rim.position.set(-3.5, 3, -4.5);
-    scene.add(rim);
-    const fill = new THREE.DirectionalLight(0xfff4ea, 0.4);
-    fill.position.set(-4, 4, 5);
-    scene.add(fill);
-
-    // invisible ground: it only shows the plates' shadows, so they sit on the page itself
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.14 }));
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    shadowGeo = new THREE.PlaneGeometry(2.55, 2.55);
-    shadowTex = contactShadowTexture();
-    foodShadowGeo = new THREE.PlaneGeometry(1, 1);
-    {
-      const S = 128, c = document.createElement('canvas');
-      c.width = c.height = S;
-      const g = c.getContext('2d');
-      const grd = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-      grd.addColorStop(0, 'rgba(0,0,0,0.5)'); grd.addColorStop(0.55, 'rgba(0,0,0,0.3)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = grd; g.fillRect(0, 0, S, S);
-      foodShadowMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false });
-    }
-
-    layoutInfo = arc(catIdx(catKey).length);
-    fit();
-    new ResizeObserver(fit).observe(stage);
+    camera = new THREE.PerspectiveCamera(28, 1, 0.1, 120);
+    addLights(scene);
+    blobMat = blobMaterial();
+    blobGeo = new THREE.PlaneGeometry(1, 1);
+    layout();
+    new ResizeObserver(layout).observe(stage);
     bindPointer();
-    kick();
-
-    setStatus('Setting the table');
-    try {
-      const g = await loader.loadAsync(BASE + 'plate/model/plate.glb');
-      plateProto = g.scene;
-      prepMeshes(plateProto, 0.85);
-      shrinkTextures(plateProto, 768);
-      const box = new THREE.Box3().setFromObject(plateProto);
-      plateProto.position.y = -box.min.y;
-      plateProto.updateMatrixWorld(true);
-      const hits = new THREE.Raycaster(new THREE.Vector3(0, 5, 0), new THREE.Vector3(0, -1, 0)).intersectObject(plateProto, true);
-      PLATE_TOP = hits.length ? hits[0].point.y : (box.max.y - box.min.y) * 0.4;
-      uploadTextures(plateProto);
-    } catch (err) {
-      setStatus('The table could not be set');
-      return;
-    }
-    setStatus('');
     ready = true;
-    activeSince = performance.now();
-    buildCategory(catKey);
+    setStatus('Plating');
+    targetIdx().forEach(i => ensure(i, i === cur ? 0 : (i === wrap(cur + 1) ? 2.7 : -2.7)));
+    // the neighbours settle in from the sides on first load
+    setTimeout(() => inst.forEach(sv => { if (sv.root) sv.to = diff(sv.i, cur); }), 0);
+    kick();
+    prefetch();
   }
 
-  const startWhenReady = () => {
-    const go = () => new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible) { if (!started) start(); else { activeSince = performance.now() - (items[cur] ? parseFloat(items[cur].style.getPropertyValue('--p') || 0) * DWELL : 0); kick(); } }
-    }, { rootMargin: '200px 0px' }).observe(root);
-    if (document.readyState === 'complete') go();
-    else window.addEventListener('load', () => setTimeout(go, 150), { once: true });
-  };
-  startWhenReady();
+  markActive(); setHead();
+  const go = () => new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible) { if (!started) start(); else { activeSince = performance.now(); kick(); } }
+  }, { rootMargin: '200px 0px' }).observe(root);
+  if (document.readyState === 'complete') go();
+  else window.addEventListener('load', () => setTimeout(go, 150), { once: true });
 
   // Debug/verification handle (harmless in production)
-  window.__vetrina = { select: i => select(i, true), get state() { return { cur, catKey, plates: servings.map(s => s.i), cached: [...cache.keys()], d: view.d, auto: !reduced }; } };
+  window.__vetrina = { select: i => select(i, true), get state() { return { cur, catKey, inst: [...inst.keys()].filter(k => k >= 0), os: [...inst.entries()].filter(([k]) => k >= 0).map(([k, v]) => [k, +v.o.toFixed(2)]), pw: view.pw, d: view.d }; } };
 }

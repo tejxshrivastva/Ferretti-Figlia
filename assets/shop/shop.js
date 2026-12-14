@@ -84,6 +84,8 @@ function updateCart() {
   dock.hidden = count === 0;
   document.querySelector('[data-cart-count]').textContent = count + (count === 1 ? ' item' : ' items');
   document.querySelector('[data-cart-total]').textContent = money(total);
+  const hc = document.querySelector('[data-ff-count]');
+  if (hc) { hc.textContent = count; hc.hidden = count === 0; }
   listWrap.hidden = !(cartOpen && count > 0);
   if (!listWrap.hidden) {
     linesEl.innerHTML = ids.map(id => {
@@ -180,9 +182,9 @@ function pdpHTML(d) {
   const lines = splitName(d.name);
   const len = Math.max.apply(null, lines.map(l => l.length));
   return '<div class="pdp-hero">' +
-    '<div class="pdp-stage" data-pdp-stage role="img" aria-label="' + esc(d.name + ', ' + d.dish + ', on a cream plate') + '">' +
+    '<div class="pdp-stage" data-pdp-stage role="img" aria-label="' + esc(d.name + ', ' + d.dish + '') + '">' +
       '<p class="pdp-status" data-pdp-status></p>' +
-      '<p class="pdp-hint" data-pdp-hint><span aria-hidden="true">↻</span> Drag to turn the plate</p></div>' +
+      '<p class="pdp-hint" data-pdp-hint><span aria-hidden="true">↻</span> Drag to turn it</p></div>' +
     '<div class="pdp-inner">' +
       '<div class="pdp-top"><a href="#cat-' + d.cat + '" class="pdp-back" data-back="' + d.cat + '"><span aria-hidden="true">←</span> All products</a>' +
         '<p class="pdp-crumb">' + esc(cat.label) + ' <i></i> ' + pad(d.i + 1) + ' / ' + N + '</p></div>' +
@@ -218,7 +220,7 @@ function mountViewer(d) {
     onStatus: t => { status.textContent = t || ''; status.classList.toggle('is-on', !!t); },
     onInteract: () => hint.classList.add('is-gone')
   };
-  import('../3d/vetrina/dish-viewer.js?v=7').then(m => {
+  import('../3d/vetrina/dish-viewer.js?v=9').then(m => {
     if (my !== viewerLoading || curSlug !== d.slug) return;
     viewer = m.createDishViewer(stage, d, opts);
   }).catch(() => { status.textContent = 'The 3D view could not load.'; status.classList.add('is-on'); });
@@ -257,7 +259,8 @@ function scrollToHash(smooth) {
   if (!id || id.charAt(0) === '/') return;
   const el = document.getElementById(id);
   if (!el) return;
-  const y = el.getBoundingClientRect().top + window.scrollY - (id.indexOf('cat-') === 0 ? 24 : 0);
+  const head = (document.querySelector('[data-ff-head]') || { offsetHeight: 0 }).offsetHeight;
+  const y = el.getBoundingClientRect().top + window.scrollY - head - (id.indexOf('cat-') === 0 ? 24 : 0);
   window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' });
 }
 
@@ -285,3 +288,10 @@ if (parseRoute()) showProduct(parseRoute());
 else if (location.hash) setTimeout(() => scrollToHash(false), 60);
 
 updateCart();
+
+// Header "Order" button: opens the order list when there is one, otherwise jumps to the counters
+document.querySelector('[data-ff-order]')?.addEventListener('click', () => {
+  const sum = document.querySelector('.cart-summary');
+  if (!dock.hidden && sum) sum.click();
+  else location.hash = '#cat-pasticceria';
+});
