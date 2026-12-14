@@ -339,11 +339,6 @@ html{scroll-padding-top:var(--head);}
   transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s ease,background .4s ease;}
 .prod:hover{transform:translateY(-5px);background:rgba(255,255,255,.55);border-color:#fff;
   box-shadow:0 0 0 1px rgba(23,23,23,.08),0 30px 46px -28px rgba(23,23,23,.4),inset 0 1px 0 #fff,inset 0 -26px 36px -26px #fff;}
-/* the dish again, big, soft and out of focus, behind the glass: what makes the card look like frosted glass */
-.prod-glass{position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:hidden;pointer-events:none;}
-.dish-glow{position:absolute;left:50%;top:calc(var(--base) - 0.6 * 150cqw);width:150cqw;height:auto;aspect-ratio:1;transform:translateX(-50%);
-  filter:blur(22px) saturate(1.3);opacity:0;transition:opacity .8s ease;}
-.dish-glow.is-ready{opacity:.5;}
 .slot{position:relative;z-index:1;height:calc(var(--base) + 7cqw);aspect-ratio:auto;background:transparent;overflow:visible;}
 .dish3d{position:absolute;z-index:2;left:50%;top:calc(var(--base) - 0.8 * 100cqw);width:100cqw;height:auto;aspect-ratio:1;
   transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1);}
@@ -359,8 +354,41 @@ html{scroll-padding-top:var(--head);}
 @media(max-width:1024px){.pdp-more .prod-grid{--cw:calc((100cqw - 24px) / 2);}}
 @media(max-width:760px){.prod-rail{--cw:78cqw;}}
 @media(max-width:600px){.pdp-more .prod-grid{--cw:100cqw;}}
-@media(prefers-reduced-motion:reduce){.dish3d,.prod,.dish-glow{transition:none;}.prod:hover{transform:none;}}
+@media(prefers-reduced-motion:reduce){.dish3d,.prod{transition:none;}.prod:hover{transform:none;}}
 @supports not (container-type:inline-size){.prod-track{padding-top:110px;}.pdp-more .prod-grid{padding-top:110px;row-gap:134px;}.slot{height:120px;}.dish3d{width:300px;top:-110px;}}
+
+/* Products section: white on black. Everything inside #what reads the colour tokens, so flipping them flips the section.
+   The cards are dark glass: a faint white tint, a blur, a bright top edge. (The product page keeps the light cards above.) */
+.what{--canvas:#000;--surface:#0b0b0b;--surface-muted:#1a1a1a;--lemon:#0b0b0b;--hairline:rgba(255,255,255,.14);--bloom:rgba(255,255,255,.14);
+  --hairline-strong:rgba(255,255,255,.22);--input-border:rgba(255,255,255,.36);--ink:#fff;--ink-black:#fff;--ink-muted:rgba(255,255,255,.62);
+  --primary:#fff;--on-primary:#000;background:#000;color:#fff;}
+.what{overflow-x:clip;}
+/* soft white light sources sitting behind the rails: the cards frost them, so what shows through a card is a blur of the
+   light behind it, and a sharp edge of the same light shows in the gaps and around the cards (that is what makes glass read as glass) */
+.what .prod-rail::before{content:"";position:absolute;z-index:0;inset:-80px 0 -50px;pointer-events:none;
+  background:
+    radial-gradient(closest-side,rgba(255,255,255,.3),rgba(255,255,255,0)) 6% 58%/min(360px,84cqw) min(360px,84cqw) no-repeat,
+    radial-gradient(closest-side,rgba(255,255,255,.26),rgba(255,255,255,0)) 26% 34%/min(440px,84cqw) min(440px,84cqw) no-repeat,
+    radial-gradient(closest-side,rgba(255,255,255,.32),rgba(255,255,255,0)) 49% 70%/min(400px,84cqw) min(400px,84cqw) no-repeat,
+    radial-gradient(closest-side,rgba(255,255,255,.26),rgba(255,255,255,0)) 72% 36%/min(460px,84cqw) min(460px,84cqw) no-repeat,
+    radial-gradient(closest-side,rgba(255,255,255,.3),rgba(255,255,255,0)) 96% 64%/min(380px,84cqw) min(380px,84cqw) no-repeat;}
+.what .prod-track{position:relative;z-index:1;}
+/* the glass: a faint tint, a strong blur, a bright upper-left edge, a dim lower-right edge, a diagonal sheen and a glint */
+.what .prod{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);
+  -webkit-backdrop-filter:blur(30px) saturate(1.5) brightness(1.15);backdrop-filter:blur(30px) saturate(1.5) brightness(1.15);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.42),inset -1px -1px 0 rgba(255,255,255,.1),0 28px 50px -26px rgba(0,0,0,.95);}
+.what .prod::before,.what .prod::after{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;}
+.what .prod::before{background:linear-gradient(135deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.07) 30%,rgba(255,255,255,0) 52%);}
+.what .prod::after{background:radial-gradient(circle at 100% 100%,rgba(255,255,255,.16),rgba(255,255,255,0) 42%);}
+.what .prod:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.26);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.62),inset -1px -1px 0 rgba(255,255,255,.18),0 40px 60px -28px #000;}
+.what .prod-tag{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);}
+.what .rail-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.what .rail-btn:hover{background:#fff;color:#000;border-color:#fff;}
+.what .btn-add,.what .stepper{background:rgba(255,255,255,.08);}
+.what .btn-add:hover{background:#fff;border-color:#fff;color:#000;}
+.what .stepper button:hover{background:rgba(255,255,255,.14);}
+.what .chip:hover{background:rgba(255,255,255,.06);}
 
 /* What We Make: one line of heading with a short intro beside it, and the four counters as a slim row */
 .what-wrap{padding-top:clamp(36px,4.4vw,64px);}
@@ -641,7 +669,7 @@ document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=33"></script>
+<script type="module" src="assets/shop/shop.js?v=37"></script>
 <script type="module" src="assets/3d/vetrina/vetrina.js?v=27"></script>
 </body>
 </html>

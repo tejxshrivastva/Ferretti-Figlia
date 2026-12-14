@@ -14,7 +14,7 @@ import { DISHES } from './vetrina-data.js?v=3';
 import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=7';
 
 const BASE = new URL('../', import.meta.url).href;   // the 3d/ folder
-const PX = 640;                                      // the square every dish is drawn into
+const PX = 800;                                      // the square every dish is drawn into
 const TARGET = 2.7;                                  // world size the camera is framed for
 const VIEW = TARGET / 0.8;                           // world units across the picture, at the dish
 const TILT = 24;                                     // degrees the top leans towards you, so flat cakes show their top
@@ -123,14 +123,9 @@ function build(inst, entry) {
     x += dx; y -= dy;                                                        // screen y counts down, world y counts up
   }
   inst.base = { s, x, y };
-  // the same picture, tiny, for the glass: it shows through as a soft colour glow
-  inst.gctx.clearRect(0, 0, 40, 40);
-  inst.gctx.drawImage(renderer.domElement, 0, 0, 40, 40);
-
   inst.state = 'ready';
   frame(inst);
   inst.canvas.classList.add('is-ready');
-  inst.glow?.classList.add('is-ready');
   if (inst.hoverT) wake(inst);
 }
 
@@ -198,10 +193,8 @@ function bind(canvas) {
   const card = canvas.closest('.prod'); if (!card) return;
   const d = BY.get(card.dataset.slug); if (!d) return;
   canvas.width = canvas.height = PX;
-  const glow = card.querySelector('canvas.dish-glow');
-  const inst = { canvas, card, d, slug: card.dataset.slug, ctx: canvas.getContext('2d'), glow, gctx: glow ? glow.getContext('2d') : null,
+  const inst = { canvas, card, d, slug: card.dataset.slug, ctx: canvas.getContext('2d'),
     state: 'idle', vis: false, h: 0, hoverT: 0, v: 0, a: 0, rest: REST, target: null, t: 0, dd: null, blob: null, base: null };
-  if (!inst.gctx) inst.gctx = document.createElement('canvas').getContext('2d');
   all.set(canvas, inst);
   // pointing at the card makes its dish lift and turn; touch screens have no pointing, so they keep the pose
   card.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; inst.hoverT = 1; wake(inst); });
