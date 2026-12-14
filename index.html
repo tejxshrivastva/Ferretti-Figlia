@@ -316,8 +316,8 @@ html{scroll-padding-top:var(--head);}
 
 /* hero: the logo sits dead centre and big; the film is graded richer, with one flat neutral veil so the logo stays readable */
 .hero-bg video{filter:saturate(1.5) contrast(1.2) brightness(1.03);}
-.hero-logo{align-items:center;padding:clamp(24px,5vh,56px) var(--gutter);}
-.hero-logo img{width:clamp(280px,60vw,940px);max-height:86%;filter:drop-shadow(0 2px 14px rgba(0,0,0,.45));}
+.hero-logo{align-items:flex-end;padding:calc(var(--head) + 12px) var(--gutter) clamp(24px,5vh,56px);}   /* the logo sits at the bottom of the hero, under the header */
+.hero-logo img{width:clamp(280px,60vw,940px);max-height:100%;filter:drop-shadow(0 2px 14px rgba(0,0,0,.45));}
 @media(max-width:600px){.hero-logo img{width:min(86vw,380px);}}
 /* header, nav, badges and footer straight from the design file: canvas fill, hairline rule, hairline badge fill */
 .ff-head{background:var(--canvas);}
@@ -655,7 +655,7 @@ document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=42"></script>
+<script type="module" src="assets/shop/shop.js?v=43"></script>
 <script type="module" src="assets/3d/vetrina/vetrina.js?v=27"></script>
 </body>
 </html>
