@@ -1,0 +1,27 @@
+/* La Vetrina river: a pinned screen. Black block letters behind, the dishes in front, riding a wavy path as you scroll. */
+.river{position:relative;height:calc(100vh + 23 * 24vh);height:calc(100dvh + 23 * 24dvh);background:var(--canvas,#fafafa);color:var(--ink,#171717);scroll-snap-align:start;}
+.river-pin{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;}
+
+/* the quote: huge block letters, three lines, centred behind the dishes */
+.river-quotes{position:absolute;inset:0;z-index:1;pointer-events:none;}
+.river-q{position:absolute;left:0;right:0;top:47%;transform:translateY(-50%);margin:0;text-align:center;
+  font-family:var(--sans,'Geist',sans-serif);font-weight:800;line-height:.9;letter-spacing:-.045em;color:var(--ink,#171717);}
+.river-q .ln{display:block;overflow:hidden;white-space:nowrap;padding:.03em 0 .06em;}
+.river-q .ln-in{display:inline-block;}
+.river-q .l{display:inline-block;will-change:transform;
+  transition:transform .8s cubic-bezier(.2,.75,.2,1) calc(var(--k) * 14ms),opacity .5s ease calc(var(--k) * 14ms);}
+.river-q .l.sp{width:.24em;}
+.river-q[data-pos="above"] .l{transform:translateY(-118%);opacity:0;}
+.river-q[data-pos="below"] .l{transform:translateY(118%);opacity:0;}
+.river-q[data-pos="on"] .l{transform:none;opacity:1;}
+
+/* the dishes are drawn in front of the letters */
+.river-gl{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block;}
+
+/* two quiet labels */
+.river-label,.river-count{position:absolute;z-index:3;bottom:clamp(20px,4vh,36px);margin:0;pointer-events:none;
+  font-family:var(--mono,'Geist Mono',monospace);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted,#4d4d4d);}
+.river-label{left:var(--gutter,24px);}
+.river-count{right:var(--gutter,24px);}
+
+@media(prefers-reduced-motion:reduce){.river-q .l{transition:none;}}

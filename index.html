@@ -19,6 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="assets/3d/vetrina/river.css?v=1">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
 <style>
@@ -280,7 +281,7 @@ html.is-pdp{scroll-snap-type:none !important;}
 .snap-top{top:0;scroll-snap-align:start;scroll-snap-stop:always;}
 .snap-end{bottom:0;scroll-snap-align:end;}
 .hero{scroll-snap-align:start;scroll-snap-stop:always;}
-.vt-blank{min-height:100vh;min-height:100dvh;background:var(--canvas);scroll-snap-align:start;}   /* a box taller than the screen: the page rests anywhere inside it, so scrolling plays the film */
+
 .cat-block{scroll-snap-align:start;scroll-margin-top:32px;}
 @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none;}}
 
@@ -430,8 +431,16 @@ html{scroll-padding-top:var(--head);}
     </div>
   </section>
 
-  <!-- La Vetrina: intentionally blank for now (the old scroll film is still in assets/3d/vetrina/film.js and film.css, unlinked) -->
-  <section id="vetrina" class="vt-blank" aria-label="La Vetrina"></section>
+  <!-- La Vetrina: a river of all 24 dishes along a wavy path (assets/3d/vetrina/river.js) -->
+  <section id="vetrina" class="river" data-reveal-skip aria-label="La Vetrina: all 24 dishes">
+    <div class="river-pin">
+      <div class="river-quotes"></div>
+      <canvas class="river-gl" aria-hidden="true"></canvas>
+      <p class="river-label" aria-hidden="true"></p>
+      <p class="river-count" aria-hidden="true"></p>
+    </div>
+    <ul class="vh" id="river-links"></ul>
+  </section>
 
   <section id="what" class="what">
     <div class="what-wrap">
@@ -648,6 +657,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=59"></script>
+<script type="module" src="assets/shop/shop.js?v=60"></script>
+<script type="module" src="assets/3d/vetrina/river.js?v=4"></script>
 </body>
 </html>
