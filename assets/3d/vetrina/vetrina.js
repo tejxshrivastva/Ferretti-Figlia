@@ -1,7 +1,6 @@
-// La Vetrina: one dish at a time, big, turning on its own (no plate), with the previous and next dish
-// peeking in from either side. Every few seconds the ring travels on (the dishes swing round in 3D, spinning),
-// and four thin textbook-style label lines point at the food with little facts.
-// The dish list and counter tabs live on the left.
+// La Vetrina: one dish at a time, very big, turning on its own (no plate), with the previous and next dish
+// faded in at the sides. Every few seconds the next one comes forward. Thin straight label lines (only horizontal
+// or vertical) touch the outer edge of the dish and carry a short fact; they land in different places every time.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CATS, DISHES, FEATURED } from './vetrina-data.js?v=3';
@@ -19,21 +18,16 @@ function init() {
   const stage = $('[data-vt-stage]');
   const tabsEl = $('[data-vt-tabs]');
   const listEl = $('[data-vt-list]');
-  const nameEl = $('[data-vt-name]');
-  const numEl = $('[data-vt-num]');
   const countEl = $('[data-vt-count]');
+  const capEl = $('[data-vt-cap]');
   const statusEl = $('[data-vt-status]');
-  const hintEl = $('[data-vt-hint]');
-  const openEl = $('[data-vt-open]');
   const linesEl = $('[data-vt-lines]');
   const callsEl = $('[data-vt-calls]');
-  const tickEl = $('[data-vt-tick]');
-  const playEl = $('[data-vt-play]');
 
   const DWELL = 5500;       // how long one dish stays in front
   const HOLD_AFTER = 9000;  // after you pick something, wait before auto-play resumes
   const TARGET = 2.7;       // the dish's longest side, in world units
-    const STEP = 0.55;        // how far round the ring one place is (radians)
+  const STEP = 0.55;        // how far round the ring one place is (radians)
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -41,31 +35,21 @@ function init() {
   const wrap = a => ((a % N) + N) % N;
   const diff = (m, c) => { let x = wrap(m - c); if (x > N / 2) x -= N; return x; };
   const catIdx = key => DISHES.map((d, i) => d.cat === key ? i : -1).filter(i => i >= 0);
-  const catOf = i => CATS.find(c => c.key === DISHES[i].cat);
-  // two balanced lines for the giant name
-  const splitName = s => {
-    const w = s.split(' ');
-    if (w.length < 2) return [s];
-    let best = 1, bd = 1e9;
-    for (let k = 1; k < w.length; k++) { const a = w.slice(0, k).join(' ').length, b = w.slice(k).join(' ').length; if (Math.abs(a - b) < bd) { bd = Math.abs(a - b); best = k; } }
-    return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
-  };
+  const rnd = (a, b) => a + Math.random() * (b - a);
 
   /* ---------------- The left panel ---------------- */
-  tabsEl.innerHTML = CATS.map(c => '<button type="button" class="vt-tab" data-cat="' + c.key + '" aria-pressed="false">' + esc(c.label) + '<sup>' + catIdx(c.key).length + '</sup></button>').join('');
-  tickEl.innerHTML = '<div class="vt-tick-in">' + [0, 1].map(() => '<span>' + DISHES.map(d => esc(d.dish).toUpperCase()).join(' <i>✦</i> ') + ' <i>✦</i> </span>').join('') + '</div>';
+  tabsEl.innerHTML = CATS.map(c => '<button type="button" class="vt-tab" data-cat="' + c.key + '" aria-pressed="false">' + esc(c.label) + '</button>').join('');
 
   let cur = FEATURED >= 0 ? FEATURED : 0;
   let catKey = '';
   let activeSince = performance.now();
   let lastInteract = -1e9;
   let hovering = false;
-  let paused = false;
   let items = [];
 
   function buildList(key) {
     catKey = key;
-    listEl.innerHTML = catIdx(key).map(i => '<li><button type="button" class="vt-item" data-i="' + i + '" aria-current="false"><span class="no">' + pad(i + 1) + '</span><span class="nm">' + esc(DISHES[i].name) + '</span><span class="it">' + esc(DISHES[i].dish) + '</span><span class="go" aria-hidden="true">→</span></button></li>').join('');
+    listEl.innerHTML = catIdx(key).map(i => '<li><button type="button" class="vt-item" data-i="' + i + '" aria-current="false"><span class="no">' + pad(i + 1) + '</span><span class="nm">' + esc(DISHES[i].name) + '</span></button></li>').join('');
     items = [...listEl.querySelectorAll('.vt-item')];
     tabsEl.querySelectorAll('.vt-tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === key));
     listEl.classList.remove('is-in'); void listEl.offsetWidth; listEl.classList.add('is-in');
@@ -79,24 +63,11 @@ function init() {
     });
     countEl.innerHTML = '<b>' + pad(cur + 1) + '</b> / ' + N;
   }
-
-  const d0 = DISHES[cur];
-  function setHead() {
+  function setCaption() {
     const d = DISHES[cur];
-    const lines = splitName(d.name);
-    nameEl.innerHTML = lines.map(l => '<span>' + esc(l) + '</span>').join('');
-    const longest = Math.max(...lines.map(l => l.length));
-    nameEl.dataset.chars = longest;
-    numEl.textContent = pad(cur + 1);
-    openEl.href = '#/product/' + d.slug;
-    openEl.querySelector('span').textContent = d.dish;
-    fitName();
-    stage.classList.remove('is-swap'); void stage.offsetWidth; stage.classList.add('is-swap');
-  }
-  function fitName() {
-    const w = stage.clientWidth || 800;
-    const chars = +nameEl.dataset.chars || 10;
-    nameEl.style.fontSize = Math.round(clamp(w * 0.94 / (chars * 0.5), 40, w * 0.26)) + 'px';
+    capEl.href = '#/product/' + d.slug;
+    capEl.innerHTML = '<b>' + esc(d.name) + '</b><span>' + esc(d.dish) + '</span>';
+    capEl.classList.remove('is-swap'); void capEl.offsetWidth; capEl.classList.add('is-swap');
   }
 
   /* ---------------- 3D ---------------- */
@@ -104,7 +75,7 @@ function init() {
   let renderer, scene, camera, blobMat, blobGeo, lemon;
   const view = { d: 10, elev: rad(9), pw: 500, cx: 0, cy: 0, w: 1, h: 1 };
   const inst = new Map();   // dish index -> instance on the ring
-  let statusTimer = 0, token = 0, hintGone = false;
+  let statusTimer = 0;
   const drag = { down: false, on: false, id: 0, x0: 0, y0: 0, x: 0, t: 0, t0: 0, vel: 0, sv: null };
 
   function setStatus(t) { statusEl.textContent = t || ''; statusEl.classList.toggle('is-on', !!t); }
@@ -116,17 +87,16 @@ function init() {
     camera.aspect = w / h;
     const tanH = Math.tan(rad(camera.fov / 2));
     const wide = w >= 700;
-    // the dish should be BIG: most of the stage
-    const pw = wide ? Math.min(0.6 * w, 0.76 * h) : Math.min(0.8 * w, 0.6 * h);
+    // the dish should be BIG, but it and its shadow must sit fully inside the stage (never cut by an edge)
+    const pw = wide ? Math.min(0.56 * w, 0.7 * h) : Math.min(0.8 * w, 0.52 * h);
     view.pw = pw; view.w = w; view.h = h;
     view.d = clamp(TARGET / ((pw / w) * 2 * tanH * camera.aspect), 3, 40);
-    const raise = Math.round(h * (wide ? 0.05 : 0.03));
+    const raise = Math.round(h * (wide ? 0.02 : 0.0));
     camera.setViewOffset(w, h, 0, raise, w, h);
     camera.updateProjectionMatrix();
     view.cx = w / 2; view.cy = h / 2 - raise;
-    if (scene.fog) { scene.fog.near = view.d - 0.1; scene.fog.far = view.d + 1.9; }
-    fitName();
-    placeCalls();
+    if (scene.fog) { scene.fog.near = view.d - 0.1; scene.fog.far = view.d + 1.35; }
+    if (shownIdx >= 0) { hideCalls(); showCallsSoon(400); }
     kick();
   }
 
@@ -134,7 +104,7 @@ function init() {
   function ringPose(o) {
     const w = view.w, wide = w >= 700;
     const upx = TARGET / view.pw;                       // world units per screen pixel at the front
-    const x1 = (wide ? 0.62 : 0.74) * w * upx;          // how far the next dish sits to the side
+    const x1 = (wide ? 0.7 : 0.78) * w * upx;           // how far the next dish sits to the side
     const Rr = x1 / Math.sin(STEP);
     const th = clamp(o, -3, 3) * STEP;
     return { x: Rr * Math.sin(th), z: -Rr * (1 - Math.cos(th)), s: 1 - 0.13 * Math.min(Math.abs(o), 1.6) };
@@ -161,8 +131,7 @@ function init() {
       inst.delete(-1 - i);
       if (!started || inst.has(i)) return;
       if (!targetIdx().includes(i)) return; // user moved on while it loaded
-      const o = diff(i, cur) === 0 && startO === undefined ? 0 : startO;
-      const sv = makeInst(i, entry, o === undefined ? diff(i, cur) : o);
+      const sv = makeInst(i, entry, startO);
       sv.to = diff(i, cur);
       inst.set(i, sv);
       kick();
@@ -177,10 +146,10 @@ function init() {
     const old = cur, dir = diff(j, old) >= 0 ? 1 : -1;
     cur = j;
     activeSince = performance.now();
-    markActive(); setHead();
+    markActive(); setCaption();
     hideCalls();
-    inst.forEach(sv => {
-      if (!sv.root) return;
+    inst.forEach((sv, key) => {
+      if (key < 0 || !sv.root) return;
       const to = diff(sv.i, cur);
       if (Math.abs(to) > 1) { sv.to = Math.sign(to || dir) * 2.7; sv.leaving = true; }
       else { sv.to = to; sv.leaving = false; }
@@ -195,55 +164,153 @@ function init() {
     [wrap(cur + 2), wrap(cur - 2)].forEach(i => loadEntry(BASE, DISHES[i]).catch(() => {}));
   }
 
-  /* ---------------- The label lines ---------------- */
+  /* ---------------- The label lines ----------------
+     We read the real outline of the front dish off the screen (the leftmost / rightmost / top / bottom point of its
+     mesh in each row and column), so every line ends exactly on its edge. Lines are only horizontal or vertical. */
   const SVGNS = 'http://www.w3.org/2000/svg';
-  // anchors on the food, as a fraction of the dish's radius from its centre (x, y)
-  const ANCH = [[-0.34, -0.30], [0.36, -0.28], [-0.38, 0.28], [0.34, 0.34]];
-  const TIGHT = [[-0.2, -0.16], [0.2, -0.14], [-0.18, 0.16], [0.2, 0.18]];
-  const ANCH_FIX = { 'Il Gattopardo': TIGHT, 'Cornetto Dorato': TIGHT, 'Il Panino di Capri': TIGHT, 'Pane del Cuore': [[-0.34, -0.2], [0.34, -0.2], [-0.3, 0.2], [0.3, 0.2]] };
-  let callTimer = 0, shown = -1;
-  function hideCalls() { clearTimeout(callTimer); callsEl.classList.remove('on'); linesEl.classList.remove('on'); shown = -1; }
+  const NB = 80;
+  const rowMin = new Float32Array(NB), rowMax = new Float32Array(NB), colMin = new Float32Array(NB), colMax = new Float32Array(NB);
+  const sil = { ok: false, x0: 0, x1: 0, y0: 0, y1: 0 };
+  const vv = new THREE.Vector3();
+  let calls = [], callTimer = 0, shownIdx = -1, lastMeasure = 0;
+
+  function measure(sv) {
+    const w = view.w, h = view.h;
+    rowMin.fill(1e9); rowMax.fill(-1e9); colMin.fill(1e9); colMax.fill(-1e9);
+    sv.root.updateMatrixWorld(true);
+    camera.updateMatrixWorld();
+    sv.root.traverse(o => {
+      if (!o.isMesh) return;
+      const pos = o.geometry.attributes.position, m = o.matrixWorld;
+      for (let i = 0; i < pos.count; i += 3) {
+        vv.fromBufferAttribute(pos, i).applyMatrix4(m).project(camera);
+        const px = (vv.x * 0.5 + 0.5) * w, py = (0.5 - vv.y * 0.5) * h;
+        const r = Math.floor(py / h * NB), c = Math.floor(px / w * NB);
+        if (r >= 0 && r < NB) { if (px < rowMin[r]) rowMin[r] = px; if (px > rowMax[r]) rowMax[r] = px; }
+        if (c >= 0 && c < NB) { if (py < colMin[c]) colMin[c] = py; if (py > colMax[c]) colMax[c] = py; }
+      }
+    });
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let k = 0; k < NB; k++) {
+      if (rowMax[k] > -1e8) { x0 = Math.min(x0, rowMin[k]); x1 = Math.max(x1, rowMax[k]); }
+      if (colMax[k] > -1e8) { y0 = Math.min(y0, colMin[k]); y1 = Math.max(y1, colMax[k]); }
+    }
+    sil.ok = x1 > x0 && y1 > y0;
+    sil.x0 = x0; sil.x1 = x1; sil.y0 = y0; sil.y1 = y1;
+    return sil.ok;
+  }
+  // outermost point of the dish near a screen row / column
+  function edge(kind, p) {
+    const w = view.w, h = view.h;
+    const b = clamp(Math.floor(p / ((kind === 'L' || kind === 'R') ? h : w) * NB), 0, NB - 1);
+    let best = null;
+    for (let d = -1; d <= 1; d++) {
+      const k = b + d; if (k < 0 || k >= NB) continue;
+      if (kind === 'L' && rowMax[k] > -1e8) best = best === null ? rowMin[k] : Math.min(best, rowMin[k]);
+      if (kind === 'R' && rowMax[k] > -1e8) best = best === null ? rowMax[k] : Math.max(best, rowMax[k]);
+      if (kind === 'T' && colMax[k] > -1e8) best = best === null ? colMin[k] : Math.min(best, colMin[k]);
+      if (kind === 'B' && colMax[k] > -1e8) best = best === null ? colMax[k] : Math.max(best, colMax[k]);
+    }
+    return best;
+  }
+
+  function hideCalls() { clearTimeout(callTimer); callsEl.classList.remove('on'); linesEl.classList.remove('on'); shownIdx = -1; calls = []; }
   function showCallsSoon(ms) { clearTimeout(callTimer); callTimer = setTimeout(showCalls, ms); }
+
   function showCalls() {
     const sv = inst.get(cur);
-    if (!sv || Math.abs(sv.o) > 0.05) { callTimer = setTimeout(showCalls, 250); return; }
-    shown = cur;
-    const notes = NOTES[DISHES[cur].name] || [];
-    callsEl.innerHTML = notes.map((n, k) => '<div class="vt-call vt-c' + k + '"><span class="n">' + pad(k + 1) + '</span><b>' + esc(n[0]) + '</b><span class="d">' + esc(n[1]) + '</span></div>').join('');
-    linesEl.innerHTML = notes.map((n, k) => '<g class="vt-ln vt-c' + k + '"><line/><circle class="ring" r="10"/><circle class="dot" r="4.5"/></g>').join('');
-    placeCalls();
+    if (!sv || !sv.root || Math.abs(sv.o) > 0.05 || !measure(sv)) { callTimer = setTimeout(showCalls, 250); return; }
+    const w = view.w, h = view.h, wide = w >= 700;
+    const notes = (NOTES[DISHES[cur].name] || []).slice();
+    // shuffle so the facts land on different sides each time
+    for (let i = notes.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [notes[i], notes[j]] = [notes[j], notes[i]]; }
+    const W = sil.x1 - sil.x0, H = sil.y1 - sil.y0;
+    const bwMax = wide ? 190 : 118, bhGuess = wide ? 62 : 58;
+    // sideways the dish's reach changes as it turns, so measure from its widest possible reach
+    const rmax = sv.radius * view.pw / TARGET * 1.03;
+    const room = { L: view.cx - rmax - 14, R: w - view.cx - rmax - 14, T: sil.y0 - 10 - (wide ? 0 : 58), B: h - sil.y1 - 10 };
+    // candidate spots: a side + how far along that side (kept in the middle band so the edge there is the true outline)
+    const cand = [];
+    ['L', 'R', 'T', 'B'].forEach(sd => [rnd(0.3, 0.42), rnd(0.58, 0.7)].forEach(f => cand.push({ sd, f })));
+    for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+    const taken = [], perSide = { L: 0, R: 0, T: 0, B: 0 };
+    const fits = c => (c.sd === 'L' || c.sd === 'R') ? room[c.sd] >= 120 : room[c.sd] >= bhGuess + 18;
+    for (const c of cand) {
+      if (taken.length >= notes.length) break;
+      if (!fits(c) || perSide[c.sd] >= 2) continue;
+      const mate = taken.find(t => t.sd === c.sd);
+      if (mate && Math.abs(mate.f - c.f) < 0.26) continue;
+      // on the narrow top/bottom of a phone, two labels on one side must not overlap
+      if (mate && (c.sd === 'T' || c.sd === 'B') && W * Math.abs(mate.f - c.f) < bwMax * 0.62) continue;
+      perSide[c.sd]++; taken.push(c);
+    }
+    callsEl.innerHTML = ''; linesEl.innerHTML = '';
+    calls = taken.map((c, k) => {
+      const n = notes[k];
+      const el = document.createElement('div');
+      el.className = 'vt-call is-' + c.sd;
+      el.innerHTML = '<b>' + esc(n[0]) + '</b><span>' + esc(n[1]) + '</span>';
+      callsEl.appendChild(el);
+      const g = document.createElementNS(SVGNS, 'g');
+      const ln = document.createElementNS(SVGNS, 'line');
+      const dot = document.createElementNS(SVGNS, 'circle');
+      dot.setAttribute('r', 3.5);
+      g.append(ln, dot); linesEl.appendChild(g);
+      const vert = c.sd === 'T' || c.sd === 'B';
+      const len = vert ? (c.sd === 'B' ? rnd(38, 56) : rnd(20, Math.max(21, Math.min(56, room[c.sd] - bhGuess)))) : rnd(26, 70);
+      const o = { c, el, g, ln, dot, vert, len };
+      if (!vert) {
+        o.y = sil.y0 + c.f * H;                        // the row this line runs along (fixed)
+        const e = edge(c.sd, o.y);
+        o.ax = o.tx = e;
+        o.ex = c.sd === 'L' ? view.cx - rmax - len : view.cx + rmax + len;   // where the line ends and the words begin (fixed)
+        const bw = clamp(c.sd === 'L' ? o.ex - 14 : w - o.ex - 14, 100, bwMax);
+        el.style.width = bw + 'px';
+        el.style.left = (c.sd === 'L' ? o.ex - bw - 8 : o.ex + 8) + 'px';
+        el.style.top = (o.y - 11) + 'px';
+      } else {
+        o.x = sil.x0 + c.f * W;                         // the column this line runs along (fixed)
+        const e = edge(c.sd, o.x);
+        o.ay = o.ty = e;
+        const bw = Math.min(bwMax, w - 16);
+        el.style.width = bw + 'px';
+        const bh = el.offsetHeight || bhGuess;
+        o.ey = c.sd === 'T' ? e - len : e + len;
+        el.style.left = clamp(o.x - bw / 2, 8, w - 8 - bw) + 'px';
+        el.style.top = (c.sd === 'T' ? o.ey - bh - 6 : o.ey + 6) + 'px';
+      }
+      return o;
+    });
+    linesEl.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    shownIdx = cur;
+    drawCalls(1);
     void callsEl.offsetWidth;
     callsEl.classList.add('on'); linesEl.classList.add('on');
   }
-  function placeCalls() {
-    if (shown < 0) return;
-    const w = view.w, h = view.h, R = view.pw / 2;
-    const wide = w >= 700;
-    const bw = wide ? clamp(w * 0.2, 150, 235) : clamp(w * 0.37, 118, 150);
-    const sidePad = wide ? w * 0.03 : 10;
-    const blockH = wide ? 86 : 74;
-    const topY = wide ? h * 0.045 : 8;
-    const botY = h - (wide ? 114 : 112) - blockH;
-    const uy = wide ? 29 : 24; // where the leader underline sits inside a label
-    const fix = ANCH_FIX[DISHES[shown].name] || ANCH;
-    linesEl.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    const spots = [
-      { left: sidePad, top: topY, r: false },
-      { left: w - sidePad - bw, top: topY, r: true },
-      { left: sidePad, top: botY, r: false },
-      { left: w - sidePad - bw, top: botY, r: true }
-    ];
-    spots.forEach((s, k) => {
-      const el = callsEl.querySelector('.vt-c' + k), g = linesEl.querySelector('.vt-c' + k);
-      if (!el || !g) return;
-      el.style.left = s.left + 'px'; el.style.top = s.top + 'px'; el.style.width = bw + 'px';
-      el.classList.toggle('is-r', s.r);
-      const ax = view.cx + fix[k][0] * R, ay = view.cy + fix[k][1] * R;
-      const ex = s.r ? s.left : s.left + bw, ey = s.top + uy;
-      const ln = g.querySelector('line');
-      ln.setAttribute('x1', ex); ln.setAttribute('y1', ey); ln.setAttribute('x2', ax); ln.setAttribute('y2', ay);
-      g.style.setProperty('--len', Math.hypot(ax - ex, ay - ey).toFixed(1));
-      g.querySelectorAll('circle').forEach(c => { c.setAttribute('cx', ax); c.setAttribute('cy', ay); });
+  // keep each line ending on the dish's real edge as it turns
+  function trackCalls(sv, now) {
+    if (shownIdx !== cur || !calls.length) return;
+    if (now - lastMeasure > 90) {
+      lastMeasure = now;
+      if (measure(sv)) calls.forEach(o => {
+        const e = edge(o.c.sd, o.vert ? o.x : o.y);
+        if (e === null) return;
+        if (o.vert) o.ty = e; else o.tx = e;
+      });
+    }
+    drawCalls(0.3);
+  }
+  function drawCalls(k) {
+    calls.forEach(o => {
+      if (!o.vert) {
+        o.ax += (o.tx - o.ax) * k;
+        o.ln.setAttribute('x1', o.ex); o.ln.setAttribute('x2', o.ax); o.ln.setAttribute('y1', o.y); o.ln.setAttribute('y2', o.y);
+        o.dot.setAttribute('cx', o.ax); o.dot.setAttribute('cy', o.y);
+      } else {
+        o.ay += (o.ty - o.ay) * k;
+        o.ln.setAttribute('x1', o.x); o.ln.setAttribute('x2', o.x); o.ln.setAttribute('y1', o.ey); o.ln.setAttribute('y2', o.ay);
+        o.dot.setAttribute('cx', o.x); o.dot.setAttribute('cy', o.ay);
+      }
     });
   }
 
@@ -259,7 +326,7 @@ function init() {
     sv.root.visible = Math.abs(o) < 2.65;
     sv.root.position.set(p.x, bob + (1 - e) * 0.9, p.z);
     sv.root.scale.setScalar(Math.max(0.001, p.s * (0.8 + 0.2 * e)));
-    // swirl: the dish turns as it travels round the ring, and a burst of spin when it arrives in front
+    // a burst of spin when it arrives in front, then a steady turn
     if (act > 0.6 && !sv.wasFront) { sv.wasFront = true; sv.spinV = reduced ? 0 : 6.5; }
     if (act < 0.3) sv.wasFront = false;
     if (!(drag.on && drag.sv === sv)) {
@@ -285,7 +352,7 @@ function init() {
     const now = performance.now();
     if (ready) {
       const idle = now - lastInteract;
-      const auto = !reduced && !paused && idle > HOLD_AFTER && !hovering && !drag.down && inst.has(cur) && Math.abs(inst.get(cur).o) < 0.08;
+      const auto = !reduced && idle > HOLD_AFTER && !hovering && !drag.down && inst.has(cur) && Math.abs(inst.get(cur).o) < 0.08;
       const btn = items.find(b => +b.dataset.i === cur);
       if (auto) {
         const frac = (now - activeSince) / DWELL;
@@ -303,6 +370,8 @@ function init() {
     camera.position.set(0, view.d * Math.sin(view.elev), view.d * Math.cos(view.elev));
     camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
+    const front = inst.get(cur);
+    if (front && front.root) trackCalls(front, now);
   }
   function kick() { if (!raf && visible && renderer) { lastT = 0; raf = requestAnimationFrame(frame); } }
 
@@ -336,7 +405,6 @@ function init() {
       try { stage.setPointerCapture(e.pointerId); } catch (_) {}
       stage.classList.add('is-dragging');
       lastInteract = now;
-      if (!hintGone) { hintGone = true; hintEl.classList.add('is-gone'); }
     });
     stage.addEventListener('pointermove', e => {
       if (!drag.down) {
@@ -366,7 +434,7 @@ function init() {
         const sv = pick(e);
         if (sv) { if (sv.i === cur) location.hash = '#/product/' + DISHES[sv.i].slug; else select(sv.i, true); }
       } else if (up && !drag.on && Math.abs(drag.x - drag.x0) > 60) {
-        select(cur + (drag.x < drag.x0 ? 1 : -1), true); // swipe the ring
+        select(cur + (drag.x < drag.x0 ? 1 : -1), true); // swipe to the next / previous dish
       } else if (drag.on && drag.sv) {
         drag.sv.spinV = now - drag.t > 90 ? 0 : drag.vel;
       }
@@ -379,11 +447,15 @@ function init() {
   }
 
   /* ---------------- Left panel events ---------------- */
-  listEl.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i, true); });
+  // the dish that is already in front opens its page; any other jumps to it
+  listEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-i]'); if (!b) return;
+    const i = +b.dataset.i;
+    if (i === cur) location.hash = '#/product/' + DISHES[i].slug; else select(i, true);
+  });
   tabsEl.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) select(catIdx(b.dataset.cat)[0], true); });
   root.querySelector('[data-vt-prev]').addEventListener('click', () => select(cur - 1, true));
   root.querySelector('[data-vt-next]').addEventListener('click', () => select(cur + 1, true));
-  playEl.addEventListener('click', () => { paused = !paused; playEl.setAttribute('aria-pressed', paused); playEl.classList.toggle('is-paused', paused); lastInteract = -1e9; });
   const side = $('.vt-side');
   side.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hovering = true; });
   side.addEventListener('pointerleave', () => { hovering = false; activeSince = Math.max(activeSince, performance.now() - DWELL * 0.4); });
@@ -422,13 +494,12 @@ function init() {
     ready = true;
     setStatus('Plating');
     targetIdx().forEach(i => ensure(i, i === cur ? 0 : (i === wrap(cur + 1) ? 2.7 : -2.7)));
-    // the neighbours settle in from the sides on first load
     setTimeout(() => inst.forEach(sv => { if (sv.root) sv.to = diff(sv.i, cur); }), 0);
     kick();
     prefetch();
   }
 
-  markActive(); setHead();
+  markActive(); setCaption();
   const go = () => new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (visible) { if (!started) start(); else { activeSince = performance.now(); kick(); } }
@@ -437,5 +508,5 @@ function init() {
   else window.addEventListener('load', () => setTimeout(go, 150), { once: true });
 
   // Debug/verification handle (harmless in production)
-  window.__vetrina = { select: i => select(i, true), get state() { return { cur, catKey, inst: [...inst.keys()].filter(k => k >= 0), os: [...inst.entries()].filter(([k]) => k >= 0).map(([k, v]) => [k, +v.o.toFixed(2)]), pw: view.pw, d: view.d }; } };
+  window.__vetrina = { select: i => select(i, true), get state() { return { cur, catKey, inst: [...inst.keys()].filter(k => k >= 0), pw: view.pw, d: view.d, calls: calls.map(o => ({ side: o.c.sd, vert: o.vert, a: o.vert ? [o.x, o.ay, o.ey] : [o.ax, o.y, o.ex] })) }; } };
 }

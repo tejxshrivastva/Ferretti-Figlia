@@ -51,10 +51,10 @@ export function createDishViewer(el, dish, opts = {}) {
     const tanH = Math.tan(rad(camera.fov / 2));
     const wide = w >= 1000;
     // how wide the dish should look on screen: big, but never wider than the page can hold
-    const pw = wide ? Math.min(0.5 * w, 1.0 * h) : Math.min(0.9 * w, 1.1 * h);
+    const pw = wide ? Math.min(0.31 * w, 0.58 * h) : Math.min(0.78 * w, 0.8 * h);
     view.d = clamp(TARGET / ((pw / w) * 2 * tanH * camera.aspect), 3, 30);
     // sit it a little below the middle so the dish name can run behind its top
-    const shift = Math.round((wide ? 0.06 : -0.04) * h);
+    const shift = Math.round((wide ? 0.11 : -0.02) * h);
     camera.setViewOffset(w, h, 0, -shift, w, h);
     camera.updateProjectionMatrix();
   }
@@ -65,7 +65,7 @@ export function createDishViewer(el, dish, opts = {}) {
     blob.rotation.x = -Math.PI / 2;
     blob.renderOrder = 1;
     scene.add(dd.root, blob);
-    dd.ground = -(dd.height / 2) - 0.34; // just under the dish's real bottom
+    dd.ground = -(dd.height / 2) - 0.3; // just under the dish's real bottom
     return Object.assign(dd, { blob, user: 0, spinV: 0, auto: 0, born: performance.now() + 100, kicked: false });
   }
 

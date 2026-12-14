@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
-<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=19">
+<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=22">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
@@ -25,7 +25,7 @@
 /* Design system: v0 layout (DESIGN-v0.md) in the house palette: Lemon, Bloom, black and white.
    Geist headlines with tight tracking, Inter for controls. Lemon is the page, white the cards, Bloom the accents. */
 :root{
-  --bloom:#ffd1d5; --lemon:#faffc7;
+  --bloom:#ffe6e9; --lemon:#faffc7;
   --canvas:var(--bloom); --surface:#ffffff; --surface-muted:var(--lemon);
   --hairline:rgba(23,23,23,.11); --hairline-strong:rgba(23,23,23,.17); --input-border:rgba(23,23,23,.3);
   --ink:#171717; --ink-black:#000000; --ink-muted:#4d4d4d;
@@ -97,16 +97,16 @@ button{font-family:var(--ui);}
 .prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
 /* homepage rails: 3-4 cards at a time, swipe or use the arrows at both ends */
 .prod-rail{position:relative;}
-.prod-track{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}
+.prod-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}
 .prod-track::-webkit-scrollbar{display:none;}
-.prod-track .prod{flex:0 0 calc((100% - 72px) / 4);scroll-snap-align:start;}
+.prod-track .prod{flex:0 0 calc((100% - 30px) / 4);scroll-snap-align:start;}
 .rail-btn{position:absolute;z-index:3;top:calc(((100% - 0px) * .5) - 28px);width:44px;height:44px;border-radius:50%;border:1px solid var(--hairline-strong);background:var(--surface);color:var(--ink);font-family:var(--ui);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .2s ease,border-color .2s ease;}
 .rail-btn:hover{background:var(--surface-muted);border-color:var(--input-border);}
 .rail-btn[hidden]{display:none;}
 .rail-prev{left:-22px;}
 .rail-next{right:-22px;}
-@media(max-width:1200px){.prod-track .prod{flex-basis:calc((100% - 48px) / 3);}}
-@media(max-width:760px){.prod-track{gap:14px;margin-right:calc(-1*var(--gutter));padding-right:var(--gutter);}.prod-track .prod{flex-basis:78%;}.rail-btn{display:none;}}
+@media(max-width:1200px){.prod-track .prod{flex-basis:calc((100% - 20px) / 3);}}
+@media(max-width:760px){.prod-track{gap:10px;margin-right:calc(-1*var(--gutter));padding-right:var(--gutter);}.prod-track .prod{flex-basis:78%;}.rail-btn{display:none;}}
 .prod{position:relative;background:var(--lemon);border:1px solid var(--hairline);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .2s ease;}
 .prod:hover{border-color:var(--input-border);}
 .slot{position:relative;aspect-ratio:4/3;background:#ffffff;overflow:hidden;}
@@ -154,6 +154,7 @@ html.is-pdp main > section:not(#product){display:none !important;}
 .pdp-status.is-on{opacity:1;}
 .pdp-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);margin:0;display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border:1px solid var(--hairline);border-radius:999px;background:#fff;font-family:var(--ui);font-size:14px;color:var(--ink);pointer-events:none;white-space:nowrap;transition:opacity .6s ease;}
 .pdp-hint.is-gone{opacity:0;}
+.pdp-hint{display:none;}
 .pdp-left,.pdp-right{position:absolute;z-index:3;bottom:15%;width:min(25vw,340px);pointer-events:none;}
 .pdp-left{left:var(--gutter);}
 .pdp-right{right:var(--gutter);}
@@ -209,19 +210,17 @@ html.is-pdp main > section:not(#product){display:none !important;}
 
 /* Footer: the full logo lockup beside the links. Canvas, no rules, no shadows. */
 .ff-foot{background:var(--lemon);color:var(--ink-muted);font-family:var(--sans);}
-.ff-foot-inner{max-width:1376px;margin:0 auto;padding:var(--sec) var(--gutter) 0;}
+.ff-foot-inner{max-width:1376px;margin:0 auto;padding:clamp(28px,3vw,44px) var(--gutter) 0;}
 .ff-main{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start;padding:0 0 clamp(48px,6vw,88px);}
 .ff-brand{display:block;height:auto;}
-.ff-logo{display:block;width:100%;max-width:320px;margin:-8% 0 0 -6%;}
-.ff-logo img{display:block;width:100%;height:auto;filter:brightness(0);opacity:.92;}
-.ff-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,3vw,48px);padding:0;}
-.ff-col h4{font-family:var(--sans);font-size:14px;font-weight:500;line-height:20px;color:var(--ink);margin:0 0 16px;}
-.ff-links{display:flex;flex-direction:column;gap:10px;}
+.ff-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,48px);padding:0 0 clamp(20px,2.4vw,32px);}
+.ff-col h4{font-family:var(--sans);font-size:14px;font-weight:600;line-height:20px;color:var(--ink);margin:0 0 12px;}
+.ff-links{display:flex;flex-direction:column;gap:8px;}
 .ff-links a{color:var(--ink-muted);font-size:14px;font-weight:400;line-height:20px;transition:color .2s ease;}
 .ff-links a:hover{color:var(--ink);}
 .ff-links a.hl{color:var(--ink-muted);font-weight:400;}
 .ff-links a.hl:hover{color:var(--ink);}
-.ff-col p{font-size:14px;font-weight:400;line-height:20px;color:var(--ink-muted);margin:0 0 12px;}
+.ff-col p{font-size:14px;font-weight:400;line-height:20px;color:var(--ink-muted);margin:0 0 8px;}
 .ff-col a.phone{color:var(--ink);font-family:var(--ui);font-size:14px;font-weight:500;transition:color .2s ease;}
 .ff-col a.phone:hover{color:var(--ink-muted);}
 .ff-open{display:flex;align-items:center;gap:8px;font-size:13px !important;font-weight:500 !important;color:var(--ink) !important;}
@@ -230,15 +229,12 @@ html.is-pdp main > section:not(#product){display:none !important;}
 @keyframes ffPulse{0%,100%{box-shadow:0 0 0 3px rgba(23,23,23,.12);}50%{box-shadow:0 0 0 6px rgba(23,23,23,.04);}}
 .ff-social{display:contents;}
 .ff-social a:first-child{margin-top:6px;}
-.ff-social a::after{content:"\2197";margin-left:6px;opacity:.7;}
-.ff-bottom{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:24px 0 36px;}
+.ff-bottom{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding:14px 0 18px;border-top:1px solid var(--hairline-strong);}
 .ff-bottom p{font-size:13px;font-weight:400;color:var(--ink-muted);margin:0;}
-.ff-abn{margin-right:auto !important;}
+.ff-abn{margin-left:auto !important;}
 .ff-top{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border:1px solid var(--hairline-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-family:var(--ui);font-size:14px;font-weight:500;transition:border-color .2s ease;}
 .ff-top:hover{border-color:var(--input-border);color:var(--ink);}
 @media(max-width:1100px){
-  .ff-main{grid-template-columns:minmax(0,1fr);}
-  .ff-logo{max-width:240px;margin:-4% 0 0 0;}
   .ff-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px;}
 }
 @media(max-width:460px){.ff-grid{grid-template-columns:minmax(0,1fr);}}
@@ -286,11 +282,11 @@ html.is-pdp{scroll-snap-type:none !important;}
 html{scroll-padding-top:var(--head);}
 .ff-head{position:sticky;top:0;z-index:60;height:var(--head);display:flex;align-items:center;gap:6px;padding:0 var(--gutter);background:var(--lemon);font-family:var(--ui);transition:box-shadow .25s ease;}
 .ff-head.is-scrolled{box-shadow:0 1px 0 rgba(23,23,23,.14);}
-.ff-brand{display:flex;align-items:baseline;gap:9px;margin-right:clamp(10px,2.2vw,36px);font-family:var(--sans);font-weight:600;font-size:21px;letter-spacing:-.05em;color:var(--ink);white-space:nowrap;}
-.ff-brand small{font-family:var(--ui);font-weight:400;font-size:12px;letter-spacing:.02em;color:var(--ink-muted);}
+.hd-brand{display:flex;align-items:baseline;gap:9px;margin-right:clamp(10px,2.2vw,36px);font-family:var(--sans);font-weight:600;font-size:21px;letter-spacing:-.05em;color:var(--ink);white-space:nowrap;}
+.hd-brand small{font-family:var(--ui);font-weight:400;font-size:12px;letter-spacing:.02em;color:var(--ink-muted);}
 .ff-nav{display:flex;gap:2px;}
 .ff-nav a{display:flex;align-items:center;height:32px;padding:6px 12px;border-radius:6px;font-size:14px;line-height:20px;color:var(--ink-muted);transition:background .18s ease,color .18s ease;}
-.ff-nav a:hover{background:rgba(255,209,213,.75);color:var(--ink);}
+.ff-nav a:hover{background:rgba(255,230,233,.9);color:var(--ink);}
 .ff-nav a[aria-current="true"]{background:var(--bloom);color:var(--ink);}
 .ff-head-btns{margin-left:auto;display:flex;gap:8px;}
 .hbtn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:6px;font-family:var(--ui);font-size:14px;font-weight:500;line-height:1;cursor:pointer;border:1px solid var(--ink);transition:background .18s ease,color .18s ease;}
@@ -300,7 +296,7 @@ html{scroll-padding-top:var(--head);}
 .hbtn-pri:hover{background:#000;}
 .hbtn-pri b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bloom);color:var(--ink);font-size:11px;font-weight:600;display:grid;place-items:center;}
 .hbtn-pri b[hidden]{display:none;}
-@media(max-width:860px){.ff-nav,.hbtn-out,.ff-brand small{display:none;}}
+@media(max-width:860px){.ff-nav,.hbtn-out,.hd-brand small{display:none;}}
 .hero{min-height:calc(100vh - var(--head));min-height:calc(100dvh - var(--head));}
 .what,.vt{scroll-margin-top:0;}
 @media(min-width:1000px){.vt{min-height:calc(100svh - var(--head));}}
@@ -309,7 +305,7 @@ html{scroll-padding-top:var(--head);}
 <body>
 
 <header class="ff-head" data-ff-head>
-  <a class="ff-brand" href="#top" aria-label="Ferretti and Figlia, home">Ferretti &amp; Figlia<small>Est. 1996</small></a>
+  <a class="hd-brand" href="#top" aria-label="Ferretti and Figlia, home">Ferretti &amp; Figlia<small>Est. 1996</small></a>
   <nav class="ff-nav" aria-label="Main">
     <a href="#vetrina" data-spy="vetrina">La Vetrina</a>
     <a href="#cat-pasticceria" data-spy="cat-pasticceria">Pasticceria</a>
@@ -340,9 +336,8 @@ html{scroll-padding-top:var(--head);}
   <section id="vetrina" class="vt" aria-label="La Vetrina: our counter, in three dimensions">
     <div class="vt-side">
       <div class="vt-head">
-        <p class="vt-eyebrow"><i></i>La Vetrina</p>
+        <p class="vt-eyebrow">La Vetrina</p>
         <h2>Pick a dish. <em>Watch it turn.</em></h2>
-        <p class="vt-intro">Twenty-four things we bake and serve every week. Choose one, or let the counter turn on its own.</p>
       </div>
       <div class="vt-panel">
         <div class="vt-tabs" data-vt-tabs role="group" aria-label="Counters"></div>
@@ -351,21 +346,15 @@ html{scroll-padding-top:var(--head);}
           <button type="button" class="vt-rb" data-vt-prev aria-label="Previous dish">←</button>
           <button type="button" class="vt-rb" data-vt-next aria-label="Next dish">→</button>
           <span class="vt-count" data-vt-count></span>
-          <button type="button" class="vt-play" data-vt-play aria-pressed="false"><span class="pl-on">Pause</span><span class="pl-off">Play</span></button>
         </div>
       </div>
     </div>
-    <div class="vt-stage" data-vt-stage role="img" aria-label="One dish at a time, big and turning, with the previous and next dish at the sides">
-      <div class="vt-disc" aria-hidden="true"></div>
-      <p class="vt-num" data-vt-num aria-hidden="true"></p>
-      <p class="vt-name" data-vt-name aria-hidden="true"></p>
+    <div class="vt-stage" data-vt-stage role="img" aria-label="One dish at a time, big and turning, with thin lines pointing out what it is made of">
       <svg class="vt-lines" data-vt-lines aria-hidden="true"></svg>
       <div class="vt-calls" data-vt-calls></div>
-      <a class="vt-open" data-vt-open href="#">View <span></span> <b>→</b></a>
+      <a class="vt-cap" data-vt-cap href="#"></a>
       <p class="vt-status" data-vt-status data-reveal-skip></p>
-      <p class="vt-hint" data-vt-hint data-reveal-skip>Drag to turn it · swipe or tap the sides to travel</p>
     </div>
-    <div class="vt-tick" data-vt-tick aria-hidden="true"></div>
   </section>
 
   <section id="what" class="what">
@@ -392,53 +381,43 @@ html{scroll-padding-top:var(--head);}
 <!-- Footer (imported from SiteFooter) -->
 <footer class="ff-foot" id="visit">
   <div class="ff-foot-inner">
-
-    <div class="ff-main">
-      <div class="ff-brand">
-        <a href="#top" class="ff-logo" aria-label="Ferretti &amp; Figlia, back to top">
-          <img src="assets/logo-ff-white.png" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817" loading="lazy">
-        </a>
+    <div class="ff-grid">
+      <div class="ff-col">
+        <h4>Explore</h4>
+        <div class="ff-links">
+          <a href="#vetrina">La Vetrina</a>
+          <a href="#cat-pasticceria">Pasticceria</a>
+          <a href="#cat-torte">Torte</a>
+          <a href="#cat-speciali">Speciali</a>
+          <a href="#cat-cucina">Cucina</a>
+        </div>
       </div>
-      <div class="ff-grid">
-        <div class="ff-col">
-          <h4>Explore</h4>
-          <div class="ff-links">
-            <a href="#vetrina">La Vetrina</a>
-            <a href="#what">What We Make</a>
-          </div>
-        </div>
-        <div class="ff-col">
-          <h4>Carlton</h4>
-          <p class="ff-open" data-open="carlton"><i></i><span></span></p>
-          <p>247 Lygon Street<br>Carlton VIC 3053</p>
-          <p>Tue&ndash;Fri 7am&ndash;4pm<br>Sat&ndash;Sun 7:30am&ndash;3pm</p>
-          <a href="tel:+919399734130" class="phone">+91 93997 34130</a>
-        </div>
-        <div class="ff-col">
-          <h4>Brunswick East</h4>
-          <p class="ff-open" data-open="brunswick"><i></i><span></span></p>
-          <p>18 Weston Street<br>Brunswick East VIC 3057</p>
-          <p>Wed&ndash;Fri 7am&ndash;3pm<br>Sat&ndash;Sun 8am&ndash;2pm</p>
-          <a href="tel:+919575270453" class="phone">+91 95752 70453</a>
-        </div>
-        <div class="ff-col">
-          <h4>Get in touch</h4>
-          <div class="ff-links">
-            <a href="mailto:tejxshrivastava@gmail.com">hello@ferrettiandfiglia.com.au</a>
-            <a href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20enquiry" class="hl">wholesale@ferrettiandfiglia.com.au</a>
-            <div class="ff-social">
-              <a href="https://www.instagram.com/tejxshrivastva/" target="_blank" rel="noopener">Instagram</a>
-              <a href="https://tejasshrivastava.com" target="_blank" rel="noopener">Google listing</a>
-            </div>
-          </div>
+      <div class="ff-col">
+        <h4>Carlton</h4>
+        <p class="ff-open" data-open="carlton"><i></i><span></span></p>
+        <p>247 Lygon Street<br>Carlton VIC 3053</p>
+        <p>Tue&ndash;Fri 7am&ndash;4pm<br>Sat&ndash;Sun 7:30am&ndash;3pm</p>
+        <a href="tel:+919399734130" class="phone">+91 93997 34130</a>
+      </div>
+      <div class="ff-col">
+        <h4>Brunswick East</h4>
+        <p class="ff-open" data-open="brunswick"><i></i><span></span></p>
+        <p>18 Weston Street<br>Brunswick East VIC 3057</p>
+        <p>Wed&ndash;Fri 7am&ndash;3pm<br>Sat&ndash;Sun 8am&ndash;2pm</p>
+        <a href="tel:+919575270453" class="phone">+91 95752 70453</a>
+      </div>
+      <div class="ff-col">
+        <h4>Get in touch</h4>
+        <div class="ff-links">
+          <a href="mailto:tejxshrivastava@gmail.com">hello@ferrettiandfiglia.com.au</a>
+          <a href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20enquiry">wholesale@ferrettiandfiglia.com.au</a>
+          <a href="https://www.instagram.com/tejxshrivastva/" target="_blank" rel="noopener">Instagram</a>
         </div>
       </div>
     </div>
-
     <div class="ff-bottom" data-reveal-skip>
       <p>&copy; 2026 Ferretti &amp; Figlia. Made slowly in Melbourne.</p>
       <p class="ff-abn">ABN 00 000 000 000</p>
-      <a href="#top" class="ff-top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
   </div>
 </footer>
@@ -580,7 +559,7 @@ document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=9"></script>
-<script type="module" src="assets/3d/vetrina/vetrina.js?v=15"></script>
+<script type="module" src="assets/shop/shop.js?v=12"></script>
+<script type="module" src="assets/3d/vetrina/vetrina.js?v=19"></script>
 </body>
 </html>
