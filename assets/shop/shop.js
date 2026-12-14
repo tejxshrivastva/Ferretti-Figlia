@@ -107,6 +107,7 @@ function cardHTML(d) {
   return '<article class="prod" data-slug="' + d.slug + '">' +
     '<div class="slot">' +
       '<canvas class="dish3d" role="img" aria-label="' + esc(d.name + ', ' + d.dish + ' (3D model, turns when you point at it)') + '"></canvas>' +
+      '<span class="dish-grab" aria-hidden="true"></span>' +
       (d.tag ? '<span class="prod-tag">' + esc(d.tag) + '</span>' : '') + '</div>' +
     '<div class="prod-body">' +
       '<h4 class="prod-title"><a href="#/product/' + d.slug + '">' + esc(d.name) + '</a></h4>' +
@@ -315,4 +316,4 @@ document.querySelector('[data-ff-order]')?.addEventListener('click', () => {
 });
 
 // the dishes in the cards are live 3D models (one shared renderer, loaded lazily as cards come into view)
-import('../3d/vetrina/card-dishes.js?v=15').catch(() => {});
+import('../3d/vetrina/card-dishes.js?v=16').catch(() => {});

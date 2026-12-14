@@ -341,7 +341,7 @@ html{scroll-padding-top:var(--head);}
   transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s ease,background .4s ease;}
 .prod:hover{transform:translateY(-5px);background:rgba(255,255,255,.55);border-color:#fff;
   box-shadow:0 0 0 1px rgba(23,23,23,.08),0 30px 46px -28px rgba(23,23,23,.4),inset 0 1px 0 #fff,inset 0 -26px 36px -26px #fff;}
-.slot{position:relative;z-index:1;height:calc(var(--base) + 7cqw);aspect-ratio:auto;background:transparent;overflow:visible;}
+.slot{position:relative;z-index:2;height:calc(var(--base) + 7cqw);aspect-ratio:auto;background:transparent;overflow:visible;}
 .dish3d{position:absolute;z-index:2;left:50%;top:calc(var(--base) - 0.8 * 100cqw);width:100cqw;height:auto;aspect-ratio:1;
   transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1);}
 .dish3d.is-ready{opacity:1;transform:translateX(-50%);}
@@ -359,6 +359,10 @@ html{scroll-padding-top:var(--head);}
 @media(prefers-reduced-motion:reduce){.dish3d,.prod{transition:none;}.prod:hover{transform:none;}}
 /* repeated cards only show while a rail loops */
 .prod-rail:not(.is-loop) .prod-clone{display:none;}
+/* the dish can be grabbed: an invisible layer over the dish area (it ends at the baseline, so the title and text stay clickable) */
+.dish-grab{position:absolute;z-index:3;left:50%;transform:translateX(-50%);top:calc(var(--base) - 0.8 * 100cqw);width:100cqw;height:calc(0.82 * 100cqw);cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+.dish-grab:active{cursor:grabbing;}
+.prod-tag{z-index:4;}
 @supports not (container-type:inline-size){.prod-track{padding-top:110px;}.pdp-more .prod-grid{padding-top:110px;row-gap:134px;}.slot{height:120px;}.dish3d{width:300px;top:-110px;}}
 
 /* Products section: back on the light page. The cards are flat, foggy gray frosted panels with one even fine grain. */
@@ -662,7 +666,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=57"></script>
+<script type="module" src="assets/shop/shop.js?v=58"></script>
 <script type="module" src="assets/3d/vetrina/film.js?v=5"></script>
 </body>
 </html>

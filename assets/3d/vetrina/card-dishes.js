@@ -24,7 +24,8 @@ const SPAN = 0.97;                                   // widest it may get while 
 const REST = -0.55;                                  // resting pose: turned a little so you see it three-quarter on
 const REST_BY = {};                                  // per-dish override, by slug: { 'slug': radians }
 const SPIN = 1.5;                                    // radians per second while you point at it
-const LIFT = 0.2, GROW = 0.045;                      // how far it rises and grows on hover
+const LIFT = 0.2, GROW = 0.045;
+const DRAG = 0.012, PITCH = 0.3;                    // radians turned per pixel dragged; how far it may lean up or down                      // how far it rises and grows on hover
 const TAU = Math.PI * 2;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -163,6 +164,7 @@ function frame(inst) {
   const h = inst.h;
   const sc = base.s * (1 + GROW * h);
   dd.spin.rotation.y = inst.a;
+  dd.tilt.rotation.x = rad(TILT) + inst.p;
   dd.root.visible = true;
   dd.root.scale.setScalar(sc);
   dd.root.position.set(base.x, base.y + LIFT * h, 0);
@@ -180,7 +182,9 @@ function step(inst, t) {
   const dt = Math.min(0.05, (t - (inst.t || t)) / 1000);
   inst.t = t;
   inst.h += (inst.hoverT - inst.h) * Math.min(1, dt * 8);
-  if (inst.hoverT && !reduced) {                 // pointed at: speed up and turn
+  if (inst.drag) {                               // held: the hand turns it
+    inst.target = null;
+  } else if (inst.hoverT && !reduced) {          // pointed at: speed up and turn
     inst.target = null;
     inst.v += (SPIN - inst.v) * Math.min(1, dt * 5);
     inst.a += inst.v * dt;
@@ -191,9 +195,10 @@ function step(inst, t) {
     inst.a += inst.v * dt;
     if (Math.abs(inst.target - inst.a) < 0.004 && Math.abs(inst.v) < 0.03) { inst.a = inst.rest; inst.v = 0; inst.target = null; }
   }
+  if (!inst.drag) { inst.p *= 1 - Math.min(1, dt * 7); if (Math.abs(inst.p) < 0.002) inst.p = 0; }   // the lean settles back
   if (!inst.hoverT && inst.h < 0.003) inst.h = 0;
   frame(inst);
-  if (!inst.hoverT && inst.h === 0 && inst.target == null && inst.v === 0) anim.delete(inst);   // back at rest: stop drawing
+  if (!inst.hoverT && !inst.drag && inst.h === 0 && inst.target == null && inst.v === 0 && inst.p === 0) anim.delete(inst);   // back at rest: stop drawing
 }
 
 function loop(t) {
@@ -219,11 +224,45 @@ function bind(canvas) {
   const card = canvas.closest('.prod'); if (!card) return;
   const d = BY.get(card.dataset.slug); if (!d) return;
   const inst = { canvas, card, d, slug: card.dataset.slug, ctx: canvas.getContext('2d'),
-    state: 'idle', vis: false, h: 0, hoverT: 0, v: 0, a: 0, rest: REST, target: null, t: 0, dd: null, blob: null, base: null };
+    state: 'idle', vis: false, h: 0, hoverT: 0, v: 0, a: 0, rest: REST, target: null, t: 0, p: 0, drag: false, moved: false, dd: null, blob: null, base: null };
   all.set(canvas, inst);
   // pointing at the card makes its dish lift and turn; touch screens have no pointing, so they keep the pose
   card.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; inst.hoverT = 1; wake(inst); });
   card.addEventListener('pointerleave', () => { inst.hoverT = 0; wake(inst); });
+  // drag the dish: it stays where it stands and turns (and leans a little) with your hand; let go and it keeps its spin
+  const grab = card.querySelector('.dish-grab');
+  if (grab) {
+    let id = null, lx = 0, ly = 0, sx = 0, sy = 0, lt = 0, vel = 0, touch = false;
+    grab.addEventListener('pointerdown', e => {
+      if (e.button > 0 || id !== null) return;
+      id = e.pointerId; touch = e.pointerType === 'touch';
+      try { grab.setPointerCapture(id); } catch (_) {}
+      sx = lx = e.clientX; sy = ly = e.clientY; lt = e.timeStamp; vel = 0;
+      inst.drag = true; inst.moved = false; inst.hoverT = 1; inst.target = null; inst.v = 0;
+      wake(inst);
+    });
+    grab.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly, dt = Math.max(1, e.timeStamp - lt);
+      if (!inst.moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 5) inst.moved = true;
+      inst.a += dx * DRAG;
+      inst.p = clamp(inst.p + dy * 0.005, -PITCH, PITCH);
+      vel = vel * 0.6 + (dx * DRAG / dt * 1000) * 0.4;
+      lx = e.clientX; ly = e.clientY; lt = e.timeStamp;
+      wake(inst);
+    });
+    const end = e => {
+      if (e.pointerId !== id) return;
+      id = null; inst.drag = false;
+      inst.v = clamp(vel, -6, 6);
+      if (touch) inst.hoverT = 0;
+      wake(inst);
+    };
+    grab.addEventListener('pointerup', end);
+    grab.addEventListener('pointercancel', end);
+    // a drag is not a click: do not open the dish page
+    card.addEventListener('click', e => { if (inst.moved) { e.stopPropagation(); e.preventDefault(); inst.moved = false; } }, true);
+  }
   io.observe(canvas);
 }
 function scan(root) { (root || document).querySelectorAll('canvas.dish3d').forEach(bind); }
