@@ -79,7 +79,7 @@ button{font-family:var(--ui);}
 .eyebrow{font-size:14px;font-weight:500;line-height:20px;letter-spacing:0;color:var(--ink-muted);margin:0 0 16px;}
 /* What we make */
 .what{background:var(--canvas);scroll-margin-top:90px;}
-.what-wrap{max-width:1376px;margin:0 auto;padding:var(--sec) var(--gutter);}
+.what-wrap{max-width:none;margin:0 auto;padding:var(--sec) var(--gutter);}
 .what-head{margin:0 0 clamp(36px,4vw,56px);}
 .what-head h2{font-family:var(--sans);font-weight:450;font-size:clamp(36px,4.6vw,56px);line-height:1;letter-spacing:-.06em;margin:0 0 20px;color:var(--ink);text-wrap:balance;max-width:16ch;}
 .what-head p{font-size:18px;font-weight:400;line-height:28px;color:var(--ink-muted);margin:0;max-width:56ch;}
@@ -140,7 +140,7 @@ html.is-pdp main > section:not(#product){display:none !important;}
 .pdp{background:var(--canvas);}
 /* hero: the plate is drawn straight on the page, the dish name sits behind it */
 .pdp-hero{position:relative;height:clamp(740px,100vh,980px);overflow:hidden;}
-.pdp-inner{position:relative;max-width:1440px;height:100%;margin:0 auto;padding:0 var(--gutter);}
+.pdp-inner{position:relative;max-width:none;height:100%;margin:0 auto;padding:0 var(--gutter);}
 .pdp-top{position:absolute;z-index:4;top:24px;left:var(--gutter);right:var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:16px;}
 .pdp-back{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 8px;margin-left:-8px;border-radius:8px;color:var(--ink);font-family:var(--ui);font-size:14px;font-weight:500;transition:background .2s ease;}
 .pdp-back:hover{background:var(--surface-muted);color:var(--ink);}
@@ -174,7 +174,7 @@ html.is-pdp main > section:not(#product){display:none !important;}
 .pdp-step span{font-family:var(--ui);font-size:14px;font-weight:500;color:var(--ink);}
 .pdp-note{font-size:13px;line-height:18px;color:var(--ink-muted);margin:0;}
 /* below the hero */
-.pdp-wrap{max-width:1440px;margin:0 auto;padding:0 var(--gutter) var(--sec);}
+.pdp-wrap{max-width:none;margin:0 auto;padding:0 var(--gutter) var(--sec);}
 .pdp-facts{display:grid;grid-template-columns:repeat(3,1fr);margin:clamp(40px,5vw,80px) 0 0;border-top:1px solid var(--hairline);}
 .pdp-facts div{padding:clamp(28px,3.4vw,48px) 0;}
 .pdp-facts div+div{padding-left:clamp(20px,3vw,48px);border-left:1px solid var(--hairline);}
@@ -211,7 +211,7 @@ html.is-pdp main > section:not(#product){display:none !important;}
 
 /* Footer: the full logo lockup beside the links. Canvas, no rules, no shadows. */
 .ff-foot{background:var(--lemon);color:var(--ink-muted);font-family:var(--sans);}
-.ff-foot-inner{max-width:1376px;margin:0 auto;padding:var(--sec) var(--gutter) 0;}
+.ff-foot-inner{max-width:none;margin:0 auto;padding:var(--sec) var(--gutter) 0;}
 .ff-main{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start;padding:0 0 clamp(48px,6vw,88px);}
 .ff-brand{display:block;height:auto;}
 .ff-logo{display:block;width:100%;max-width:320px;margin:-8% 0 0 -6%;}
@@ -641,7 +641,7 @@ document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=32"></script>
+<script type="module" src="assets/shop/shop.js?v=33"></script>
 <script type="module" src="assets/3d/vetrina/vetrina.js?v=27"></script>
 </body>
 </html>
