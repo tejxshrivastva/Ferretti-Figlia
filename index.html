@@ -18,7 +18,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
-<link rel="stylesheet" href="assets/3d/vetrina/film.css?v=1">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
@@ -281,7 +280,7 @@ html.is-pdp{scroll-snap-type:none !important;}
 .snap-top{top:0;scroll-snap-align:start;scroll-snap-stop:always;}
 .snap-end{bottom:0;scroll-snap-align:end;}
 .hero{scroll-snap-align:start;scroll-snap-stop:always;}
-.film{scroll-snap-align:start;}   /* a box taller than the screen: the page rests anywhere inside it, so scrolling plays the film */
+.vt-blank{min-height:100vh;min-height:100dvh;background:var(--canvas);scroll-snap-align:start;}   /* a box taller than the screen: the page rests anywhere inside it, so scrolling plays the film */
 .cat-block{scroll-snap-align:start;scroll-margin-top:32px;}
 @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none;}}
 
@@ -431,25 +430,8 @@ html{scroll-padding-top:var(--head);}
     </div>
   </section>
 
-  <!-- La Vetrina: a scroll-driven film of six dishes (assets/3d/vetrina/film.js) -->
-  <section id="vetrina" class="film" data-reveal-skip aria-label="La Vetrina: six dishes, one scroll">
-    <div class="film-pin">
-      <p class="film-eyebrow"><b>La Vetrina</b> &nbsp;·&nbsp; scroll to turn the page</p>
-      <div class="film-words" aria-hidden="true"></div>
-      <canvas class="film-gl" aria-hidden="true"></canvas>
-      <div class="film-caps"></div>
-      <ol class="film-dots" aria-hidden="true"></ol>
-      <p class="film-hint" aria-hidden="true">Scroll</p>
-    </div>
-    <ul class="vh">
-      <li><a href="#/product/cornetto-dorato">Cornetto Dorato</a></li>
-      <li><a href="#/product/il-gattopardo">Il Gattopardo</a></li>
-      <li><a href="#/product/tiramisu-del-risveglio">Tiramisù del Risveglio</a></li>
-      <li><a href="#/product/tartufo-di-pizzo">Tartufo di Pizzo</a></li>
-      <li><a href="#/product/stella-di-verona">Stella di Verona</a></li>
-      <li><a href="#/product/sole-di-catania">Sole di Catania</a></li>
-    </ul>
-  </section>
+  <!-- La Vetrina: intentionally blank for now (the old scroll film is still in assets/3d/vetrina/film.js and film.css, unlinked) -->
+  <section id="vetrina" class="vt-blank" aria-label="La Vetrina"></section>
 
   <section id="what" class="what">
     <div class="what-wrap">
@@ -666,7 +648,6 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=58"></script>
-<script type="module" src="assets/3d/vetrina/film.js?v=5"></script>
+<script type="module" src="assets/shop/shop.js?v=59"></script>
 </body>
 </html>
