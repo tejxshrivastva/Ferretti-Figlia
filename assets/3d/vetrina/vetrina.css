@@ -6,7 +6,7 @@
   --vt-line:rgba(23,23,23,.14); --vt-line-strong:rgba(23,23,23,.2);
   --vt-sans:var(--sans,'Geist',system-ui,sans-serif); --vt-ui:var(--ui,'Inter',system-ui,sans-serif);
   position:relative;z-index:2;overflow:hidden;background:var(--vt-bg);color:var(--vt-ink);
-  padding:var(--sec,96px) 0;
+  padding:clamp(36px,4vw,64px) 0;
   display:grid;grid-template-columns:minmax(380px,0.82fr) minmax(0,1.5fr);align-items:center;column-gap:clamp(16px,2.4vw,40px);
   scroll-margin-top:0;font-family:var(--vt-sans);
 }
@@ -54,7 +54,7 @@
 
 /* Tablet and phone: heading, the semicircle, then the list */
 @media (max-width:1000px){
-  .vt{display:flex;flex-direction:column;align-items:stretch;padding:var(--sec,64px) 0;}
+  .vt{display:flex;flex-direction:column;align-items:stretch;padding:44px 0 56px;}
   .vt-side{display:contents;}
   .vt-head{order:0;padding:0 var(--gutter,16px);text-align:center;}
   .vt-head h2{font-size:clamp(30px,8vw,44px);}
