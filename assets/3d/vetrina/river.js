@@ -8,7 +8,7 @@
 // one under the text, one over it.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { DISHES, CATS } from './vetrina-data.js?v=3';
+import { DISHES } from './vetrina-data.js?v=3';
 import { rad, clamp, loadEntry, buildDish, addLights } from './dish-core.js?v=9';
 
 const BASE = new URL('../', import.meta.url).href;
@@ -21,6 +21,15 @@ const frac = x => x - Math.floor(x);
 const TEXT = ['EVERYTHING GOOD TAKES', 'TIME', 'AND A LOT OF BUTTER'];
 const TEXT_NARROW = ['EVERYTHING', 'GOOD TAKES', 'TIME', 'AND A LOT', 'OF BUTTER'];   // the same words, broken up for a tall phone screen
 
+// The order the dishes ride in. Not by counter: every group on screen is a mix, with the prettiest pieces (the pastries) spread evenly
+// so the opening screen, the closing screen and everything between all look their best. Pastries sit at 0, 3, 7, 11, 15 and 20.
+const ORDER = [
+  'Cornetto Dorato', 'Velluto di Fragola', 'Delizia di Sorrento', 'Conchiglia di Napoli', 'Tiramisù del Risveglio', 'Gioiello di Palermo',
+  'Velluto ai Mirtilli', 'Il Gattopardo', 'Notte di Cioccolato', 'Tartufo di Pizzo', 'Focaccia dell’Alba', 'Nuvola alla Crema',
+  'Velluto di New York', 'Limone d’Amalfi', 'Sole di Catania', 'Il Re di Napoli', 'Domenica a Firenze', 'Il Panino di Capri',
+  'Domenica a Napoli', 'Velluto allo Speculoos', 'Festa di San Giuseppe', 'Pane del Cuore', 'Lasagna della Casa', 'Stella di Verona'
+];
+
 const root = document.getElementById('vetrina');
 if (root) boot();
 
@@ -30,11 +39,10 @@ function boot() {
   const backCv = root.querySelector('.river-back');
   const frontCv = root.querySelector('.river-front');
   const backCtx = backCv.getContext('2d'), frontCtx = frontCv.getContext('2d');
-  const labelEl = root.querySelector('.river-label');
-  const countEl = root.querySelector('.river-count');
 
   // every dish gets its own place in the scatter: height, size, depth (behind or in front of the text), lean
-  const items = DISHES.map((d, i) => {
+  const items = ORDER.map((nm, i) => {
+    const d = DISHES.find(x => x.name === nm);
     const h1 = frac(Math.sin(i * 12.9898 + 1.3) * 43758.5453), h2 = frac(Math.sin(i * 78.233 + 4.1) * 24634.6345), h3 = frac(Math.sin(i * 39.346 + 2.7) * 52331.1237);
     return {
       d, i, slug: slugify(d.name), dish: null, rot: i * 1.7, hov: 0, sx: 0, sy: 0, sr: 0, show: false,
@@ -46,8 +54,7 @@ function boot() {
     };
   });
   const N = items.length;
-  const catIndex = new Map(CATS.map((c, i) => [c.key, i]));
-  const linkList = root.querySelector('#river-links');
+    const linkList = root.querySelector('#river-links');
   if (linkList) items.forEach(it => { const li = document.createElement('li'); li.innerHTML = '<a href="#/product/' + it.slug + '"></a>'; li.firstChild.textContent = it.d.name; linkList.appendChild(li); });
 
   /* ---------- the text ---------- */
@@ -189,7 +196,7 @@ function boot() {
   }
 
   /* ---------- one frame ---------- */
-  let prevT = 0, lastIdx = -1, label = '';
+  let prevT = 0;
   function layout() {
     const L = narrow ? { sp: 0.36, uR: 0.33 } : { sp: 0.19, uR: 0.4 };
     L.max = N - 1 - (L.uR + 0.55) / L.sp;          // the river stops when the last dishes are all on screen
@@ -236,14 +243,6 @@ function boot() {
       draw(false);
       draw(true);
     }
-
-    // the dish in the middle decides the quote and the corner labels
-    const ic = clamp(Math.round(Ts + L.uR / L.sp), 0, N - 1);
-    const ci = catIndex.get(items[ic].d.cat);
-    const seen = clamp(Math.floor(Ts + (L.uR + 0.56) / L.sp) + 1, 1, N);
-    const name = hover ? hover.d.name : CATS[ci].label;
-    if (name !== label) { label = name; labelEl.textContent = name; }
-    if (seen !== lastIdx) { lastIdx = seen; countEl.textContent = String(seen).padStart(2, '0') + ' / ' + N; }
   }
 
   /* ---------- run only while the section is on screen ---------- */
