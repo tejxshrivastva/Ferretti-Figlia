@@ -66,9 +66,9 @@ export function blobMaterial() {
     c.width = c.height = S;
     const g = c.getContext('2d');
     const grd = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-    grd.addColorStop(0, 'rgba(60,20,20,0.55)');
-    grd.addColorStop(0.5, 'rgba(60,20,20,0.28)');
-    grd.addColorStop(1, 'rgba(60,20,20,0)');
+    grd.addColorStop(0, 'rgba(255,214,222,0.34)');
+    grd.addColorStop(0.5, 'rgba(255,214,222,0.14)');
+    grd.addColorStop(1, 'rgba(255,214,222,0)');
     g.fillStyle = grd; g.fillRect(0, 0, S, S);
     blobTex = new THREE.CanvasTexture(c);
   }

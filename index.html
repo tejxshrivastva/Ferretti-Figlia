@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
-<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=22">
+<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=23">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
@@ -26,10 +26,10 @@
    Geist headlines with tight tracking, Inter for controls. Lemon is the page, white the cards, Bloom the accents. */
 :root{
   --bloom:#ffe6e9; --lemon:#faffc7;
-  --canvas:var(--bloom); --surface:#ffffff; --surface-muted:var(--lemon);
-  --hairline:rgba(23,23,23,.11); --hairline-strong:rgba(23,23,23,.17); --input-border:rgba(23,23,23,.3);
-  --ink:#171717; --ink-black:#000000; --ink-muted:#4d4d4d;
-  --primary:#171717; --on-primary:#ffffff;
+  --canvas:#0a0a0a; --surface:#141414; --surface-muted:#1f1f1f;
+  --hairline:rgba(250,255,199,.14); --hairline-strong:rgba(250,255,199,.26); --input-border:rgba(250,255,199,.45);
+  --ink:#faffc7; --ink-black:#000000; --ink-muted:rgba(255,230,233,.7);
+  --primary:#faffc7; --on-primary:#0a0a0a;
   --gutter:clamp(16px,2vw,32px);
   --sec:clamp(64px,8vw,120px); /* vertical padding of every section */
   --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -42,7 +42,7 @@
   --is-bg:var(--surface-muted); --white-soft:rgba(255,255,255,.7);
 }
 *{box-sizing:border-box;}
-html{scroll-behavior:smooth;overflow-x:clip;}
+html{scroll-behavior:smooth;overflow-x:clip;color-scheme:dark;}
 body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;letter-spacing:0;-webkit-font-smoothing:antialiased;overflow-x:clip;}
 a{color:var(--ink);text-decoration:none;}
 a:hover{color:var(--ink-muted);}
@@ -312,6 +312,40 @@ html{scroll-padding-top:var(--head);}
 .chip:hover .arw{transform:translateX(6px);}
 @media(max-width:1024px){.what-head{grid-template-columns:1fr;row-gap:18px;}.what-head .wh-r{padding-bottom:0;}.cat-chips{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px;}}
 @media(max-width:600px){.cat-chips{grid-template-columns:repeat(2,minmax(0,1fr));}.chip b{font-size:26px;}.chip .no{margin-bottom:14px;}}
+
+/* ===== Dark theme: black page, Lemon text, Bloom secondary text, Lemon / Bloom edges and small details ===== */
+::selection{background:var(--bloom);color:#0a0a0a;}
+.ff-head{background:#0a0a0a;}
+.ff-head.is-scrolled{box-shadow:0 1px 0 rgba(250,255,199,.24);}
+.ff-nav a:hover{background:rgba(255,230,233,.12);color:var(--ink);}
+.ff-nav a[aria-current="true"]{background:var(--bloom);color:#0a0a0a;}
+.chip:hover{background:var(--surface-muted);}
+.prod{background:var(--surface);border-color:rgba(250,255,199,.3);}
+.prod:hover{border-color:var(--bloom);}
+.slot{background:#1c1c1c;}
+.prod-tag{background:var(--bloom);color:#0a0a0a;}
+.pdp-tag{background:var(--lemon);color:#0a0a0a;}
+.btn-add{background:transparent;border-color:rgba(250,255,199,.5);color:var(--ink);}
+.btn-add:hover{background:var(--lemon);border-color:var(--lemon);color:#0a0a0a;}
+.stepper,.pdp-step{background:transparent;border-color:rgba(250,255,199,.5);}
+.pdp-add:hover{background:var(--bloom);border-color:var(--bloom);color:#0a0a0a;}
+.pdp-hero::before{background:radial-gradient(closest-side,rgba(255,230,233,.16) 0%,rgba(255,230,233,0) 100%);}
+.rail-btn{background:#141414;border-color:rgba(250,255,199,.4);}
+.rail-btn:hover{background:var(--lemon);color:#0a0a0a;border-color:var(--lemon);}
+.cart-panel{background:#161616;color:var(--ink);border:1px solid rgba(250,255,199,.4);}
+.cart-line{border-bottom-color:rgba(250,255,199,.16);}
+.cart-line .stepper{border-color:rgba(250,255,199,.4);}
+.cart-line .stepper button,.cart-line .stepper span,.cart-summary{color:var(--ink);}
+.cart-line .stepper button:hover{background:rgba(250,255,199,.12);}
+.cart-list-head button,.cart-line .info .s,.cart-summary .lbl{color:var(--ink-muted);}
+.cart-wa{background:var(--lemon);color:#0a0a0a;}
+.cart-wa:hover{background:var(--bloom);color:#0a0a0a;}
+.ff-foot{background:#0a0a0a;border-top:1px solid rgba(250,255,199,.24);}
+.ff-logo img{filter:none;opacity:.95;}
+.ff-top{background:transparent;border-color:rgba(250,255,199,.5);color:var(--ink);}
+.ff-top:hover{background:var(--lemon);color:#0a0a0a;border-color:var(--lemon);}
+.ff-open.is-open i{background:var(--bloom);box-shadow:0 0 0 3px rgba(255,230,233,.2);}
+@keyframes ffPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,230,233,.2);}50%{box-shadow:0 0 0 6px rgba(255,230,233,.05);}}
 </style>
 </head>
 <body>
@@ -579,7 +613,7 @@ document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=12"></script>
-<script type="module" src="assets/3d/vetrina/vetrina.js?v=19"></script>
+<script type="module" src="assets/shop/shop.js?v=13"></script>
+<script type="module" src="assets/3d/vetrina/vetrina.js?v=21"></script>
 </body>
 </html>

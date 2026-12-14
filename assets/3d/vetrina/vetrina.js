@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CATS, DISHES, FEATURED } from './vetrina-data.js?v=3';
 import { NOTES } from './vetrina-notes.js?v=1';
-import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=2';
+import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=3';
 
 const root = document.getElementById('vetrina');
 if (root) init();
@@ -241,7 +241,7 @@ function init() {
       const mate = taken.find(t => t.sd === c.sd);
       if (mate && Math.abs(mate.f - c.f) < 0.26) continue;
       // on the narrow top/bottom of a phone, two labels on one side must not overlap
-      if (mate && (c.sd === 'T' || c.sd === 'B') && W * Math.abs(mate.f - c.f) < bwMax * 0.62) continue;
+      if (mate && (c.sd === 'T' || c.sd === 'B') && W * Math.abs(mate.f - c.f) < bwMax * (wide ? 0.62 : 1.0)) continue;
       perSide[c.sd]++; taken.push(c);
     }
     callsEl.innerHTML = ''; linesEl.innerHTML = '';
