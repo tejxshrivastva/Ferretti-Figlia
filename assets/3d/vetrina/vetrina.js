@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { CATS, DISHES, FEATURED } from './vetrina-data.js';
+import { CATS, DISHES, FEATURED } from './vetrina-data.js?v=3';
 
 const root = document.getElementById('vetrina');
 if (root) init();

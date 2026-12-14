@@ -3,7 +3,7 @@
 //
 // Product pages are routes inside this page: #/product/<slug>. Home sections are hidden while
 // a product page is open (html.is-pdp), so the cart, the footer and the back button all just work.
-import { CATS, DISHES } from '../3d/vetrina/vetrina-data.js';
+import { CATS, DISHES } from '../3d/vetrina/vetrina-data.js?v=3';
 
 /* ---------------------------------------------------------------------------
    PRODUCT IMAGES: leave a slug out and its card keeps an empty container.
@@ -177,7 +177,7 @@ function mountViewer(d) {
     onStatus: t => { status.textContent = t || ''; status.classList.toggle('is-on', !!t); },
     onInteract: () => hint.classList.add('is-gone')
   };
-  import('../3d/vetrina/dish-viewer.js').then(m => {
+  import('../3d/vetrina/dish-viewer.js?v=3').then(m => {
     if (my !== viewerLoading || curSlug !== d.slug) return;
     viewer = m.createDishViewer(stage, d, opts);
   }).catch(() => { status.textContent = 'The 3D view could not load.'; status.classList.add('is-on'); });
