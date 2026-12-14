@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
-<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=15">
+<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=16">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
@@ -268,18 +268,18 @@ html.is-pdp main > section:not(#product){display:none !important;}
 .cart-summary .tot{font-family:var(--sans);font-size:20px;font-weight:600;letter-spacing:-.03em;}
 .cart-wa{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;height:48px;border-radius:999px;background:#fff;color:var(--ink);font-family:var(--ui);font-size:16px;font-weight:500;}
 .cart-wa:hover{background:var(--surface-muted);color:var(--ink);}
-/* Slide scrolling: one swipe or wheel flick settles on the next section, up or down.
-   Sections taller than the screen still scroll freely inside; snapping is off on product pages. */
-@media(min-width:1000px) and (min-height:560px){
-  html{scroll-snap-type:y mandatory;}
-}
-@media(max-width:999px){
-  html{scroll-snap-type:y proximity;}
-}
+/* Slide scrolling: a swipe or wheel flick settles exactly on the top of the next section, up or down.
+   Tall sections get a thin marker at their very top and bottom (a big box would let the page rest anywhere
+   inside it). Counters inside What We Make are stops too. Snapping is off on product pages. */
+html{scroll-snap-type:y mandatory;}
 html.is-pdp{scroll-snap-type:none !important;}
-.hero,.vt,.what,.cat-block,.ff-foot{scroll-snap-align:start;}
-.hero,.vt,.what,.ff-foot{scroll-snap-stop:always;}
-.cat-block{scroll-margin-top:32px;}
+.vt,.what,.ff-foot{position:relative;}
+.snap{position:absolute;left:0;width:100%;height:1px;pointer-events:none;}
+.snap-top{top:0;scroll-snap-align:start;scroll-snap-stop:always;}
+.snap-end{bottom:0;scroll-snap-align:end;}
+.hero{scroll-snap-align:start;scroll-snap-stop:always;}
+.cat-block{scroll-snap-align:start;scroll-margin-top:32px;}
+@media(min-width:1000px){.vt{min-height:100vh;min-height:100svh;}}
 @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none;}}
 </style>
 </head>
@@ -504,6 +504,14 @@ html.is-pdp{scroll-snap-type:none !important;}
     } catch(err){ /* progressive enhancement */ }
   })();
 })();
+</script>
+<script>
+document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
+  ['top','end'].forEach(function(k){
+    var i=document.createElement('i'); i.className='snap snap-'+k; i.setAttribute('aria-hidden','true');
+    if(k==='top') sec.insertBefore(i,sec.firstChild); else sec.appendChild(i);
+  });
+});
 </script>
 <script type="module" src="assets/shop/shop.js?v=6"></script>
 <script type="module" src="assets/3d/vetrina/vetrina.js?v=10"></script>

@@ -5,7 +5,7 @@
   --vt-bg:var(--lemon,#faffc7); --vt-ink:var(--ink,#171717); --vt-muted:var(--ink-muted,#4d4d4d);
   --vt-line:rgba(23,23,23,.14); --vt-line-strong:rgba(23,23,23,.2);
   --vt-sans:var(--sans,'Geist',system-ui,sans-serif); --vt-ui:var(--ui,'Inter',system-ui,sans-serif);
-  position:relative;z-index:2;overflow:hidden;background:var(--vt-bg);color:var(--vt-ink);
+  position:relative;z-index:2;overflow:clip;background:var(--vt-bg);color:var(--vt-ink);
   padding:clamp(36px,4vw,64px) 0;
   display:grid;grid-template-columns:minmax(380px,0.82fr) minmax(0,1.5fr);align-items:center;column-gap:clamp(16px,2.4vw,40px);
   scroll-margin-top:0;font-family:var(--vt-sans);
