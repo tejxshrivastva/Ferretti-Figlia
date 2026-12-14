@@ -17,7 +17,7 @@ const loader = new GLTFLoader();
 /* ---- shared, renderer-independent caches ---- */
 let plateP = null;
 const dishP = new Map(); // model url -> Promise<entry>
-let tableTex = null, shadowTex = null;
+let tableTex = null, shadowTex = null, foodShadowTex = null;
 
 function prep(obj, envI) {
   obj.traverse(o => {
@@ -50,9 +50,14 @@ function loadDish(base, d, onProgress) {
       const scene = g.scene;
       prep(scene, 0.6);
       scene.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(scene);
+      // measure the dish the way it will sit on the plate (some are laid on their side)
+      const probe = new THREE.Group();
+      probe.add(scene.clone(true));
+      if (d.rot) probe.rotation.set(d.rot[0], d.rot[1], d.rot[2]);
+      probe.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(probe, !!d.rot);
       const size = box.getSize(new THREE.Vector3());
-      return { scene, box, center: box.getCenter(new THREE.Vector3()), maxDim: Math.max(size.x, size.y, size.z) };
+      return { scene, box, size, center: box.getCenter(new THREE.Vector3()), maxDim: Math.max(size.x, size.y, size.z) };
     });
     p.catch(() => dishP.delete(url));
     dishP.set(url, p);
@@ -78,6 +83,20 @@ function makeTableTexture(maxAniso) {
   tableTex.repeat.set(24, 24);
   tableTex.anisotropy = maxAniso;
   return tableTex;
+}
+// a soft dark patch under the food, on the plate: this is what makes it look like it rests there
+function makeFoodShadowTexture() {
+  if (foodShadowTex) return foodShadowTex;
+  const S = 128, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  grd.addColorStop(0, 'rgba(0,0,0,0.5)');
+  grd.addColorStop(0.55, 'rgba(0,0,0,0.3)');
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, S, S);
+  foodShadowTex = new THREE.CanvasTexture(c);
+  return foodShadowTex;
 }
 function makeShadowTexture() {
   if (shadowTex) return shadowTex;
@@ -126,7 +145,7 @@ export function createDishViewer(el, dish, opts = {}) {
   const wide = new THREE.SpotLight(0xffe6cf, 150, 0, 0.8, 1, 2);
   wide.position.set(0, 8, 3.2); wide.target.position.set(0, 0, -0.4);
   wide.castShadow = true;
-  wide.shadow.mapSize.set(2048, 2048); wide.shadow.bias = -0.00015; wide.shadow.normalBias = 0.025;
+  wide.shadow.mapSize.set(2048, 2048); wide.shadow.bias = -0.00015; wide.shadow.normalBias = 0.012;
   wide.shadow.camera.near = 3; wide.shadow.camera.far = 18;
   scene.add(wide, wide.target);
   const hero = new THREE.SpotLight(0xfff0de, 120, 0, 0.3, 0.9, 2);
@@ -143,6 +162,8 @@ export function createDishViewer(el, dish, opts = {}) {
   scene.add(table);
   const shadowGeo = new THREE.PlaneGeometry(2.55, 2.55);
   const shadowTx = makeShadowTexture();
+  const foodShadowGeo = new THREE.PlaneGeometry(1, 1);
+  const foodShadowMat = new THREE.MeshBasicMaterial({ map: makeFoodShadowTexture(), transparent: true, depthWrite: false });
 
   const view = { d: 7, elev: rad(30), elevTarget: rad(30), lookY: 0.3 };
   const DEFAULT_ELEV = rad(30);
@@ -171,10 +192,19 @@ export function createDishViewer(el, dish, opts = {}) {
     spin.add(plate.scene.clone(true));
     const holder = new THREE.Group();
     const s = d.size / entry.maxDim;
-    holder.add(entry.scene.clone(true));
+    const rg = new THREE.Group();
+    rg.add(entry.scene.clone(true));
+    if (d.rot) rg.rotation.set(d.rot[0], d.rot[1], d.rot[2]);
+    holder.add(rg);
     holder.scale.setScalar(s);
     holder.position.set(-entry.center.x * s, plate.top - entry.box.min.y * s - (d.sink || 0.008) * d.size, -entry.center.z * s);
     spin.add(holder);
+    const rest = new THREE.Mesh(foodShadowGeo, foodShadowMat);
+    rest.rotation.x = -Math.PI / 2;
+    rest.scale.set(entry.size.x * s * 1.18, entry.size.z * s * 1.18, 1);
+    rest.position.y = plate.top + 0.003;
+    rest.renderOrder = 2;
+    spin.add(rest);
     const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTx, transparent: true, depthWrite: false });
     const shadow = new THREE.Mesh(shadowGeo, shadowMat);
     shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 1;
@@ -301,7 +331,7 @@ export function createDishViewer(el, dish, opts = {}) {
       el.removeEventListener('pointercancel', onUp);
       el.removeEventListener('lostpointercapture', onUp);
       el.classList.remove('is-dragging');
-      table.geometry.dispose(); table.material.dispose(); shadowGeo.dispose();
+      table.geometry.dispose(); table.material.dispose(); shadowGeo.dispose(); foodShadowGeo.dispose(); foodShadowMat.dispose();
       [cur, ...leaving].forEach(sv => sv && sv.shadowMat.dispose());
       scene.environment && scene.environment.dispose();
       renderer.dispose();

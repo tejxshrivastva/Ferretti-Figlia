@@ -19,7 +19,7 @@ export const DISHES = [
     desc: 'Laminated over three days with cultured butter and brushed with vanilla syrup the moment it leaves the oven. Softer and sweeter than its French cousin, the way Milan eats it standing at the bar.',
     origin: 'Milano, Lombardia', serve: 'Per piece · 240 kcal', contains: 'Gluten, dairy, egg',
     price: 5.5, unit: 'each', cartId: 'p-cornetto', cartName: 'Cornetto',
-    model: M('01-cornetto-dorato', 'cornetto-dorato'), size: 1.12
+    model: M('01-cornetto-dorato', 'cornetto-dorato'), size: 1.12, rot: [Math.PI / 2, 0, 0]
   },
   {
     cat: 'pasticceria', name: 'Conchiglia di Napoli', dish: 'Sfogliatella Riccia',

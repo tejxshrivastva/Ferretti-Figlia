@@ -156,7 +156,7 @@ function init() {
 
   /* ---------------- 3D ---------------- */
   let started = false, ready = false, visible = false, raf = 0;
-  let renderer, scene, camera, plateProto, PLATE_TOP = 0.03, shadowGeo, shadowTex;
+  let renderer, scene, camera, plateProto, PLATE_TOP = 0.03, shadowGeo, shadowTex, foodShadowGeo, foodShadowMat;
   const ring = new Map();       // unwrapped index -> serving on the table
   const cache = new Map();      // dish index -> parsed GLB
   const loader = new GLTFLoader();
@@ -265,9 +265,14 @@ function init() {
       prepMeshes(sc, 0.6);
       shrinkTextures(sc, 1024);
       sc.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(sc);
+      // measure the dish the way it will sit on the plate (some are laid on their side)
+      const probe = new THREE.Group();
+      probe.add(sc.clone(true));
+      if (d.rot) probe.rotation.set(d.rot[0], d.rot[1], d.rot[2]);
+      probe.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(probe, !!d.rot);
       const size = box.getSize(new THREE.Vector3());
-      entry.box = box; entry.center = box.getCenter(new THREE.Vector3());
+      entry.box = box; entry.size = size; entry.center = box.getCenter(new THREE.Vector3());
       entry.maxDim = Math.max(size.x, size.y, size.z);
       uploadTextures(sc);
       entry.scene = sc;
@@ -323,10 +328,20 @@ function init() {
     spin.add(plateProto.clone(true));
     const holder = new THREE.Group();
     const s = d.size / entry.maxDim;
-    holder.add(entry.scene.clone(true));
+    const rg = new THREE.Group();
+    rg.add(entry.scene.clone(true));
+    if (d.rot) rg.rotation.set(d.rot[0], d.rot[1], d.rot[2]);
+    holder.add(rg);
     holder.scale.setScalar(s);
     holder.position.set(-entry.center.x * s, PLATE_TOP - entry.box.min.y * s - (d.sink || 0.008) * d.size, -entry.center.z * s);
     spin.add(holder);
+    // a soft dark patch under the food, on the plate: this is what makes it look like it rests there
+    const rest = new THREE.Mesh(foodShadowGeo, foodShadowMat);
+    rest.rotation.x = -Math.PI / 2;
+    rest.scale.set(entry.size.x * s * 1.18, entry.size.z * s * 1.18, 1);
+    rest.position.y = PLATE_TOP + 0.003;
+    rest.renderOrder = 2;
+    spin.add(rest);
     const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
     const shadow = new THREE.Mesh(shadowGeo, shadowMat);
     shadow.rotation.x = -Math.PI / 2;
@@ -602,7 +617,7 @@ function init() {
     wide.castShadow = true;
     wide.shadow.mapSize.set(2048, 2048);
     wide.shadow.bias = -0.00015;
-    wide.shadow.normalBias = 0.025;
+    wide.shadow.normalBias = 0.012;
     wide.shadow.camera.near = 3;
     wide.shadow.camera.far = 18;
     scene.add(wide, wide.target);
@@ -628,6 +643,16 @@ function init() {
 
     shadowGeo = new THREE.PlaneGeometry(2.55, 2.55);
     shadowTex = contactShadowTexture();
+    foodShadowGeo = new THREE.PlaneGeometry(1, 1);
+    {
+      const S = 128, c = document.createElement('canvas');
+      c.width = c.height = S;
+      const g = c.getContext('2d');
+      const grd = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+      grd.addColorStop(0, 'rgba(0,0,0,0.5)'); grd.addColorStop(0.55, 'rgba(0,0,0,0.3)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grd; g.fillRect(0, 0, S, S);
+      foodShadowMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false });
+    }
 
     layout();
     new ResizeObserver(layout).observe(stage);
