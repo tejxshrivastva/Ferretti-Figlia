@@ -4,9 +4,11 @@
 
 /* the quote: huge block letters, three lines, centred behind the dishes */
 .river-quotes{position:absolute;inset:0;z-index:1;pointer-events:none;}
-.river-q{position:absolute;left:0;right:0;top:47%;transform:translateY(-50%);margin:0;text-align:center;
-  font-family:var(--sans,'Geist',sans-serif);font-weight:800;line-height:.9;letter-spacing:-.045em;color:var(--ink,#171717);}
-.river-q .ln{display:block;overflow:hidden;white-space:nowrap;padding:.03em 0 .06em;}
+.river-q{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;
+  font-family:var(--sans,'Geist',sans-serif);font-weight:800;letter-spacing:-.045em;color:var(--ink,#171717);}
+.river-q .ln{display:block;overflow:hidden;white-space:nowrap;line-height:.86;padding:.02em 0 .05em;}
+.river-q .ln1{letter-spacing:-.06em;line-height:.8;}
+@media(max-aspect-ratio:17/20){.river-q .ln1{letter-spacing:-.045em;line-height:.86;}.river-q .ln2{letter-spacing:-.06em;line-height:.8;}}
 .river-q .ln-in{display:inline-block;}
 .river-q .l{display:inline-block;will-change:transform;
   transition:transform .8s cubic-bezier(.2,.75,.2,1) calc(var(--k) * 14ms),opacity .5s ease calc(var(--k) * 14ms);}
@@ -15,8 +17,10 @@
 .river-q[data-pos="below"] .l{transform:translateY(118%);opacity:0;}
 .river-q[data-pos="on"] .l{transform:none;opacity:1;}
 
-/* the dishes are drawn in front of the letters */
-.river-gl{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block;}
+/* some dishes stand behind the letters, some in front of them */
+.river-back,.river-front{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;}
+.river-back{z-index:0;}
+.river-front{z-index:2;}
 
 /* two quiet labels */
 .river-label,.river-count{position:absolute;z-index:3;bottom:clamp(20px,4vh,36px);margin:0;pointer-events:none;

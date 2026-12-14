@@ -1,26 +1,25 @@
 // La Vetrina as a river of dishes.
-// The section pins to the screen. All 24 dishes ride along an (invisible) wavy path, 5 or 6 on screen at once, each one
-// turning on the spot. Scrolling down carries them left to right and new dishes arrive from the left; scrolling back up
-// carries them back. A huge block-letter quote stands behind them and changes as each counter reaches the middle.
-// When the last dish has had its moment the page moves on to the next section.
+// The section pins to the screen. All 24 dishes drift across it, scattered at different heights and sizes, 5 or 6 on screen
+// at once. Some stand BEHIND the huge block-letter quote, some in FRONT of it, each turning on the spot. Scrolling down carries
+// them left to right and new dishes arrive from the left; scrolling back up carries them back. The quote changes as each counter
+// reaches the middle. When the last dishes are all on screen the page moves on.
+//
+// One WebGL renderer draws the dishes twice (the back ones, then the front ones) and copies each picture into its own 2D canvas:
+// one under the text, one over it.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DISHES, CATS } from './vetrina-data.js?v=3';
 import { rad, clamp, loadEntry, buildDish, addLights } from './dish-core.js?v=9';
 
 const BASE = new URL('../', import.meta.url).href;
-const TAU = Math.PI * 2;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const frac = x => x - Math.floor(x);
 
-// one line of words per counter, set in huge letters behind the dishes
-const QUOTES = {
-  pasticceria: ['BUTTER, PATIENCE', 'AND A LITTLE', 'MORNING LIGHT'],
-  torte: ['EVERY CELEBRATION', 'BEGINS WITH', 'A SINGLE SLICE'],
-  speciali: ['MADE SLOWLY,', 'MEANT TO BE', 'SHARED'],
-  cucina: ['WHERE THERE IS', 'BREAD, THERE', 'IS HOME']
-};
+// One line of thought that stays for the whole river: a long line, ONE short word set huge in the middle, a long line.
+const TEXT = ['EVERYTHING GOOD TAKES', 'TIME', 'AND A LOT OF BUTTER'];
+const TEXT_NARROW = ['EVERYTHING', 'GOOD TAKES', 'TIME', 'AND A LOT', 'OF BUTTER'];   // the same words, broken up for a tall phone screen
 
 const root = document.getElementById('vetrina');
 if (root) boot();
@@ -28,58 +27,79 @@ if (root) boot();
 function boot() {
   const pin = root.querySelector('.river-pin');
   const quotesEl = root.querySelector('.river-quotes');
-  const canvas = root.querySelector('.river-gl');
+  const backCv = root.querySelector('.river-back');
+  const frontCv = root.querySelector('.river-front');
+  const backCtx = backCv.getContext('2d'), frontCtx = frontCv.getContext('2d');
   const labelEl = root.querySelector('.river-label');
   const countEl = root.querySelector('.river-count');
 
-  const items = DISHES.map((d, i) => ({ d, i, slug: slugify(d.name), dish: null, rot: i * 1.7, hov: 0, sx: 0, sy: 0, sr: 0, show: false }));
+  // every dish gets its own place in the scatter: height, size, depth (behind or in front of the text), lean
+  const items = DISHES.map((d, i) => {
+    const h1 = frac(Math.sin(i * 12.9898 + 1.3) * 43758.5453), h2 = frac(Math.sin(i * 78.233 + 4.1) * 24634.6345), h3 = frac(Math.sin(i * 39.346 + 2.7) * 52331.1237);
+    return {
+      d, i, slug: slugify(d.name), dish: null, rot: i * 1.7, hov: 0, sx: 0, sy: 0, sr: 0, show: false,
+      yf: (frac(i * 0.382 + 0.17) - 0.5) * 0.8,           // height across the screen, -0.4 .. 0.4 of its height
+      jx: (h1 - 0.5) * 0.05,                               // a little sideways shuffle
+      sc: 0.78 + h2 * 0.5,                                 // size variety
+      front: ((i * 7) % 5) >= 2,                           // about 60% stand in front of the text, 40% behind it
+      spin: 0.35 + h3 * 0.5, lean: (h2 - 0.5) * 0.4, ph: h3 * 6.28
+    };
+  });
   const N = items.length;
   const catIndex = new Map(CATS.map((c, i) => [c.key, i]));
-
   const linkList = root.querySelector('#river-links');
   if (linkList) items.forEach(it => { const li = document.createElement('li'); li.innerHTML = '<a href="#/product/' + it.slug + '"></a>'; li.firstChild.textContent = it.d.name; linkList.appendChild(li); });
 
-  /* ---------- the quotes ---------- */
-  const quotes = CATS.map(c => {
+  /* ---------- the text ---------- */
+  function buildQuote(lines) {
     const el = document.createElement('blockquote');
     el.className = 'river-q';
-    const lines = QUOTES[c.key].map(txt => {
+    const els = lines.map((txt, li) => {
       const ln = document.createElement('div');
-      ln.className = 'ln';
+      ln.className = 'ln ln' + li;
       const inner = document.createElement('span');
       inner.className = 'ln-in';
       [...txt].forEach((ch, k) => {
-        const s = document.createElement('span');
-        s.className = ch === ' ' ? 'l sp' : 'l';
-        s.textContent = ch;
-        s.style.setProperty('--k', k);
-        inner.appendChild(s);
+        const sp = document.createElement('span');
+        sp.className = ch === ' ' ? 'l sp' : 'l';
+        sp.textContent = ch;
+        sp.style.setProperty('--k', k + li * 6);
+        inner.appendChild(sp);
       });
       ln.appendChild(inner);
       el.appendChild(ln);
       return ln;
     });
-    el.setAttribute('aria-label', QUOTES[c.key].join(' '));
+    el.setAttribute('aria-label', lines.join(' '));
+    el.setAttribute('data-pos', 'below');
     quotesEl.appendChild(el);
-    return { key: c.key, el, lines };
-  });
+    return { el, lines: els, mid: lines.length >> 1 };
+  }
+  const quotes = [buildQuote(TEXT), buildQuote(TEXT_NARROW)];
+  // the middle word is set far bigger than the rest; together they fill the width and never the whole height
   function fit() {
-    const vw = pin.clientWidth, vh = pin.clientHeight;
-    quotes.forEach(q => {
-      q.el.style.fontSize = '100px';
-      const w = Math.max(...q.lines.map(l => l.firstChild.scrollWidth), 1);
-      const size = Math.min(100 * (vw * 0.94) / w, (vh * 0.7) / (q.lines.length * 0.9));
-      q.el.style.fontSize = size.toFixed(1) + 'px';
+    const vw = pin.clientWidth, vh = pin.clientHeight, nar = vw / vh < 0.85;
+    quotes.forEach((q, qi) => {
+      const active = (qi === 1) === nar;
+      q.el.style.display = active ? '' : 'none';
+      if (!active) return;
+      q.lines.forEach(l => { l.style.fontSize = '100px'; });
+      const f = q.lines.map(l => 100 * (vw * 0.94) / Math.max(l.firstChild.scrollWidth, 1));
+      let s = Math.min(...f.filter((_, i) => i !== q.mid));
+      let m = Math.min(f[q.mid], s * 2.4);
+      const tall = 0.84 * ((q.lines.length - 1) * s + m), cap = vh * 0.8;
+      if (tall > cap) { const k = cap / tall; s *= k; m *= k; }
+      q.lines.forEach((l, i) => { l.style.fontSize = (i === q.mid ? m : s).toFixed(1) + 'px'; });
     });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
-  /* ---------- WebGL ---------- */
+  /* ---------- WebGL (offscreen; the pictures are copied into the two canvases) ---------- */
   const FOV = 24, CAM_Z = 14;
   let renderer = null, scene, camera, visW = 8, visH = 5, W = 1, H = 1, narrow = false, glOK = false;
   function initGL() {
     if (renderer) return glOK;
-    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { return false; }
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return false; }
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -92,7 +112,7 @@ function boot() {
     camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 80);
     camera.position.set(0, 0, CAM_Z);
     camera.lookAt(0, 0, 0);
-    canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+    renderer.domElement.addEventListener('webglcontextlost', e => e.preventDefault());
     glOK = true;
     resize();
     return true;
@@ -100,7 +120,8 @@ function boot() {
   function sizeDish(it) {
     if (!it.dish) return;
     const wide = it.dish.radius * 2, tall = it.dish.height;
-    it.k = Math.min(visW * (narrow ? 0.38 : 0.2) / wide, visH * (narrow ? 0.24 : 0.36) / tall);
+    const kw = visW * (narrow ? 0.3 : 0.19), kh = visH * (narrow ? 0.2 : 0.31);
+    it.k = Math.min(kw / wide, kh / tall) * it.sc * (it.front ? 1.12 : 0.92);
   }
   function setHeight() { root.style.height = Math.round(H + layout().max * H * 0.27) + 'px'; }   // about a quarter of a screen of scrolling per dish
   function resize() {
@@ -109,14 +130,16 @@ function boot() {
     fit();
     setHeight();
     if (!renderer) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+    const pr = Math.min(devicePixelRatio || 1, 1.5);
+    renderer.setPixelRatio(pr);
     renderer.setSize(W, H, false);
+    backCv.width = frontCv.width = renderer.domElement.width;
+    backCv.height = frontCv.height = renderer.domElement.height;
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
     visH = 2 * CAM_Z * Math.tan(rad(FOV / 2));
     visW = visH * camera.aspect;
     items.forEach(sizeDish);
-    setHeight();
   }
 
   /* ---------- loading: whatever is needed soonest first ---------- */
@@ -146,34 +169,38 @@ function boot() {
   }
   function start() { if (started) return; started = true; if (initGL()) pump(); }
 
-  /* ---------- pointer: hover and click on a dish ---------- */
+  /* ---------- pointer: hover and click on a dish (front ones win) ---------- */
   let px = -1e4, py = -1e4, hover = null;
   pin.addEventListener('pointermove', e => { const r = pin.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; }, { passive: true });
   pin.addEventListener('pointerleave', () => { px = py = -1e4; });
   pin.addEventListener('click', e => {
     const r = pin.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top;
-    const hit = pick(x, y);
+    const hit = pick(e.clientX - r.left, e.clientY - r.top);
     if (hit) location.hash = '#/product/' + hit.slug;
   });
   function pick(x, y) {
     let best = null, bd = 1e9;
     for (const it of items) {
       if (!it.show) continue;
-      const d = Math.hypot(x - it.sx, y - it.sy);
+      const d = Math.hypot(x - it.sx, y - it.sy) - (it.front ? 12 : 0);
       if (d < it.sr && d < bd) { best = it; bd = d; }
     }
     return best;
   }
 
   /* ---------- one frame ---------- */
-  let prevT = 0, lastCat = -1, lastIdx = -1, label = '';
+  let prevT = 0, lastIdx = -1, label = '';
   function layout() {
-    const L = narrow
-      ? { sp: 0.36, uR: 0.33, amp: 0.2, lam: 1.15 }
-      : { sp: 0.2, uR: 0.4, amp: 0.17, lam: 1.25 };
-    L.max = N - 1 - (L.uR + 0.55) / L.sp;          // the film stops when the last dishes are all on screen
+    const L = narrow ? { sp: 0.36, uR: 0.33 } : { sp: 0.19, uR: 0.4 };
+    L.max = N - 1 - (L.uR + 0.55) / L.sp;          // the river stops when the last dishes are all on screen
     return L;
+  }
+  function draw(front) {
+    for (const it of items) if (it.dish) it.dish.root.visible = it.show && it.front === front;
+    renderer.render(scene, camera);
+    const ctx = front ? frontCtx : backCtx;
+    ctx.clearRect(0, 0, frontCv.width, frontCv.height);
+    ctx.drawImage(renderer.domElement, 0, 0);
   }
   function frame(t) {
     const dt = clamp((t - prevT) / 1000, 0.001, 0.05); prevT = t;
@@ -184,44 +211,36 @@ function boot() {
     const prev = Ts;
     Ts = reduced ? target : Ts + (target - Ts) * (1 - Math.exp(-dt * 9));
     const vel = (Ts - prev) / dt;
-    const phi = Ts * 0.45;                           // the wave slowly changes shape as you go
 
     hover = glOK ? pick(px, py) : null;
-    canvas.style.cursor = '';
     pin.style.cursor = hover ? 'pointer' : '';
 
     if (glOK) {
       for (const it of items) {
         const dd = it.dish; if (!dd) continue;
-        const u = L.uR + (Ts - it.i) * L.sp;          // where along the screen (0 = middle) this dish is
+        const u = L.uR + (Ts - it.i) * L.sp + it.jx;  // where across the screen (0 = middle) this dish is
         const edge = 1 - smooth(0.44, 0.72, Math.abs(u));
         it.show = edge > 0.02;
-        dd.root.visible = it.show;
-        if (!it.show) continue;
-        const arg = TAU * u / L.lam + phi;
-        const y = L.amp * visH * Math.sin(arg);
-        const slope = L.amp * visH * Math.cos(arg) * TAU / (L.lam * visW);
+        if (!it.show) { dd.root.visible = false; continue; }
+        const y = (it.yf + Math.sin(Ts * 0.6 + it.ph) * 0.025 + (reduced ? 0 : Math.sin(t * 0.0006 + it.ph) * 0.012)) * visH;
         it.hov += ((hover === it ? 1 : 0) - it.hov) * Math.min(1, dt * 9);
         const s = it.k * edge * (1 + 0.1 * it.hov);
         dd.root.scale.setScalar(s);
-        dd.root.position.set(u * visW, y, 0);
-        it.rot += dt * (reduced ? 0 : 0.55 + Math.abs(vel) * 1.4 + it.hov * 1.2);
+        dd.root.position.set(u * visW, y, it.front ? 0.4 : -0.4);
+        it.rot += dt * (reduced ? 0 : it.spin + Math.abs(vel) * 1.2 + it.hov * 1.2);
         dd.spin.rotation.y = it.rot;
-        dd.tilt.rotation.z = -Math.atan(slope) * 0.45;
+        dd.tilt.rotation.z = it.lean;
         it.sx = (u + 0.5) * W; it.sy = (0.5 - y / visH) * H;
         it.sr = dd.radius * s * (W / visW) * 1.05;
       }
-      renderer.render(scene, camera);
+      draw(false);
+      draw(true);
     }
 
-    // which dish is in the middle decides the quote and the little labels
+    // the dish in the middle decides the quote and the corner labels
     const ic = clamp(Math.round(Ts + L.uR / L.sp), 0, N - 1);
-    const seen = clamp(Math.floor(Ts + (L.uR + 0.56) / L.sp) + 1, 1, N);
     const ci = catIndex.get(items[ic].d.cat);
-    if (ci !== lastCat) {
-      lastCat = ci;
-      quotes.forEach((q, k) => q.el.setAttribute('data-pos', k < ci ? 'above' : k > ci ? 'below' : 'on'));
-    }
+    const seen = clamp(Math.floor(Ts + (L.uR + 0.56) / L.sp) + 1, 1, N);
     const name = hover ? hover.d.name : CATS[ci].label;
     if (name !== label) { label = name; labelEl.textContent = name; }
     if (seen !== lastIdx) { lastIdx = seen; countEl.textContent = String(seen).padStart(2, '0') + ' / ' + N; }
@@ -234,7 +253,7 @@ function boot() {
   new IntersectionObserver(es => { if (es[0].isIntersecting) start(); }, { rootMargin: '1600px 0px' }).observe(root);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && vis && !raf) { prevT = performance.now(); raf = requestAnimationFrame(loop); } });
   new ResizeObserver(resize).observe(pin);
-  quotes[0].el.setAttribute('data-pos', 'on');
-  quotes.slice(1).forEach(q => q.el.setAttribute('data-pos', 'below'));
+  new IntersectionObserver(es => { if (es[0].isIntersecting) quotes.forEach(q => q.el.setAttribute('data-pos', 'on')); }).observe(root);   // the letters rise in once
   fit();
+  setHeight();
 }
