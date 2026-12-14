@@ -6,7 +6,7 @@
 //   v.dispose();   // frees the WebGL context
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=5';
+import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=6';
 
 const TARGET = 2.7;   // the dish's longest side, in world units
 
