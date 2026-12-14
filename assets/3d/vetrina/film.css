@@ -1,0 +1,45 @@
+/* La Vetrina film: a pinned screen that scroll plays. Black on white, the type and the motion are the design. */
+.film{position:relative;height:calc(100vh + 500vh);height:calc(100dvh + 500dvh);background:var(--canvas,#fafafa);color:var(--ink,#171717);}
+.film-pin{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;}
+
+.film-eyebrow{position:absolute;z-index:4;left:var(--gutter,24px);top:calc(var(--head,60px) + 18px);margin:0;font-family:var(--ui,'Inter',sans-serif);font-size:14px;font-weight:500;color:var(--ink-muted,#4d4d4d);}
+.film-eyebrow b{font-weight:500;color:var(--ink,#171717);}
+
+/* the giant names sit behind the dish */
+.film-words{position:absolute;inset:0;z-index:1;pointer-events:none;}
+.film-word{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);display:none;white-space:nowrap;text-align:center;
+  font-family:var(--sans,'Geist',sans-serif);font-weight:600;line-height:.9;letter-spacing:-.065em;color:var(--ink,#171717);overflow:hidden;padding:.06em 0 .1em;}
+.film-word.is-live,.film-word.is-measure{display:block;}
+.film-word.is-measure{visibility:hidden;}
+.film-word-in{display:inline-block;will-change:transform;}
+.film-word-in span{display:inline-block;will-change:transform;}
+.film-word-in span.sp{width:.26em;}
+
+/* the dish is drawn in front of them */
+.film-gl{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block;}
+
+/* captions, one per dish */
+.film-caps{position:absolute;z-index:4;left:var(--gutter,24px);bottom:clamp(24px,5vh,48px);width:min(420px,calc(100% - 2 * var(--gutter,24px) - 40px));height:150px;}
+.film-cap{position:absolute;left:0;bottom:0;width:100%;opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1);pointer-events:none;}
+.film-cap.is-on{opacity:1;transform:none;pointer-events:auto;}
+.film-no{display:block;font-family:var(--mono,'Geist Mono',monospace);font-size:12px;letter-spacing:.04em;color:var(--ink-muted,#4d4d4d);margin:0 0 10px;}
+.film-dish{margin:0 0 6px;font-family:var(--sans,'Geist',sans-serif);font-weight:600;font-size:clamp(20px,1.9vw,28px);letter-spacing:-.04em;line-height:1.1;}
+.film-line{margin:0 0 14px;font-family:var(--ui,'Inter',sans-serif);font-size:14px;line-height:21px;color:var(--ink-muted,#4d4d4d);}
+.film-open{display:inline-flex;align-items:center;gap:8px;font-family:var(--ui,'Inter',sans-serif);font-size:14px;font-weight:500;color:var(--ink,#171717);padding-bottom:2px;border-bottom:1px solid var(--ink,#171717);}
+.film-open:hover{gap:12px;}
+
+/* progress, one bar per dish */
+.film-dots{position:absolute;z-index:4;right:var(--gutter,24px);bottom:clamp(24px,5vh,48px);display:flex;gap:6px;margin:0;padding:0;list-style:none;}
+.film-dots li{width:34px;height:3px;border-radius:2px;background:rgba(23,23,23,.14);overflow:hidden;}
+.film-dots i{display:block;height:100%;background:var(--ink,#171717);transform-origin:left;transform:scaleX(0);transition:transform .25s ease;}
+
+.film-hint{position:absolute;z-index:4;left:50%;bottom:clamp(20px,4vh,36px);transform:translateX(-50%);margin:0;font-family:var(--mono,'Geist Mono',monospace);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted,#4d4d4d);}
+
+@media(max-width:760px){
+  .film-caps{width:calc(100% - 2 * var(--gutter,16px));bottom:68px;height:130px;}
+  .film-dots{left:var(--gutter,16px);right:var(--gutter,16px);bottom:30px;}
+  .film-dots li{flex:1;width:auto;}
+  .film-hint{display:none;}
+  .film-word{top:36%;}
+}
+@media(prefers-reduced-motion:reduce){.film-cap{transition:none;}}

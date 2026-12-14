@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
-<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=32">
+<link rel="stylesheet" href="assets/3d/vetrina/film.css?v=1">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
@@ -281,6 +281,7 @@ html.is-pdp{scroll-snap-type:none !important;}
 .snap-top{top:0;scroll-snap-align:start;scroll-snap-stop:always;}
 .snap-end{bottom:0;scroll-snap-align:end;}
 .hero{scroll-snap-align:start;scroll-snap-stop:always;}
+.film{scroll-snap-align:start;}   /* a box taller than the screen: the page rests anywhere inside it, so scrolling plays the film */
 .cat-block{scroll-snap-align:start;scroll-margin-top:32px;}
 @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none;}}
 
@@ -426,27 +427,24 @@ html{scroll-padding-top:var(--head);}
     </div>
   </section>
 
-  <!-- La Vetrina: 3D plate showcase (code + models in assets/3d) -->
-  <section id="vetrina" class="vt" aria-label="La Vetrina: our counter, in three dimensions">
-    <div class="vt-side">
-      <div class="vt-head">
-        <p class="vt-eyebrow">La Vetrina</p>
-        <h2>Pick a dish. <em>Watch it turn.</em></h2>
-      </div>
-      <div class="vt-panel">
-        <div class="vt-tabs" data-vt-tabs role="group" aria-label="Counters"></div>
-        <ol class="vt-list" data-vt-list aria-label="Dishes"></ol>
-        <div class="vt-ctl">
-          <button type="button" class="vt-rb" data-vt-prev aria-label="Previous dish">←</button>
-          <button type="button" class="vt-rb" data-vt-next aria-label="Next dish">→</button>
-          <span class="vt-count" data-vt-count></span>
-        </div>
-      </div>
+  <!-- La Vetrina: a scroll-driven film of six dishes (assets/3d/vetrina/film.js) -->
+  <section id="vetrina" class="film" data-reveal-skip aria-label="La Vetrina: six dishes, one scroll">
+    <div class="film-pin">
+      <p class="film-eyebrow"><b>La Vetrina</b> &nbsp;·&nbsp; scroll to turn the page</p>
+      <div class="film-words" aria-hidden="true"></div>
+      <canvas class="film-gl" aria-hidden="true"></canvas>
+      <div class="film-caps"></div>
+      <ol class="film-dots" aria-hidden="true"></ol>
+      <p class="film-hint" aria-hidden="true">Scroll</p>
     </div>
-    <div class="vt-stage" data-vt-stage role="img" aria-label="One dish at a time, big and turning, with the previous and next dish standing beside it">
-      <a class="vt-cap" data-vt-cap href="#"></a>
-      <p class="vt-status" data-vt-status data-reveal-skip></p>
-    </div>
+    <ul class="vh">
+      <li><a href="#/product/cornetto-dorato">Cornetto Dorato</a></li>
+      <li><a href="#/product/il-gattopardo">Il Gattopardo</a></li>
+      <li><a href="#/product/tiramisu-del-risveglio">Tiramisù del Risveglio</a></li>
+      <li><a href="#/product/tartufo-di-pizzo">Tartufo di Pizzo</a></li>
+      <li><a href="#/product/stella-di-verona">Stella di Verona</a></li>
+      <li><a href="#/product/sole-di-catania">Sole di Catania</a></li>
+    </ul>
   </section>
 
   <section id="what" class="what">
@@ -642,7 +640,7 @@ html{scroll-padding-top:var(--head);}
 })();
 </script>
 <script>
-document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
+document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   ['top','end'].forEach(function(k){
     var i=document.createElement('i'); i.className='snap snap-'+k; i.setAttribute('aria-hidden','true');
     if(k==='top') sec.insertBefore(i,sec.firstChild); else sec.appendChild(i);
@@ -664,7 +662,7 @@ document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=55"></script>
-<script type="module" src="assets/3d/vetrina/vetrina.js?v=27"></script>
+<script type="module" src="assets/shop/shop.js?v=57"></script>
+<script type="module" src="assets/3d/vetrina/film.js?v=5"></script>
 </body>
 </html>
