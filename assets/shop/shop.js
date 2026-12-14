@@ -104,9 +104,9 @@ function updateCart() {
 
 /* ---------------- Catalog: four counters, 24 cards ---------------- */
 function cardHTML(d) {
-  const img = PRODUCT_IMAGES[d.slug];
   return '<article class="prod" data-slug="' + d.slug + '">' +
-    '<div class="slot">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(d.name + ', ' + d.dish) + '" loading="lazy">' : '') +
+    '<div class="slot">' +
+      '<canvas class="dish3d" role="img" aria-label="' + esc(d.name + ', ' + d.dish + ' (turning 3D model)') + '"></canvas>' +
       (d.tag ? '<span class="prod-tag">' + esc(d.tag) + '</span>' : '') + '</div>' +
     '<div class="prod-body">' +
       '<h4 class="prod-title"><a href="#/product/' + d.slug + '">' + esc(d.name) + '</a></h4>' +
@@ -295,3 +295,6 @@ document.querySelector('[data-ff-order]')?.addEventListener('click', () => {
   if (!dock.hidden && sum) sum.click();
   else location.hash = '#cat-pasticceria';
 });
+
+// the dishes in the cards are live 3D models (one shared renderer, loaded lazily as cards come into view)
+import('../3d/vetrina/card-dishes.js?v=3').catch(() => {});

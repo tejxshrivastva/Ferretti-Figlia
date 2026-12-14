@@ -326,6 +326,27 @@ html{scroll-padding-top:var(--head);}
 .ff-nav a[aria-current="true"]{background:var(--hairline);color:var(--ink);}
 .pdp-tag{background:var(--hairline);color:var(--ink);}
 .ff-foot{background:var(--canvas);}
+
+/* ===== Product cards: the dish is a live 3D model standing up out of the top of the card =====
+   --pop is the head-room above the cards that the dish may rise into. */
+:root{--pop:clamp(72px,7.4vw,108px);}
+.cat-block-head{margin-bottom:10px;}
+.prod-track{padding-top:var(--pop);}
+.rail-btn{top:calc(50% + var(--pop) / 2 - 22px);}
+.prod-grid{padding-top:var(--pop);row-gap:calc(24px + var(--pop));}
+.prod{--slot:clamp(112px,9.6vw,132px);overflow:visible;border-radius:22px;background:var(--surface);}
+.slot{height:var(--slot);aspect-ratio:auto;background:transparent;overflow:visible;}
+.dish3d{position:absolute;z-index:2;left:50%;top:calc(var(--slot) * .17);width:min(calc(var(--slot) * 2.6),118%);height:auto;aspect-ratio:1;
+  transform:translate(-50%,-46%) scale(.9);opacity:0;pointer-events:none;transition:opacity .6s ease,transform .9s cubic-bezier(.2,.7,.2,1);}
+.dish3d.is-ready{opacity:1;transform:translate(-50%,-50%) scale(1);}
+/* while a dish is loading: a soft grey shadow where it will stand */
+.slot::before{content:"";position:absolute;left:50%;top:calc(var(--slot) * .7);width:46%;height:16px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.07);filter:blur(6px);transition:opacity .4s ease;}
+.slot:has(.dish3d.is-ready)::before{opacity:0;}
+.prod-tag{z-index:3;}
+.prod-body{padding:14px 20px 20px;}
+.prod-title a::after{inset:calc(-1 * var(--pop)) 0 0 0;}   /* the whole card, and the part the dish rises into, opens the dish page */
+@media(max-width:760px){:root{--pop:72px;}.prod{--slot:clamp(108px,34vw,130px);}.dish3d{width:min(calc(var(--slot) * 2.1),108%);top:calc(var(--slot) * .14);}}
+@media(prefers-reduced-motion:reduce){.dish3d{transition:none;}}
 </style>
 </head>
 <body>
@@ -591,7 +612,7 @@ document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=17"></script>
+<script type="module" src="assets/shop/shop.js?v=23"></script>
 <script type="module" src="assets/3d/vetrina/vetrina.js?v=27"></script>
 </body>
 </html>
