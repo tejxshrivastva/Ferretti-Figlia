@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CATS, DISHES, FEATURED } from './vetrina-data.js?v=3';
 import { NOTES } from './vetrina-notes.js?v=1';
-import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=3';
+import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=4';
 
 const root = document.getElementById('vetrina');
 if (root) init();

@@ -220,7 +220,7 @@ function mountViewer(d) {
     onStatus: t => { status.textContent = t || ''; status.classList.toggle('is-on', !!t); },
     onInteract: () => hint.classList.add('is-gone')
   };
-  import('../3d/vetrina/dish-viewer.js?v=12').then(m => {
+  import('../3d/vetrina/dish-viewer.js?v=13').then(m => {
     if (my !== viewerLoading || curSlug !== d.slug) return;
     viewer = m.createDishViewer(stage, d, opts);
   }).catch(() => { status.textContent = 'The 3D view could not load.'; status.classList.add('is-on'); });

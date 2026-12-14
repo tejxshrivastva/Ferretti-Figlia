@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
-<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=23">
+<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=24">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
@@ -25,11 +25,14 @@
 /* Design system: v0 layout (DESIGN-v0.md) in the house palette: Lemon, Bloom, black and white.
    Geist headlines with tight tracking, Inter for controls. Lemon is the page, white the cards, Bloom the accents. */
 :root{
-  --bloom:#ffe6e9; --lemon:#faffc7;
-  --canvas:#0a0a0a; --surface:#141414; --surface-muted:#1f1f1f;
-  --hairline:rgba(250,255,199,.14); --hairline-strong:rgba(250,255,199,.26); --input-border:rgba(250,255,199,.45);
-  --ink:#faffc7; --ink-black:#000000; --ink-muted:rgba(255,230,233,.7);
-  --primary:#faffc7; --on-primary:#0a0a0a;
+  /* palette: warm black, raspberry rose, butter yellow; deep wine and cocoa for the section moods */
+  --rose:#ff6b98; --rose-rgb:255,107,152; --butter:#ffcf3a; --butter-rgb:255,207,58;
+  --black:#0d0809; --wine:#250a18; --cocoa:#1b1205;
+  --bloom:var(--rose); --lemon:var(--butter);
+  --canvas:var(--black); --surface:#181011; --surface-muted:#26161a;
+  --hairline:rgba(var(--rose-rgb),.24); --hairline-strong:rgba(var(--rose-rgb),.42); --input-border:rgba(var(--butter-rgb),.6);
+  --ink:#ffd84f; --ink-black:#000000; --ink-muted:#e98fae;
+  --primary:var(--butter); --on-primary:#1a0a10;
   --gutter:clamp(16px,2vw,32px);
   --sec:clamp(64px,8vw,120px); /* vertical padding of every section */
   --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -313,39 +316,64 @@ html{scroll-padding-top:var(--head);}
 @media(max-width:1024px){.what-head{grid-template-columns:1fr;row-gap:18px;}.what-head .wh-r{padding-bottom:0;}.cat-chips{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px;}}
 @media(max-width:600px){.cat-chips{grid-template-columns:repeat(2,minmax(0,1fr));}.chip b{font-size:26px;}.chip .no{margin-bottom:14px;}}
 
-/* ===== Dark theme: black page, Lemon text, Bloom secondary text, Lemon / Bloom edges and small details ===== */
-::selection{background:var(--bloom);color:#0a0a0a;}
-.ff-head{background:#0a0a0a;}
-.ff-head.is-scrolled{box-shadow:0 1px 0 rgba(250,255,199,.24);}
-.ff-nav a:hover{background:rgba(255,230,233,.12);color:var(--ink);}
-.ff-nav a[aria-current="true"]{background:var(--bloom);color:#0a0a0a;}
-.chip:hover{background:var(--surface-muted);}
-.prod{background:var(--surface);border-color:rgba(250,255,199,.3);}
-.prod:hover{border-color:var(--bloom);}
-.slot{background:#1c1c1c;}
-.prod-tag{background:var(--bloom);color:#0a0a0a;}
-.pdp-tag{background:var(--lemon);color:#0a0a0a;}
-.btn-add{background:transparent;border-color:rgba(250,255,199,.5);color:var(--ink);}
-.btn-add:hover{background:var(--lemon);border-color:var(--lemon);color:#0a0a0a;}
-.stepper,.pdp-step{background:transparent;border-color:rgba(250,255,199,.5);}
-.pdp-add:hover{background:var(--bloom);border-color:var(--bloom);color:#0a0a0a;}
-.pdp-hero::before{background:radial-gradient(closest-side,rgba(255,230,233,.16) 0%,rgba(255,230,233,0) 100%);}
-.rail-btn{background:#141414;border-color:rgba(250,255,199,.4);}
-.rail-btn:hover{background:var(--lemon);color:#0a0a0a;border-color:var(--lemon);}
-.cart-panel{background:#161616;color:var(--ink);border:1px solid rgba(250,255,199,.4);}
-.cart-line{border-bottom-color:rgba(250,255,199,.16);}
-.cart-line .stepper{border-color:rgba(250,255,199,.4);}
+/* ===== Colour scheme: warm black page, butter-yellow headings, rose text, rose and butter edges.
+   Every section has its own mood: wine for La Vetrina, black with pink and yellow glow for the catalogue, cocoa for the footer. ===== */
+::selection{background:var(--rose);color:#1a0a10;}
+.ff-head{background:rgba(13,8,9,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);}
+.ff-head.is-scrolled{box-shadow:0 1px 0 rgba(var(--rose-rgb),.4);}
+.ff-nav a:hover{background:rgba(var(--rose-rgb),.18);color:var(--ink);}
+.ff-nav a[aria-current="true"]{background:var(--rose);color:#1a0a10;font-weight:500;}
+.eyebrow{color:var(--rose);}
+.hero-shade{background:linear-gradient(0deg,rgba(37,10,24,.82) 0%,rgba(37,10,24,.55) 30%,rgba(37,10,24,.2) 60%,rgba(37,10,24,0) 100%);}
+/* the catalogue: black, with a pink glow top left, a butter glow top right, and one soft glow per counter */
+.what{background:var(--black);overflow:clip;}
+.what-wrap{position:relative;isolation:isolate;}
+.what-wrap::before,.what-wrap::after{content:"";position:absolute;z-index:-1;pointer-events:none;}
+.what-wrap::before{left:-14vw;top:-6vw;width:64vw;height:44vw;background:radial-gradient(closest-side,rgba(var(--rose-rgb),.34),transparent);}
+.what-wrap::after{right:-16vw;top:2vw;width:52vw;height:36vw;background:radial-gradient(closest-side,rgba(var(--butter-rgb),.26),transparent);}
+.cat-block{position:relative;}
+.cat-block::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:-16vw;top:-8vw;width:54vw;height:32vw;background:radial-gradient(closest-side,rgba(var(--rose-rgb),.22),transparent);}
+.cat-block:nth-child(even)::before{left:auto;right:-16vw;background:radial-gradient(closest-side,rgba(var(--butter-rgb),.15),transparent);}
+@media(max-width:700px){.what-wrap::before{left:-34vw;top:-12vw;width:130vw;height:96vw;}.what-wrap::after{right:-30vw;top:20vw;width:110vw;height:76vw;}.cat-block::before{left:-34vw;width:120vw;height:76vw;}.cat-block:nth-child(even)::before{right:-34vw;}}
+.what-head h2 span{color:var(--rose);}
+.chip{border-top-color:var(--rose);}
+.chip .no,.chip .arw{color:var(--rose);}
+.chip:hover{background:rgba(var(--rose-rgb),.14);border-color:var(--butter);}
+.chip:hover .arw{color:var(--butter);}
+.cat-block-head{border-bottom-color:rgba(var(--rose-rgb),.3);}
+.prod{background:linear-gradient(180deg,#1d1316 0%,#150d10 100%);border-color:rgba(var(--rose-rgb),.34);}
+.prod:hover{border-color:var(--butter);box-shadow:0 18px 46px -22px rgba(var(--rose-rgb),.6);}
+.slot{background:linear-gradient(135deg,rgba(var(--rose-rgb),.2),rgba(var(--butter-rgb),.1)),#1a1113;}
+.prod-tag{background:var(--rose);color:#1a0a10;}
+.pdp-tag{background:var(--butter);color:#1a0a10;}
+.btn-add{background:transparent;border-color:rgba(var(--butter-rgb),.65);color:var(--butter);}
+.btn-add:hover{background:var(--butter);border-color:var(--butter);color:#1a0a10;}
+.stepper,.pdp-step{background:transparent;border-color:rgba(var(--butter-rgb),.65);}
+.pdp-add{background:var(--butter);border-color:var(--butter);color:#1a0a10;}
+.pdp-add:hover{background:var(--rose);border-color:var(--rose);color:#1a0a10;}
+.rail-btn{background:#1d1316;border-color:rgba(var(--rose-rgb),.55);color:var(--ink);}
+.rail-btn:hover{background:var(--butter);color:#1a0a10;border-color:var(--butter);}
+/* product page: black with a rose glow behind the dish and a butter glow in the corner */
+.pdp-hero{background:radial-gradient(50% 58% at 50% 62%,rgba(var(--rose-rgb),.36),transparent 72%),radial-gradient(34% 40% at 92% 0%,rgba(var(--butter-rgb),.14),transparent 70%);}
+.pdp-hero::before{background:radial-gradient(closest-side,rgba(var(--rose-rgb),.22) 0%,rgba(var(--rose-rgb),0) 100%);}
+.pdp-price{color:var(--butter);}
+/* cart */
+.cart-panel{background:#1c0f14;color:var(--ink);border:1px solid rgba(var(--rose-rgb),.55);box-shadow:0 20px 60px -20px rgba(var(--rose-rgb),.55);}
+.cart-line{border-bottom-color:rgba(var(--rose-rgb),.25);}
+.cart-line .stepper{border-color:rgba(var(--butter-rgb),.55);}
 .cart-line .stepper button,.cart-line .stepper span,.cart-summary{color:var(--ink);}
-.cart-line .stepper button:hover{background:rgba(250,255,199,.12);}
+.cart-line .stepper button:hover{background:rgba(var(--butter-rgb),.16);}
 .cart-list-head button,.cart-line .info .s,.cart-summary .lbl{color:var(--ink-muted);}
-.cart-wa{background:var(--lemon);color:#0a0a0a;}
-.cart-wa:hover{background:var(--bloom);color:#0a0a0a;}
-.ff-foot{background:#0a0a0a;border-top:1px solid rgba(250,255,199,.24);}
-.ff-logo img{filter:none;opacity:.95;}
-.ff-top{background:transparent;border-color:rgba(250,255,199,.5);color:var(--ink);}
-.ff-top:hover{background:var(--lemon);color:#0a0a0a;border-color:var(--lemon);}
-.ff-open.is-open i{background:var(--bloom);box-shadow:0 0 0 3px rgba(255,230,233,.2);}
-@keyframes ffPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,230,233,.2);}50%{box-shadow:0 0 0 6px rgba(255,230,233,.05);}}
+.cart-wa{background:var(--butter);color:#1a0a10;}
+.cart-wa:hover{background:var(--rose);color:#1a0a10;}
+/* footer: cocoa with a butter glow bottom left and a rose glow top right */
+.ff-foot{background:radial-gradient(50% 80% at 10% 100%,rgba(var(--butter-rgb),.24),transparent 72%),radial-gradient(42% 70% at 94% 0%,rgba(var(--rose-rgb),.2),transparent 72%),var(--cocoa);border-top:1px solid rgba(var(--butter-rgb),.4);}
+.ff-logo img{filter:none;opacity:1;}
+.ff-col h4{color:var(--butter);}
+.ff-top{background:transparent;border-color:rgba(var(--butter-rgb),.6);color:var(--butter);}
+.ff-top:hover{background:var(--butter);color:#1a0a10;border-color:var(--butter);}
+.ff-open.is-open i{background:var(--butter);box-shadow:0 0 0 3px rgba(var(--butter-rgb),.25);}
+@keyframes ffPulse{0%,100%{box-shadow:0 0 0 3px rgba(var(--butter-rgb),.25);}50%{box-shadow:0 0 0 6px rgba(var(--butter-rgb),.06);}}
 </style>
 </head>
 <body>
@@ -370,7 +398,7 @@ html{scroll-padding-top:var(--head);}
     <div class="hero-shade"></div>
     <div class="hero-logo" data-reveal-skip>
       <h1 class="vh">Ferretti &amp; Figlia</h1>
-      <img src="assets/logo-ff-white.png" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817">
+      <img src="assets/logo-ff-color.png" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817">
     </div>
   </section>
 
@@ -429,7 +457,7 @@ html{scroll-padding-top:var(--head);}
     <div class="ff-main">
       <div class="ff-brand">
         <a href="#top" class="ff-logo" aria-label="Ferretti &amp; Figlia, back to top">
-          <img src="assets/logo-ff-white.png" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817" loading="lazy">
+          <img src="assets/logo-ff-color.png" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817" loading="lazy">
         </a>
       </div>
       <div class="ff-grid">
@@ -613,7 +641,7 @@ document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=13"></script>
-<script type="module" src="assets/3d/vetrina/vetrina.js?v=21"></script>
+<script type="module" src="assets/shop/shop.js?v=14"></script>
+<script type="module" src="assets/3d/vetrina/vetrina.js?v=22"></script>
 </body>
 </html>
