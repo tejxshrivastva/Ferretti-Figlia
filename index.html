@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
-<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=28">
+<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=29">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
@@ -25,16 +25,13 @@
 /* Design system: v0 layout (DESIGN-v0.md) in the house palette: Lemon, Bloom, black and white.
    Geist headlines with tight tracking, Inter for controls. Lemon is the page, white the cards, Bloom the accents. */
 :root{
-  /* palette: Vice City (Sunset Pink, Vice Cyan, Neon Purple, Miami Peach, Ocean Night) in a light version, flat colours only */
-  --pink:#ff5ca8; --pink-rgb:255,92,168; --cyan:#00f0ff; --cyan-rgb:0,240,255; --purple:#bc6cff; --purple-rgb:188,108,255;
-  --peach:#ffb86b; --peach-rgb:255,184,107; --night:#0b0f2b; --night-rgb:11,15,43;
-  --pink-ink:#d92d82; --purple-ink:#7a34d0;           /* deeper pink and purple for small text on light */
-  --paper:#fff4f8; --lavender:#efe3ff; --apricot:#ffe6c7; --blush:#ffe3ef;
-  --bloom:var(--pink); --lemon:var(--peach);
-  --canvas:var(--paper); --surface:#ffffff; --surface-muted:var(--blush);
-  --hairline:rgba(var(--night-rgb),.13); --hairline-strong:rgba(var(--night-rgb),.22); --input-border:rgba(var(--night-rgb),.38);
-  --ink:var(--night); --ink-black:#000000; --ink-muted:#4a4f7c;
-  --primary:var(--night); --on-primary:#ffffff;
+  /* DESIGN-v0.md, exactly: near-monochrome. Off-white canvas, white surfaces edged by a hairline, near-black ink and buttons,
+     grey for secondary text. No brand colour, no gradients. */
+  --primary:#171717; --on-primary:#ffffff;
+  --canvas:#fafafa; --surface:#ffffff; --surface-muted:#f2f2f2;
+  --hairline:#ebebeb; --hairline-strong:#e4e4e7; --input-border:#c9c9c9;
+  --ink:#171717; --ink-black:#000000; --ink-muted:#4d4d4d;
+  --bloom:var(--hairline); --lemon:var(--surface);   /* old names: badge fill, card fill */
   --gutter:clamp(16px,2vw,32px);
   --sec:clamp(64px,8vw,120px); /* vertical padding of every section */
   --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -65,7 +62,7 @@ button{font-family:var(--ui);}
 .hero{position:relative;z-index:3;min-height:100vh;min-height:100dvh;display:flex;align-items:flex-end;overflow:hidden;background:#1b110e;}
 .hero-bg{position:absolute;inset:0;z-index:0;}
 .hero-bg video{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(1.1) saturate(1.08);}
-.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:rgba(var(--night-rgb),.34);}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:rgba(23,23,23,.32);}
 .hero-logo{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding:24px var(--gutter) clamp(20px,4vh,40px);pointer-events:none;animation:heroFade 1.6s .1s ease both;}
 @keyframes heroFade{from{opacity:0;}to{opacity:1;}}
 .hero-logo img{width:clamp(280px,46vw,760px);max-height:100%;height:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 22px rgba(20,12,10,.35));}
@@ -317,48 +314,18 @@ html{scroll-padding-top:var(--head);}
 @media(max-width:1024px){.what-head{grid-template-columns:1fr;row-gap:18px;}.what-head .wh-r{padding-bottom:0;}.cat-chips{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px;}}
 @media(max-width:600px){.cat-chips{grid-template-columns:repeat(2,minmax(0,1fr));}.chip b{font-size:26px;}.chip .no{margin-bottom:14px;}}
 
-/* ===== Colour scheme: the Vice City palette in a light version. Flat colours only: no gradients, glows or washes.
-   Pink page, white cards, lavender for La Vetrina, apricot for the footer, Ocean Night for text. ===== */
-::selection{background:var(--pink);color:var(--ink);}
-/* hero: the film is graded richer, with one flat navy veil so the logo stays readable */
+/* hero: the logo sits dead centre and big; the film is graded richer, with one flat neutral veil so the logo stays readable */
 .hero-bg video{filter:saturate(1.5) contrast(1.2) brightness(1.03);}
 .hero-logo{align-items:center;padding:clamp(24px,5vh,56px) var(--gutter);}
-.hero-logo img{width:clamp(300px,70vw,1100px);max-height:94%;filter:drop-shadow(0 2px 14px rgba(var(--night-rgb),.55));}
+.hero-logo img{width:clamp(300px,70vw,1100px);max-height:94%;filter:drop-shadow(0 2px 14px rgba(0,0,0,.45));}
 @media(max-width:600px){.hero-logo img{width:min(96vw,440px);}}
-.ff-head{background:#ffffff;}
-.ff-head.is-scrolled{box-shadow:0 1px 0 rgba(var(--night-rgb),.14);}
-.ff-nav a:hover{background:var(--blush);color:var(--ink);}
-.ff-nav a[aria-current="true"]{background:var(--pink);color:var(--ink);font-weight:500;}
-.eyebrow{color:var(--purple-ink);}
-.what{background:var(--canvas);}
-.what-head h2 span{color:var(--pink-ink);}
-.chip{border-top-color:var(--ink);}
-.chip .no{color:var(--purple-ink);}
-.chip .arw{color:var(--pink-ink);}
-.chip:hover{background:var(--blush);border-color:var(--ink);}
-.chip:hover .arw{color:var(--ink);}
-.prod{background:#ffffff;border:1px solid rgba(var(--pink-rgb),.55);}
-.prod:hover{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan);}
-.slot{background:var(--lavender);}
-.prod-tag{background:var(--cyan);color:var(--ink);}
-.pdp-tag{background:var(--peach);color:var(--ink);}
-.btn-add{background:#ffffff;border-color:var(--input-border);color:var(--ink);}
-.btn-add:hover{background:var(--pink);border-color:var(--pink);color:var(--ink);}
-.stepper,.pdp-step{background:#ffffff;border-color:var(--input-border);}
-.pdp-add{background:var(--ink);border-color:var(--ink);color:#ffffff;}
-.pdp-add:hover{background:var(--pink);border-color:var(--pink);color:var(--ink);}
-.pdp-price{color:var(--pink-ink);}
-.rail-btn:hover{background:var(--pink);border-color:var(--pink);color:var(--ink);}
-.pdp-hero{background:none;}
-/* cart: the Ocean Night panel with a pink order button */
-.cart-wa{background:var(--pink);color:var(--ink);}
-.cart-wa:hover{background:var(--cyan);color:var(--ink);}
-/* footer: apricot, navy text, black-ink logo */
-.ff-foot{background:var(--apricot);border-top:1px solid rgba(var(--night-rgb),.12);}
-.ff-top{background:#ffffff;border-color:var(--input-border);color:var(--ink);}
-.ff-top:hover{background:var(--pink);border-color:var(--pink);color:var(--ink);}
-.ff-open.is-open i{background:var(--cyan);box-shadow:0 0 0 3px rgba(var(--cyan-rgb),.35);}
-@keyframes ffPulse{0%,100%{box-shadow:0 0 0 3px rgba(var(--cyan-rgb),.35);}50%{box-shadow:0 0 0 6px rgba(var(--cyan-rgb),.1);}}
+/* header, nav, badges and footer straight from the design file: canvas fill, hairline rule, hairline badge fill */
+.ff-head{background:var(--canvas);}
+.ff-head.is-scrolled{box-shadow:0 1px 0 var(--hairline-strong);}
+.ff-nav a:hover{background:var(--hairline);color:var(--ink);}
+.ff-nav a[aria-current="true"]{background:var(--hairline);color:var(--ink);}
+.pdp-tag{background:var(--hairline);color:var(--ink);}
+.ff-foot{background:var(--canvas);}
 </style>
 </head>
 <body>
@@ -383,7 +350,7 @@ html{scroll-padding-top:var(--head);}
     <div class="hero-shade"></div>
     <div class="hero-logo" data-reveal-skip>
       <h1 class="vh">Ferretti &amp; Figlia</h1>
-      <img src="assets/logo-ff-color.png?v=4" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817">
+      <img src="assets/logo-ff-white.png" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817">
     </div>
   </section>
 
@@ -624,7 +591,7 @@ document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=16"></script>
-<script type="module" src="assets/3d/vetrina/vetrina.js?v=26"></script>
+<script type="module" src="assets/shop/shop.js?v=17"></script>
+<script type="module" src="assets/3d/vetrina/vetrina.js?v=27"></script>
 </body>
 </html>
