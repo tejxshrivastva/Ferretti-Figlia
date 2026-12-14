@@ -2,7 +2,7 @@
    semicircle on the right. House palette: Bloom page, Lemon word, black text, white plates and pills. The 3D canvas is transparent,
    so the plates sit on the page itself. */
 .vt{
-  --vt-bg:var(--bloom,#ffd1d5); --vt-ink:var(--ink,#171717); --vt-muted:var(--ink-muted,#4d4d4d);
+  --vt-bg:var(--lemon,#faffc7); --vt-ink:var(--ink,#171717); --vt-muted:var(--ink-muted,#4d4d4d);
   --vt-line:rgba(23,23,23,.14); --vt-line-strong:rgba(23,23,23,.2);
   --vt-sans:var(--sans,'Geist',system-ui,sans-serif); --vt-ui:var(--ui,'Inter',system-ui,sans-serif);
   position:relative;z-index:2;overflow:hidden;background:var(--vt-bg);color:var(--vt-ink);
@@ -41,7 +41,7 @@
 .vt-stage.is-link{cursor:pointer;}
 .vt-stage canvas{position:relative;z-index:1;display:block;width:100%;height:100%;outline:none;}
 .vt-cat{position:absolute;z-index:0;left:50%;top:67%;transform:translate(-50%,-50%);margin:0;pointer-events:none;white-space:nowrap;
-  font-family:var(--vt-sans);font-weight:600;font-size:clamp(56px,6.4vw,112px);line-height:1;letter-spacing:-.065em;color:var(--lemon,#faffc7);transition:opacity .35s ease;}
+  font-family:var(--vt-sans);font-weight:600;font-size:clamp(56px,6.4vw,112px);line-height:1;letter-spacing:-.065em;color:var(--bloom,#ffd1d5);transition:opacity .35s ease;}
 .vt-status{position:absolute;z-index:2;left:50%;bottom:64px;transform:translateX(-50%);margin:0;pointer-events:none;
   font-family:var(--vt-ui);font-size:14px;font-weight:500;color:var(--vt-muted);opacity:0;transition:opacity .3s ease;white-space:nowrap;}
 .vt-status.is-on{opacity:1;}
