@@ -178,7 +178,7 @@ export function createDishViewer(el, dish, opts = {}) {
     const pw = wide ? Math.min(0.46 * w, 1.0 * h) : Math.min(0.92 * w, 1.15 * h);
     view.d = clamp(1.9 / ((pw / w) * 2 * tanH * camera.aspect), 3, 24);
     // drop the plate a little below the middle so the dish name can sit behind its top edge
-    const shift = Math.round((wide ? 0.15 : 0.02) * h);
+    const shift = Math.round((wide ? 0.07 : -0.05) * h);
     camera.setViewOffset(w, h, 0, -shift, w, h);
     camera.updateProjectionMatrix();
   }

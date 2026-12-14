@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
-<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=13">
+<link rel="stylesheet" href="assets/3d/vetrina/vetrina.css?v=14">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
@@ -43,7 +43,7 @@
 }
 *{box-sizing:border-box;}
 html{scroll-behavior:smooth;overflow-x:clip;}
-body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;letter-spacing:0;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;letter-spacing:0;-webkit-font-smoothing:antialiased;overflow-x:clip;}
 a{color:var(--ink);text-decoration:none;}
 a:hover{color:var(--ink-muted);}
 img{max-width:100%;}
@@ -82,7 +82,7 @@ button{font-family:var(--ui);}
 .what-head h2{font-family:var(--sans);font-weight:450;font-size:clamp(36px,4.6vw,56px);line-height:1;letter-spacing:-.06em;margin:0 0 20px;color:var(--ink);text-wrap:balance;max-width:16ch;}
 .what-head p{font-size:18px;font-weight:400;line-height:28px;color:var(--ink-muted);margin:0;max-width:56ch;}
 .cat-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 clamp(56px,6vw,88px);}
-.chip{display:flex;align-items:center;gap:14px;padding:18px 20px;background:var(--surface);border:1px solid var(--hairline);border-radius:12px;color:var(--ink);transition:border-color .2s ease;}
+.chip{display:flex;align-items:center;gap:14px;padding:18px 20px;background:var(--lemon);border:1px solid var(--hairline);border-radius:12px;color:var(--ink);transition:border-color .2s ease;}
 .chip:hover{border-color:var(--input-border);color:var(--ink);}
 .chip img{flex:none;width:28px;height:28px;object-fit:contain;filter:grayscale(1) contrast(1.15);}
 .chip .c-t{min-width:0;}
@@ -107,11 +107,11 @@ button{font-family:var(--ui);}
 .rail-next{right:-22px;}
 @media(max-width:1200px){.prod-track .prod{flex-basis:calc((100% - 48px) / 3);}}
 @media(max-width:760px){.prod-track{gap:14px;margin-right:calc(-1*var(--gutter));padding-right:var(--gutter);}.prod-track .prod{flex-basis:78%;}.rail-btn{display:none;}}
-.prod{position:relative;background:var(--surface);border:1px solid var(--hairline);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .2s ease;}
+.prod{position:relative;background:var(--lemon);border:1px solid var(--hairline);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .2s ease;}
 .prod:hover{border-color:var(--input-border);}
-.slot{position:relative;aspect-ratio:4/3;background:var(--surface-muted);overflow:hidden;}
+.slot{position:relative;aspect-ratio:4/3;background:#ffffff;overflow:hidden;}
 .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
-.prod-tag{position:absolute;left:12px;top:12px;z-index:1;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--lemon);font-family:var(--ui);font-size:11px;font-weight:500;letter-spacing:.2px;color:var(--ink);}
+.prod-tag{position:absolute;left:12px;top:12px;z-index:1;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--bloom);font-family:var(--ui);font-size:11px;font-weight:500;letter-spacing:.2px;color:var(--ink);}
 .prod-body{padding:20px;display:flex;flex-direction:column;flex:1;}
 .prod-title{font-family:var(--sans);font-weight:600;font-size:20px;line-height:26px;letter-spacing:-.04em;margin:0 0 2px;color:var(--ink);}
 .prod-title a{color:inherit;}
@@ -137,7 +137,7 @@ html.is-pdp #product{display:block;}
 html.is-pdp main > section:not(#product){display:none !important;}
 .pdp{background:var(--canvas);}
 /* hero: the plate is drawn straight on the page, the dish name sits behind it */
-.pdp-hero{position:relative;height:clamp(700px,100vh,980px);overflow:hidden;}
+.pdp-hero{position:relative;height:clamp(740px,100vh,980px);overflow:hidden;}
 .pdp-hero::before{content:"";position:absolute;left:50%;top:66%;width:min(92vh,62vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(250,255,199,.85) 0%,rgba(250,255,199,0) 100%);pointer-events:none;}
 .pdp-inner{position:relative;max-width:1440px;height:100%;margin:0 auto;padding:0 var(--gutter);}
 .pdp-top{position:absolute;z-index:4;top:24px;left:var(--gutter);right:var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:16px;}
@@ -173,7 +173,7 @@ html.is-pdp main > section:not(#product){display:none !important;}
 .pdp-note{font-size:13px;line-height:18px;color:var(--ink-muted);margin:0;}
 /* below the hero */
 .pdp-wrap{max-width:1440px;margin:0 auto;padding:0 var(--gutter) var(--sec);}
-.pdp-facts{display:grid;grid-template-columns:repeat(3,1fr);margin:clamp(16px,3vw,48px) 0 0;border-top:1px solid var(--hairline);}
+.pdp-facts{display:grid;grid-template-columns:repeat(3,1fr);margin:clamp(40px,5vw,80px) 0 0;border-top:1px solid var(--hairline);}
 .pdp-facts div{padding:clamp(28px,3.4vw,48px) 0;}
 .pdp-facts div+div{padding-left:clamp(20px,3vw,48px);border-left:1px solid var(--hairline);}
 .pdp-facts dt{font-size:14px;line-height:20px;color:var(--ink-muted);margin:0 0 10px;}
@@ -182,7 +182,7 @@ html.is-pdp main > section:not(#product){display:none !important;}
 .pdp-pager a{display:block;padding:clamp(28px,4vw,56px) 0;color:var(--ink);transition:opacity .2s ease;}
 .pdp-pager a:last-child{text-align:right;padding-left:clamp(20px,3vw,48px);border-left:1px solid var(--hairline);}
 .pdp-pager a:first-child{padding-right:clamp(20px,3vw,48px);}
-.pdp-pager small{display:block;font-size:14px;color:var(--ink-muted);margin-bottom:10px;}
+.pdp-pager small{display:block;height:20px;font-size:14px;line-height:20px;color:var(--ink-muted);margin-bottom:10px;}
 .pdp-pager b{display:block;font-family:var(--sans);font-weight:600;font-size:clamp(26px,4vw,56px);line-height:1;letter-spacing:-.06em;transition:transform .35s cubic-bezier(.2,.7,.2,1);}
 .pdp-pager a:first-child:hover b{transform:translateX(-8px);}
 .pdp-pager a:last-child:hover b{transform:translateX(8px);}
@@ -268,6 +268,19 @@ html.is-pdp main > section:not(#product){display:none !important;}
 .cart-summary .tot{font-family:var(--sans);font-size:20px;font-weight:600;letter-spacing:-.03em;}
 .cart-wa{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;height:48px;border-radius:999px;background:#fff;color:var(--ink);font-family:var(--ui);font-size:16px;font-weight:500;}
 .cart-wa:hover{background:var(--surface-muted);color:var(--ink);}
+/* Slide scrolling: one swipe or wheel flick settles on the next section, up or down.
+   Sections taller than the screen still scroll freely inside; snapping is off on product pages. */
+@media(min-width:1000px) and (min-height:560px){
+  html{scroll-snap-type:y mandatory;}
+}
+@media(max-width:999px){
+  html{scroll-snap-type:y proximity;}
+}
+html.is-pdp{scroll-snap-type:none !important;}
+.hero,.vt,.what,.cat-block,.ff-foot{scroll-snap-align:start;}
+.hero,.vt,.what,.ff-foot{scroll-snap-stop:always;}
+.cat-block{scroll-margin-top:32px;}
+@media(prefers-reduced-motion:reduce){html{scroll-snap-type:none;}}
 </style>
 </head>
 <body>
@@ -492,7 +505,7 @@ html.is-pdp main > section:not(#product){display:none !important;}
   })();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=4"></script>
+<script type="module" src="assets/shop/shop.js?v=6"></script>
 <script type="module" src="assets/3d/vetrina/vetrina.js?v=10"></script>
 </body>
 </html>
