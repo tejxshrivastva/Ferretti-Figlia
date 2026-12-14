@@ -127,25 +127,43 @@ function cardHTML(d) {
       '<div class="prod-track">' + items.map(cardHTML).join('') + '</div>' +
       '<button type="button" class="rail-btn rail-next" data-dir="1" aria-label="Next ' + esc(c.label) + '" hidden>→</button></div></div>';
   }).join('');
-  // swipe rails: 3-4 cards at a time, arrows at both ends (touch and trackpad swipe too)
+  // endless rails: the cards are repeated on both sides, so the arrows (and swiping) never hit an end
   root.querySelectorAll('.prod-rail').forEach(rail => {
     const track = rail.querySelector('.prod-track'), prev = rail.querySelector('.rail-prev'), next = rail.querySelector('.rail-next');
-    const sync = () => {
-      const max = track.scrollWidth - track.clientWidth;
-      prev.hidden = track.scrollLeft < 4;
-      next.hidden = max < 4 || track.scrollLeft > max - 4;
+    const orig = [...track.children];
+    orig.forEach(c => { const k = c.cloneNode(true); k.classList.add('prod-clone'); track.appendChild(k); });
+    orig.slice().reverse().forEach(c => { const k = c.cloneNode(true); k.classList.add('prod-clone'); track.insertBefore(k, track.firstChild); });
+    const geo = () => {                         // measured from the real cards (the copies may be hidden)
+      const step = orig[1].getBoundingClientRect().left - orig[0].getBoundingClientRect().left;
+      return { step, per: Math.max(1, Math.round(track.clientWidth / step)), set: step * orig.length };
     };
-    let raf = 0;
-    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }, { passive: true });
-    new ResizeObserver(sync).observe(track);
+    let looping = null, idle = 0, goal = null;
+    const setSnap = on => { track.style.scrollSnapType = on ? '' : 'none'; };
+    const fit = () => {                         // loop only when the cards don't all fit on screen
+      const g = geo(), want = orig.length > g.per;
+      rail.classList.toggle('is-loop', want);
+      prev.hidden = next.hidden = !want;
+      if (want !== looping) { looping = want; setSnap(false); track.scrollLeft = want ? g.set : 0; setTimeout(() => setSnap(true), 60); }
+    };
+    const settle = () => {                      // when the track rests in a copy, hop back to the same spot in the middle set
+      if (!looping) return;
+      const g = geo(), x = track.scrollLeft;
+      if (x < g.set - 2 || x > 2 * g.set - 2 + 1) {
+        const nx = ((x - g.set) % g.set + g.set) % g.set + g.set;
+        setSnap(false); track.scrollLeft = nx; goal = null; setTimeout(() => setSnap(true), 60);
+      }
+    };
+    track.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(settle, 140); }, { passive: true });
+    new ResizeObserver(fit).observe(track);
     rail.addEventListener('click', e => {
       const b = e.target.closest('.rail-btn');
-      if (!b) return;
-      const card = track.querySelector('.prod'), step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0);
-      const per = Math.max(1, Math.round(track.clientWidth / step));
-      track.scrollBy({ left: +b.dataset.dir * step * per, behavior: 'smooth' });
+      if (!b || !looping) return;
+      const g = geo();
+      goal = (goal == null ? Math.round(track.scrollLeft / g.step) * g.step : goal) + (+b.dataset.dir) * g.step * g.per;
+      track.scrollTo({ left: goal, behavior: 'smooth' });
+      clearTimeout(idle); idle = setTimeout(() => { goal = null; settle(); }, 900);
     });
-    sync();
+    fit();
   });
   // the whole card is clickable (buttons keep their own job)
   root.addEventListener('click', e => {
@@ -220,7 +238,7 @@ function mountViewer(d) {
     onStatus: t => { status.textContent = t || ''; status.classList.toggle('is-on', !!t); },
     onInteract: () => hint.classList.add('is-gone')
   };
-  import('../3d/vetrina/dish-viewer.js?v=17').then(m => {
+  import('../3d/vetrina/dish-viewer.js?v=18').then(m => {
     if (my !== viewerLoading || curSlug !== d.slug) return;
     viewer = m.createDishViewer(stage, d, opts);
   }).catch(() => { status.textContent = 'The 3D view could not load.'; status.classList.add('is-on'); });
@@ -297,4 +315,4 @@ document.querySelector('[data-ff-order]')?.addEventListener('click', () => {
 });
 
 // the dishes in the cards are live 3D models (one shared renderer, loaded lazily as cards come into view)
-import('../3d/vetrina/card-dishes.js?v=13').catch(() => {});
+import('../3d/vetrina/card-dishes.js?v=15').catch(() => {});

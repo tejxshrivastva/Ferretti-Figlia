@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DISHES } from './vetrina-data.js?v=3';
-import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=8';
+import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=9';
 
 const BASE = new URL('../', import.meta.url).href;   // the 3d/ folder
 const PX = 800;                                      // the square every dish is drawn into
@@ -210,7 +210,7 @@ const io = new IntersectionObserver(entries => {
   entries.forEach(e => {
     const inst = all.get(e.target); if (!inst) return;
     inst.vis = e.isIntersecting;
-    if (inst.vis && inst.state === 'idle') { inst.state = 'loading'; queue.push(inst); pump(); }
+    if (inst.vis && inst.state === 'idle') { inst.state = 'loading'; inst.canvas.width = inst.canvas.height = PX; queue.push(inst); pump(); }
   });
 }, { rootMargin: '360px 120px' });
 
@@ -218,7 +218,6 @@ function bind(canvas) {
   if (all.has(canvas)) return;
   const card = canvas.closest('.prod'); if (!card) return;
   const d = BY.get(card.dataset.slug); if (!d) return;
-  canvas.width = canvas.height = PX;
   const inst = { canvas, card, d, slug: card.dataset.slug, ctx: canvas.getContext('2d'),
     state: 'idle', vis: false, h: 0, hoverT: 0, v: 0, a: 0, rest: REST, target: null, t: 0, dd: null, blob: null, base: null };
   all.set(canvas, inst);
