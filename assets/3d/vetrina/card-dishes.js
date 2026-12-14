@@ -1,29 +1,39 @@
-// Product cards: every card shows its dish as a live 3D model that stands up out of the top of the card.
+// Product cards: every card shows its dish as a 3D model that stands up out of the top of a glass card.
 //
-// 24 WebGL canvases would crash a phone, so ONE renderer draws every dish in turn and each result is copied into
-// the small 2D canvas that lives inside its own card. That keeps the dish an ordinary piece of page: it scrolls with
-// the card, sits in front of the card edge, and is clipped by the rail like everything else. The models are the light
-// versions in /3d/lite (about 0.5 MB each instead of 4 MB).
+// The dish is drawn ONCE, standing still in a good pose, and sized and placed so that every dish has the same
+// footing inside its card and never reaches the text. It only moves when you point at it: it lifts, grows a little
+// and turns, and when you move away it glides back to its pose. So a page of 24 cards costs nothing while you read.
+//
+// 24 WebGL canvases would crash a phone, so ONE renderer draws every dish and each result is copied into the small 2D
+// canvas that lives inside its own card (plus a tiny blurred copy that shows through the glass). That keeps the dish
+// an ordinary piece of the page: it scrolls with the card and is clipped by the rail like everything else.
+// The models are the light versions in /3d/lite (about 0.5 MB each instead of 4 MB).
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DISHES } from './vetrina-data.js?v=3';
 import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=7';
 
 const BASE = new URL('../', import.meta.url).href;   // the 3d/ folder
-const PX = 480;                                      // the square every dish is drawn into
-const TARGET = 2.7;                                  // longest side of a dish, in world units
-const REACH = 3.0;                                   // widest a dish may get while it turns (the picture is 3.4 wide)
-const MAX_PROJ = 2.3;                                // tallest it may look on screen (the picture is 3.4 tall)
-const IDLE_PER_FRAME = 3;                            // idle dishes take turns, so many cards never cost much
+const PX = 640;                                      // the square every dish is drawn into
+const TARGET = 2.7;                                  // world size the camera is framed for
+const VIEW = TARGET / 0.8;                           // world units across the picture, at the dish
 const TILT = 24;                                     // degrees the top leans towards you, so flat cakes show their top
+const YB = 0.8;                                      // the bottom of every dish sits here in its picture (0 top .. 1 bottom)
+const MAXW = 0.84, MAXH = 0.66;                      // biggest a resting dish may look, as a share of the picture
+const SPAN = 0.97;                                   // widest it may get while turning
+const REST = -0.55;                                  // resting pose: turned a little so you see it three-quarter on
+const REST_BY = {};                                  // per-dish override, by slug: { 'slug': radians }
+const SPIN = 1.5;                                    // radians per second while you point at it
+const LIFT = 0.2, GROW = 0.045;                      // how far it rises and grows on hover
+const TAU = Math.PI * 2;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const BY = new Map(DISHES.map(d => [slugify(d.name), d]));
 
-let renderer = null, scene, camera, blobGeo, blobMat, glFailed = false;
+let renderer = null, scene, camera, blobGeo, blobMat, glFailed = false, probe = null, pctx = null;
 const all = new Map();      // canvas -> instance
-const live = new Set();     // instances that are on screen and ready
-let raf = 0, loading = 0;
+const anim = new Set();     // instances that are moving right now
+let raf = 0, loading = 0, shown = null;
 const queue = [];
 
 function initGL() {
@@ -43,11 +53,13 @@ function initGL() {
   pm.dispose();
   addLights(scene);
   camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
-  const d = (TARGET / 0.8) / (2 * Math.tan(rad(14)));
+  const d = VIEW / (2 * Math.tan(rad(14)));
   camera.position.set(0, d * Math.sin(rad(10)), d * Math.cos(rad(10)));
   camera.lookAt(0, 0, 0);
   blobGeo = new THREE.PlaneGeometry(1, 1);
   blobMat = blobMaterial();
+  probe = document.createElement('canvas'); probe.width = probe.height = 128;
+  pctx = probe.getContext('2d', { willReadFrequently: true });
   renderer.domElement.addEventListener('webglcontextlost', e => e.preventDefault());
   return true;
 }
@@ -67,102 +79,133 @@ function pump() {
   }
 }
 
+// where the dish is on screen right now: the box around its pixels, as shares of the picture
+function measure() {
+  pctx.clearRect(0, 0, 128, 128);
+  pctx.drawImage(renderer.domElement, 0, 0, 128, 128);
+  const a = pctx.getImageData(0, 0, 128, 128).data;
+  let x0 = 128, y0 = 128, x1 = -1, y1 = -1;
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+    if (a[(y * 128 + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return x1 < 0 ? null : { x0: x0 / 128, x1: (x1 + 1) / 128, y0: y0 / 128, y1: (y1 + 1) / 128 };
+}
+
 function build(inst, entry) {
-  // size each dish so it fits whatever way it turns: not wider than REACH, not taller than MAX_PROJ on screen
-  const diag = Math.hypot(entry.size.x, entry.size.z);
-  const proj = entry.size.y * Math.cos(rad(TILT)) + diag * Math.sin(rad(TILT));
-  const sc = Math.min(TARGET / entry.maxDim, REACH / diag, MAX_PROJ / proj);
-  const target = sc * entry.maxDim;
-  const dd = buildDish(entry, inst.d, target, TILT);
+  if (shown) { shown.dd.root.visible = shown.blob.visible = false; shown = null; }   // only this dish may be in the scene while it is measured
+  const dd = buildDish(entry, inst.d, TARGET, TILT);
   const blob = new THREE.Mesh(blobGeo, blobMat.clone());
   blob.rotation.x = -Math.PI / 2;
   blob.renderOrder = 1;
   dd.root.visible = blob.visible = false;
   scene.add(dd.root, blob);
   dd.ground = -(dd.height / 2) - 0.2;
-  inst.dd = dd; inst.blob = blob; inst.state = 'ready';
-  inst.born = performance.now();
-  drawOnce(inst);
+  inst.dd = dd; inst.blob = blob;
+  inst.rest = REST_BY[inst.slug] ?? REST;
+  inst.a = inst.rest;
+
+  // find the size and spot that give every dish the same footing: standing on the same line, centred, and as big as
+  // the card can take without ever being wider than the picture once it turns
+  const turn = Math.hypot(entry.size.x, entry.size.z) * dd.s;
+  const sMax = SPAN * VIEW / turn;
+  let s = 1, x = 0, y = 0;
+  dd.spin.rotation.y = inst.rest;
+  dd.root.visible = true;
+  for (let i = 0; i < 9; i++) {
+    dd.root.scale.setScalar(s);
+    dd.root.position.set(x, y, 0);
+    renderer.render(scene, camera);
+    const b = measure(); if (!b) break;
+    const ns = clamp(s * Math.min(MAXW / (b.x1 - b.x0), MAXH / (b.y1 - b.y0)), 0.25, Math.min(2.4, sMax));
+    const dx = (0.5 - (b.x0 + b.x1) / 2) * VIEW, dy = (YB - b.y1) * VIEW;   // how far off centre and off the standing line
+    if (Math.abs(ns - s) < 0.006 * s && Math.abs(dx) < 0.012 * VIEW && Math.abs(dy) < 0.006 * VIEW) break;   // settled
+    if (i < 6) s = ns;
+    x += dx; y -= dy;                                                        // screen y counts down, world y counts up
+  }
+  inst.base = { s, x, y };
+  // the same picture, tiny, for the glass: it shows through as a soft colour glow
+  inst.gctx.clearRect(0, 0, 40, 40);
+  inst.gctx.drawImage(renderer.domElement, 0, 0, 40, 40);
+
+  inst.state = 'ready';
+  frame(inst);
   inst.canvas.classList.add('is-ready');
-  if (inst.vis) goLive(inst);
+  inst.glow?.classList.add('is-ready');
+  if (inst.hoverT) wake(inst);
 }
 
 /* ---------------- drawing ---------------- */
-let shown = null;
-function draw(inst, now, dt) {
-  const dd = inst.dd; if (!dd) return;
+function frame(inst) {
+  const { dd, blob, base } = inst;
   if (shown && shown !== inst) { shown.dd.root.visible = shown.blob.visible = false; }
   shown = inst;
-  const h = inst.h;                                          // 0 .. 1, eased hover
-  if (!reduced) {
-    inst.angle += (0.42 + inst.spinV) * dt;
-    inst.spinV *= Math.pow(0.12, dt);
-  }
-  const appear = 1 - Math.pow(1 - clamp((now - inst.born) / 900, 0, 1), 3);
-  const bob = reduced ? 0 : Math.sin(now / 1200 + inst.phase) * 0.05;
-  const sc = (1 + 0.08 * h) * (0.86 + 0.14 * appear);
-  dd.spin.rotation.y = inst.angle;
+  const h = inst.h;
+  const sc = base.s * (1 + GROW * h);
+  dd.spin.rotation.y = inst.a;
   dd.root.visible = true;
   dd.root.scale.setScalar(sc);
-  dd.root.position.set(0, bob + 0.2 * h, 0);
-  inst.blob.visible = true;
-  inst.blob.position.set(0, dd.ground * sc, 0);
-  const bs = dd.radius * 1.55 * sc * (1 - 0.16 * h);
-  inst.blob.scale.set(bs, bs, 1);
-  inst.blob.material.opacity = clamp(appear * (1 - 0.3 * h), 0, 1);
+  dd.root.position.set(base.x, base.y + LIFT * h, 0);
+  blob.visible = true;
+  blob.position.set(base.x, base.y + dd.ground * base.s, 0);
+  const bs = dd.radius * 1.55 * base.s * (1 - 0.14 * h);
+  blob.scale.set(bs, bs, 1);
+  blob.material.opacity = 1 - 0.35 * h;
   renderer.render(scene, camera);
   inst.ctx.clearRect(0, 0, PX, PX);
   inst.ctx.drawImage(renderer.domElement, 0, 0);
 }
-function drawOnce(inst) { draw(inst, performance.now(), 0); }
 
-let cursor = 0;
+function step(inst, t) {
+  const dt = Math.min(0.05, (t - (inst.t || t)) / 1000);
+  inst.t = t;
+  inst.h += (inst.hoverT - inst.h) * Math.min(1, dt * 8);
+  if (inst.hoverT && !reduced) {                 // pointed at: speed up and turn
+    inst.target = null;
+    inst.v += (SPIN - inst.v) * Math.min(1, dt * 5);
+    inst.a += inst.v * dt;
+  } else {                                       // let go: keep turning, slow down and land on the resting pose
+    if (inst.target == null) inst.target = inst.rest + TAU * Math.ceil((inst.a - inst.rest + 0.5) / TAU);
+    const K = 16, C = 2 * Math.sqrt(K);
+    inst.v = clamp(inst.v + (K * (inst.target - inst.a) - C * inst.v) * dt, -4, 4);
+    inst.a += inst.v * dt;
+    if (Math.abs(inst.target - inst.a) < 0.004 && Math.abs(inst.v) < 0.03) { inst.a = inst.rest; inst.v = 0; inst.target = null; }
+  }
+  if (!inst.hoverT && inst.h < 0.003) inst.h = 0;
+  frame(inst);
+  if (!inst.hoverT && inst.h === 0 && inst.target == null && inst.v === 0) anim.delete(inst);   // back at rest: stop drawing
+}
+
 function loop(t) {
   raf = 0;
-  if (document.hidden || !live.size) return;
+  if (document.hidden || !anim.size) return;
   raf = requestAnimationFrame(loop);
-  const idle = [];
-  for (const inst of live) {
-    if (inst.hoverT > 0 || inst.h > 0.01 || inst.spinV > 0.05) step(inst, t);   // the dish you are pointing at is drawn every frame
-    else idle.push(inst);
-  }
-  for (let n = 0; n < Math.min(IDLE_PER_FRAME, idle.length); n++) step(idle[(cursor + n) % idle.length], t);
-  cursor += IDLE_PER_FRAME;
+  for (const inst of anim) step(inst, t);
 }
-function step(inst, t) {
-  const dt = Math.min(0.08, (t - (inst.t || t)) / 1000);
-  inst.t = t;
-  inst.h += (inst.hoverT - inst.h) * Math.min(1, dt * 9);
-  if (inst.h < 0.002 && !inst.hoverT) inst.h = 0;
-  draw(inst, t, dt);
-}
-function kick() { if (!raf && live.size && !reduced) raf = requestAnimationFrame(loop); }
-function goLive(inst) { if (reduced) { drawOnce(inst); return; } live.add(inst); inst.t = 0; kick(); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+function wake(inst) { if (inst.state !== 'ready') return; inst.t = 0; anim.add(inst); if (!raf) raf = requestAnimationFrame(loop); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && anim.size && !raf) raf = requestAnimationFrame(loop); });
 
 /* ---------------- one per card ---------------- */
 const io = new IntersectionObserver(entries => {
   entries.forEach(e => {
     const inst = all.get(e.target); if (!inst) return;
     inst.vis = e.isIntersecting;
-    if (inst.vis) {
-      if (inst.state === 'idle') { inst.state = 'loading'; queue.push(inst); pump(); }
-      else if (inst.state === 'ready') goLive(inst);
-    } else live.delete(inst);
+    if (inst.vis && inst.state === 'idle') { inst.state = 'loading'; queue.push(inst); pump(); }
   });
-}, { rootMargin: '320px 120px' });
+}, { rootMargin: '360px 120px' });
 
 function bind(canvas) {
   if (all.has(canvas)) return;
   const card = canvas.closest('.prod'); if (!card) return;
   const d = BY.get(card.dataset.slug); if (!d) return;
   canvas.width = canvas.height = PX;
-  const inst = { canvas, card, d, ctx: canvas.getContext('2d'), state: 'idle', vis: false, h: 0, hoverT: 0, spinV: 0,
-    angle: Math.random() * Math.PI * 2, phase: Math.random() * 6, k: all.size & 1, t: 0, dd: null, blob: null, born: 0 };
+  const glow = card.querySelector('canvas.dish-glow');
+  const inst = { canvas, card, d, slug: card.dataset.slug, ctx: canvas.getContext('2d'), glow, gctx: glow ? glow.getContext('2d') : null,
+    state: 'idle', vis: false, h: 0, hoverT: 0, v: 0, a: 0, rest: REST, target: null, t: 0, dd: null, blob: null, base: null };
+  if (!inst.gctx) inst.gctx = document.createElement('canvas').getContext('2d');
   all.set(canvas, inst);
-  // hovering (or touching) the card makes its dish lift, grow and take a quick turn
-  card.addEventListener('pointerenter', () => { inst.hoverT = 1; if (inst.state === 'ready') { inst.spinV = Math.max(inst.spinV, 3.4); kick(); } });
-  card.addEventListener('pointerleave', () => { inst.hoverT = 0; kick(); });
+  // pointing at the card makes its dish lift and turn; touch screens have no pointing, so they keep the pose
+  card.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; inst.hoverT = 1; wake(inst); });
+  card.addEventListener('pointerleave', () => { inst.hoverT = 0; wake(inst); });
   io.observe(canvas);
 }
 function scan(root) { (root || document).querySelectorAll('canvas.dish3d').forEach(bind); }
