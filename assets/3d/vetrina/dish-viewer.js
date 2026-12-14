@@ -1,6 +1,6 @@
-// Dish viewer: one dish on one plate, on the same pale table as La Vetrina.
-// Used by the product pages. Drag to turn the plate (the food is a child of the plate,
-// so it can never leave it). Mouse up/down tilts the view. Idle: slow auto-turn.
+// Dish viewer: one dish on one plate, drawn straight onto the page (transparent canvas,
+// no box, no table). Used by the product pages. Drag to turn the plate (the food is a
+// child of the plate, so it can never leave it). Mouse up/down tilts the view. Idle: slow auto-turn.
 //
 //   const v = createDishViewer(el, dish, { base, onStatus });
 //   v.setDish(otherDish);   // old plate sinks into the table, the new one rises, spinning
@@ -119,7 +119,7 @@ export function createDishViewer(el, dish, opts = {}) {
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (err) {
     onStatus('The 3D view needs WebGL, which this browser has switched off.');
     return { setDish() {}, dispose() {}, unsupported: true };
@@ -130,12 +130,10 @@ export function createDishViewer(el, dish, opts = {}) {
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.setClearColor(BG);
+  renderer.setClearColor(0x000000, 0);
   el.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(BG);
-  scene.fog = new THREE.Fog(BG, 6, 20);
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   pm.dispose();
@@ -143,7 +141,7 @@ export function createDishViewer(el, dish, opts = {}) {
 
   scene.add(new THREE.HemisphereLight(0xfff1e0, 0x24140e, 0.62));
   const wide = new THREE.SpotLight(0xffe6cf, 150, 0, 0.8, 1, 2);
-  wide.position.set(0, 8, 3.2); wide.target.position.set(0, 0, -0.4);
+  wide.position.set(-1.1, 8, 2.6); wide.target.position.set(0, 0, -0.4);
   wide.castShadow = true;
   wide.shadow.mapSize.set(2048, 2048); wide.shadow.bias = -0.00015; wide.shadow.normalBias = 0.012;
   wide.shadow.camera.near = 3; wide.shadow.camera.far = 18;
@@ -154,10 +152,8 @@ export function createDishViewer(el, dish, opts = {}) {
   const rim = new THREE.DirectionalLight(0xffc6b4, 1.0); rim.position.set(-3.5, 3, -4.5); scene.add(rim);
   const fill = new THREE.DirectionalLight(0xfff4ea, 0.32); fill.position.set(-4, 2.5, 3); scene.add(fill);
 
-  const table = new THREE.Mesh(
-    new THREE.PlaneGeometry(50, 50),
-    new THREE.MeshPhysicalMaterial({ map: makeTableTexture(renderer.capabilities.getMaxAnisotropy()), roughness: 0.92, metalness: 0, envMapIntensity: 0.5 })
-  );
+  // invisible ground: it only shows the plate's shadow, so the plate sits on the page itself
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.ShadowMaterial({ opacity: 0.16 }));
   table.rotation.x = -Math.PI / 2; table.receiveShadow = true;
   scene.add(table);
   const shadowGeo = new THREE.PlaneGeometry(2.55, 2.55);
@@ -165,8 +161,8 @@ export function createDishViewer(el, dish, opts = {}) {
   const foodShadowGeo = new THREE.PlaneGeometry(1, 1);
   const foodShadowMat = new THREE.MeshBasicMaterial({ map: makeFoodShadowTexture(), transparent: true, depthWrite: false });
 
-  const view = { d: 7, elev: rad(30), elevTarget: rad(30), lookY: 0.3 };
-  const DEFAULT_ELEV = rad(30);
+  const view = { d: 7, elev: rad(34), elevTarget: rad(34), lookY: 0.22 };
+  const DEFAULT_ELEV = rad(34);
   let plate = null, cur = null, token = 0, disposed = false;
   const leaving = [];
   const drag = { on: false, id: 0, x: 0, y: 0, t: 0, vel: 0 };
@@ -177,11 +173,13 @@ export function createDishViewer(el, dish, opts = {}) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const tanH = Math.tan(rad(camera.fov / 2));
-    // the plate (1.9 wide) takes ~66% of the width, and the whole dish fits the height
-    const dW = 1.9 / (0.66 * 2 * tanH * camera.aspect);
-    const dH = 2.5 / (0.86 * 2 * tanH);
-    view.d = clamp(Math.max(dW, dH), 3.4, 20);
-    scene.fog.near = view.d - 0.5; scene.fog.far = view.d + 11;
+    const wide = w >= 1000;
+    // how wide the plate should look on screen: big, but never wider than the page can hold
+    const pw = wide ? Math.min(0.46 * w, 1.0 * h) : Math.min(0.92 * w, 1.15 * h);
+    view.d = clamp(1.9 / ((pw / w) * 2 * tanH * camera.aspect), 3, 24);
+    // drop the plate a little below the middle so the dish name can sit behind its top edge
+    const shift = Math.round((wide ? 0.15 : 0.02) * h);
+    camera.setViewOffset(w, h, 0, -shift, w, h);
     camera.updateProjectionMatrix();
   }
 
@@ -236,8 +234,8 @@ export function createDishViewer(el, dish, opts = {}) {
     let e = clamp((now - sv.born) / 1100, 0, 1);
     e = 1 - Math.pow(1 - e, 3);
     if (!isCur) { const l = clamp((now - sv.leaveT) / 420, 0, 1); e = 1 - l * l; }
-    sv.group.position.set(0, -(1 - e) * 0.55, 0);
-    sv.group.scale.setScalar(0.82 + 0.18 * e);
+    sv.group.position.set(0, (1 - e) * 0.9, 0);
+    sv.group.scale.setScalar(0.9 + 0.1 * e);
     sv.shadow.position.set(0, 0.004, 0);
     sv.shadow.scale.setScalar(0.6 + 0.4 * e);
     sv.shadowMat.opacity = e;

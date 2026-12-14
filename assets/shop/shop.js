@@ -121,8 +121,30 @@ function cardHTML(d) {
     const items = DISHES.filter(d => d.cat === c.key);
     return '<div class="cat-block" id="cat-' + c.key + '">' +
       '<div class="cat-block-head"><h3>' + esc(c.label) + '</h3><p>' + esc(c.en) + ' · ' + esc(NOTES[c.key] || '') + '</p></div>' +
-      '<div class="prod-grid">' + items.map(cardHTML).join('') + '</div></div>';
+      '<div class="prod-rail"><button type="button" class="rail-btn rail-prev" data-dir="-1" aria-label="Previous ' + esc(c.label) + '" hidden>←</button>' +
+      '<div class="prod-track">' + items.map(cardHTML).join('') + '</div>' +
+      '<button type="button" class="rail-btn rail-next" data-dir="1" aria-label="Next ' + esc(c.label) + '" hidden>→</button></div></div>';
   }).join('');
+  // swipe rails: 3-4 cards at a time, arrows at both ends (touch and trackpad swipe too)
+  root.querySelectorAll('.prod-rail').forEach(rail => {
+    const track = rail.querySelector('.prod-track'), prev = rail.querySelector('.rail-prev'), next = rail.querySelector('.rail-next');
+    const sync = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      prev.hidden = track.scrollLeft < 4;
+      next.hidden = max < 4 || track.scrollLeft > max - 4;
+    };
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }, { passive: true });
+    new ResizeObserver(sync).observe(track);
+    rail.addEventListener('click', e => {
+      const b = e.target.closest('.rail-btn');
+      if (!b) return;
+      const card = track.querySelector('.prod'), step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0);
+      const per = Math.max(1, Math.round(track.clientWidth / step));
+      track.scrollBy({ left: +b.dataset.dir * step * per, behavior: 'smooth' });
+    });
+    sync();
+  });
   // the whole card is clickable (buttons keep their own job)
   root.addEventListener('click', e => {
     if (e.target.closest('[data-ctl],a')) return;
@@ -139,31 +161,50 @@ const heroVideo = document.getElementById('heroVideo');
 const homeTitle = document.title;
 let viewer = null, viewerLoading = 0, curSlug = null, homeY = 0, popped = false;
 
+// split a name into two balanced lines for the giant headline
+function splitName(n) {
+  const w = n.split(' ');
+  if (w.length < 2) return [n];
+  let best = 1, bd = 1e9;
+  for (let i = 1; i < w.length; i++) {
+    const dd = Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length);
+    if (dd < bd) { bd = dd; best = i; }
+  }
+  return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
+}
+
 function pdpHTML(d) {
   const cat = CATS.find(c => c.key === d.cat);
   const prev = DISHES[(d.i - 1 + N) % N], next = DISHES[(d.i + 1) % N];
   const more = DISHES.filter(x => x.cat === d.cat && x !== d).slice(0, 3);
-  return '<div class="pdp-wrap">' +
-    '<div class="pdp-top"><a href="#cat-' + d.cat + '" class="pdp-back" data-back="' + d.cat + '"><span aria-hidden="true">←</span> All products</a>' +
-      '<p class="pdp-crumb">' + esc(cat.label) + ' <i></i> ' + pad(d.i + 1) + ' / ' + N + '</p></div>' +
-    '<div class="pdp-grid">' +
-      '<div class="pdp-stage" data-pdp-stage role="img" aria-label="' + esc(d.name + ', ' + d.dish + ', on a cream plate') + '">' +
-        '<p class="pdp-status" data-pdp-status></p>' +
-        '<p class="pdp-hint" data-pdp-hint>Drag to turn the plate</p></div>' +
-      '<div class="pdp-info">' +
+  const lines = splitName(d.name);
+  const len = Math.max.apply(null, lines.map(l => l.length));
+  return '<div class="pdp-hero">' +
+    '<div class="pdp-stage" data-pdp-stage role="img" aria-label="' + esc(d.name + ', ' + d.dish + ', on a cream plate') + '">' +
+      '<p class="pdp-status" data-pdp-status></p>' +
+      '<p class="pdp-hint" data-pdp-hint><span aria-hidden="true">↻</span> Drag to turn the plate</p></div>' +
+    '<div class="pdp-inner">' +
+      '<div class="pdp-top"><a href="#cat-' + d.cat + '" class="pdp-back" data-back="' + d.cat + '"><span aria-hidden="true">←</span> All products</a>' +
+        '<p class="pdp-crumb">' + esc(cat.label) + ' <i></i> ' + pad(d.i + 1) + ' / ' + N + '</p></div>' +
+      '<h1 class="pdp-name" style="--len:' + len + '" aria-label="' + esc(d.name) + '">' + lines.map(l => '<span>' + esc(l) + '</span>').join('') + '</h1>' +
+      '<div class="pdp-left">' +
         (d.tag ? '<span class="pdp-tag">' + esc(d.tag) + '</span>' : '') +
-        '<h1 class="pdp-name">' + esc(d.name) + '</h1>' +
         '<p class="pdp-dish">' + esc(d.dish) + '</p>' +
+        '<p class="pdp-desc">' + esc(d.desc) + '</p></div>' +
+      '<div class="pdp-right">' +
         '<p class="pdp-price">' + money(d.price) + '<small>/ ' + esc(UNIT[d.unit] || d.unit) + '</small></p>' +
-        '<p class="pdp-desc">' + esc(d.desc) + '</p>' +
-        '<dl class="pdp-meta"><dt>Origin</dt><dd>' + esc(d.origin) + '</dd><dt>Serve</dt><dd>' + esc(d.serve) + '</dd><dt>Contains</dt><dd>' + esc(d.contains) + '</dd></dl>' +
         '<div class="pdp-buy" data-ctl="' + d.cartId + '" data-style="pdp"></div>' +
-        '<p class="pdp-note">Order here and finish on WhatsApp. Collect from Carlton or Brunswick East.</p>' +
-        '<div class="pdp-pager">' +
-          '<a href="#/product/' + prev.slug + '"><small>Previous</small><b>' + esc(prev.name) + '</b></a>' +
-          '<a href="#/product/' + next.slug + '"><small>Next</small><b>' + esc(next.name) + '</b></a></div>' +
-      '</div></div>' +
-    '<section class="pdp-more"><h2>More from ' + esc(cat.label) + '</h2><div class="prod-grid">' + more.map(cardHTML).join('') + '</div></section>' +
+        '<p class="pdp-note">Order here and finish on WhatsApp. Collect from Carlton or Brunswick East.</p></div>' +
+    '</div></div>' +
+    '<div class="pdp-wrap">' +
+      '<dl class="pdp-facts">' +
+        '<div><dt>Origin</dt><dd>' + esc(d.origin) + '</dd></div>' +
+        '<div><dt>Serve</dt><dd>' + esc(d.serve) + '</dd></div>' +
+        '<div><dt>Contains</dt><dd>' + esc(d.contains) + '</dd></div></dl>' +
+      '<nav class="pdp-pager" aria-label="More products">' +
+        '<a href="#/product/' + prev.slug + '"><small>← Previous</small><b>' + esc(prev.name) + '</b></a>' +
+        '<a href="#/product/' + next.slug + '"><small>Next →</small><b>' + esc(next.name) + '</b></a></nav>' +
+      '<section class="pdp-more"><h2>More from ' + esc(cat.label) + '</h2><div class="prod-grid">' + more.map(cardHTML).join('') + '</div></section>' +
     '</div>';
 }
 
@@ -177,7 +218,7 @@ function mountViewer(d) {
     onStatus: t => { status.textContent = t || ''; status.classList.toggle('is-on', !!t); },
     onInteract: () => hint.classList.add('is-gone')
   };
-  import('../3d/vetrina/dish-viewer.js?v=3').then(m => {
+  import('../3d/vetrina/dish-viewer.js?v=5').then(m => {
     if (my !== viewerLoading || curSlug !== d.slug) return;
     viewer = m.createDishViewer(stage, d, opts);
   }).catch(() => { status.textContent = 'The 3D view could not load.'; status.classList.add('is-on'); });

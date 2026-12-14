@@ -1,7 +1,7 @@
-// La Vetrina: a row of plates on a pale table.
-// The centre plate is the one you are looking at; the others wait beside it.
-// Pick another and the whole row glides: plates hop along the rail, the new one
-// swings into the light spinning. Drag to turn the centre plate.
+// La Vetrina: every dish in a list on the left, and on the right the plates of one counter
+// laid out in a semicircle, drawn straight onto the page (transparent canvas).
+// One plate at a time comes forward and turns. After about five seconds the next one does,
+// and when a counter runs out the semicircle changes to the next counter.
 // Food is a child of the plate, so it can never leave it.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -12,200 +12,91 @@ const root = document.getElementById('vetrina');
 if (root) init();
 
 function init() {
-  const BASE = new URL('../', import.meta.url).href; // the _3d-concept/ folder
-  const BG = '#fafafa';
+  const BASE = new URL('../', import.meta.url).href; // the 3d/ folder
   const N = DISHES.length;
   const TAU = Math.PI * 2;
   const rad = THREE.MathUtils.degToRad;
   const clamp = THREE.MathUtils.clamp;
-  const mod = a => ((a % N) + N) % N;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const desktopMQ = matchMedia('(min-width: 900px)');
   const $ = s => root.querySelector(s);
-
   const stage = $('[data-vt-stage]');
-  const headEl = $('.vt-head');
-  const detailEl = $('.vt-detail');
-  const tabsEl = $('[data-vt-tabs]');
   const listEl = $('[data-vt-list]');
   const statusEl = $('[data-vt-status]');
   const hintEl = $('[data-vt-hint]');
-  const D = {
-    swap: $('[data-vt-swap]'), count: $('[data-vt-count]'), tag: $('[data-vt-tag]'),
-    name: $('[data-vt-name]'), dish: $('[data-vt-dish]'), desc: $('[data-vt-desc]'),
-    origin: $('[data-vt-origin]'), serve: $('[data-vt-serve]'), contains: $('[data-vt-contains]'),
-    price: $('[data-vt-price]'), action: $('[data-vt-action]')
-  };
+  const catEl = $('[data-vt-cat]');
 
-  const money = n => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
+  const DWELL = 5000;      // how long one plate stays in front
+  const HOLD_AFTER = 9000; // after you pick something, wait this long before auto-play resumes
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pad = n => String(n).padStart(2, '0');
-  const UNIT = { each: 'each', slice: 'slice', loaf: 'loaf', slab: 'slab', plate: 'plate', portion: 'portion', '750g': '750 g' };
+  const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  DISHES.forEach(d => { d.slug = slugify(d.name); });
 
-  /* ---------------- Cart (shared with the catalog's cart) ---------------- */
-  const FF = window.FF || null;
-  if (FF) FF.register(DISHES.map(d => ({ id: d.cartId, name: d.cartName, price: d.price, unit: d.unit })));
+  /* ---------------- The list ---------------- */
+  const catIdx = key => DISHES.map((d, i) => d.cat === key ? i : -1).filter(i => i >= 0);
+  const groupHTML = c => '<div class="vt-group"><p class="vt-gh"><b>' + esc(c.label) + '</b><span>' + esc(c.en) + '</span></p><ul>' +
+    catIdx(c.key).map(i => '<li><button type="button" class="vt-item" data-i="' + i + '" aria-current="false"><span class="no">' + pad(i + 1) + '</span><span class="nm">' + esc(DISHES[i].name) + '</span></button></li>').join('') +
+    '</ul></div>';
+  const byKey = k => CATS.find(c => c.key === k);
+  listEl.innerHTML =
+    '<div class="vt-col">' + groupHTML(byKey('pasticceria')) + groupHTML(byKey('speciali')) + '</div>' +
+    '<div class="vt-col">' + groupHTML(byKey('torte')) + groupHTML(byKey('cucina')) + '</div>';
+  const items = [...listEl.querySelectorAll('.vt-item')];
 
-  /* ---------------- Menu UI ---------------- */
   let cur = FEATURED >= 0 ? FEATURED : 0;
-  let tab = DISHES[cur].cat;
+  let catKey = DISHES[cur].cat;
+  let activeSince = performance.now();
+  let lastInteract = -1e9;
+  let hovering = false;
 
-  function renderTabs() {
-    tabsEl.innerHTML = CATS.map(c =>
-      '<button type="button" role="tab" class="vt-tab" data-tab="' + c.key + '" aria-selected="' + (c.key === tab) + '">' + esc(c.label) + '</button>'
-    ).join('');
-  }
-  function renderList() {
-    let html = '';
-    DISHES.forEach((d, i) => {
-      if (d.cat !== tab) return;
-      html += '<li><button type="button" class="vt-item" data-i="' + i + '" aria-current="' + (i === cur) + '">' +
-        '<span class="no">' + pad(i + 1) + '</span><span class="nm">' + esc(d.name) + '</span><span class="pr">' + money(d.price) + '</span></button></li>';
+  function markActive() {
+    items.forEach(b => {
+      const on = +b.dataset.i === cur;
+      b.setAttribute('aria-current', on);
+      if (!on) b.style.removeProperty('--p');
     });
-    listEl.innerHTML = html;
   }
-  function revealActive(smooth) {
-    if (desktopMQ.matches) return; // the chip row only exists on small screens
-    const btn = listEl.querySelector('[aria-current="true"]');
-    if (!btn) return;
-    const li = btn.parentElement;
-    const left = li.offsetLeft - (listEl.clientWidth - li.offsetWidth) / 2;
-    listEl.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
-  }
-  function renderAction() {
-    const d = DISHES[cur];
-    const q = FF ? FF.qty(d.cartId) : 0;
-    D.action.innerHTML = q
-      ? '<div class="vt-step"><button type="button" data-dec="' + d.cartId + '" aria-label="Remove one">−</button><span>' + q + ' in order</span><button type="button" data-inc="' + d.cartId + '" aria-label="Add one">+</button></div>'
-      : '<button type="button" class="vt-add" data-add="' + d.cartId + '">Add to order</button>';
-  }
-  let swapTimer = 0;
-  function showDetail(i, animate) {
-    const d = DISHES[i];
-    const cat = CATS.find(c => c.key === d.cat);
-    const apply = () => {
-      D.count.innerHTML = '<span>' + pad(i + 1) + ' / ' + N + '</span><i></i><span>' + esc(cat.label) + '</span>';
-      D.tag.hidden = !d.tag; D.tag.textContent = d.tag || '';
-      D.name.textContent = d.name;
-      D.dish.textContent = d.dish;
-      D.desc.textContent = d.desc;
-      D.origin.textContent = d.origin;
-      D.serve.textContent = d.serve;
-      D.contains.textContent = d.contains;
-      D.price.innerHTML = esc(money(d.price)) + '<small>/ ' + esc(UNIT[d.unit] || d.unit) + '</small>';
-      stage.setAttribute('aria-label', d.name + ', ' + d.dish + ', served on a cream plate');
-      renderAction();
-    };
-    clearTimeout(swapTimer);
-    if (!animate || reduced) { apply(); D.swap.classList.remove('is-out'); return; }
-    D.swap.classList.add('is-out');
-    swapTimer = setTimeout(() => { apply(); D.swap.classList.remove('is-out'); }, 220);
-  }
+  markActive();
 
-  // Which dish is in front. `tgt` is an unwrapped index so the row can loop forever.
-  let tgt = cur;
-  function setCur(i) {
+  function select(i, byUser) {
+    i = ((i % N) + N) % N;
+    if (byUser) lastInteract = performance.now();
+    if (i === cur) return;
     cur = i;
-    if (DISHES[i].cat !== tab) { tab = DISHES[i].cat; renderTabs(); }
-    renderList();
-    revealActive(true);
-    showDetail(i, true);
-  }
-  function select(i) {
-    i = mod(i);
-    if (i === cur) return;
-    let d = mod(i - mod(tgt));
-    if (d > N / 2) d -= N;
-    setCur(i);
-    goTo(tgt + d);
-  }
-  function selectAbs(a) { // a: unwrapped index of a plate that is on the table
-    const i = mod(a);
-    if (i === cur) return;
-    setCur(i);
-    goTo(a);
+    activeSince = performance.now();
+    markActive();
+    if (DISHES[i].cat !== catKey) buildCategory(DISHES[i].cat);
+    kick();
   }
 
-  tabsEl.addEventListener('click', e => {
-    const b = e.target.closest('[data-tab]');
-    if (!b || b.dataset.tab === tab) return;
-    tab = b.dataset.tab;
-    renderTabs(); renderList();
-    if (DISHES[cur].cat !== tab) select(DISHES.findIndex(d => d.cat === tab));
-    else listEl.scrollTo({ left: 0 });
-  });
-  listEl.addEventListener('click', e => {
-    const b = e.target.closest('[data-i]');
-    if (b) select(+b.dataset.i);
-  });
-  $('[data-vt-prev]').addEventListener('click', () => select(cur - 1));
-  $('[data-vt-next]').addEventListener('click', () => select(cur + 1));
-  document.addEventListener('ff:cart', renderAction);
-
-  let inView = false;
-  new IntersectionObserver(([e]) => { inView = e.intersectionRatio >= 0.5; }, { threshold: [0, 0.5, 1] }).observe(root);
-  document.addEventListener('keydown', e => {
-    if (!inView || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); select(cur + 1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); select(cur - 1); }
-  });
-
-  renderTabs(); renderList(); showDetail(cur, false);
-  requestAnimationFrame(() => revealActive(false));
+  listEl.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i, true); });
+  listEl.addEventListener('pointerenter', () => { hovering = true; });
+  listEl.addEventListener('pointerleave', () => { hovering = false; activeSince = Math.max(activeSince, performance.now() - DWELL * 0.4); });
 
   /* ---------------- 3D ---------------- */
   let started = false, ready = false, visible = false, raf = 0;
   let renderer, scene, camera, plateProto, PLATE_TOP = 0.03, shadowGeo, shadowTex, foodShadowGeo, foodShadowMat;
-  const ring = new Map();       // unwrapped index -> serving on the table
   const cache = new Map();      // dish index -> parsed GLB
   const loader = new GLTFLoader();
-  let R = 3, spread = 1;        // plates each side of the centre; how tight the row is
-  let pos = cur;                // where the row is right now (smoothly chases tgt)
-  const pv = { v: 0 };          // its velocity
-  let jump = false, sinkAll = 0;
-  const view = { d: 10, elev: rad(26), elevTarget: rad(26), lookY: 0.32 };
-  const DEFAULT_ELEV = rad(26);
+  let servings = [];            // the plates on the table now (current counter)
+  let dying = [];               // plates of the previous counter, shrinking away
+  let layoutInfo = { R: 3.4, thMax: rad(70), n: 1 };
+  let buildToken = 0, statusTimer = 0;
+  const view = { d: 13, elev: rad(56), lookY: 0.2, lookZ: -1.6 };
   const drag = { down: false, on: false, id: 0, x: 0, y: 0, x0: 0, y0: 0, t: 0, t0: 0, vel: 0, sv: null };
-  let lastInteract = -1e9, hintShown = false, hintGone = false;
-  let statusTimer = 0, loadingIdx = -1, loadToken = 0;
+  let hintGone = false;
 
-  function setStatus(text) {
-    statusEl.textContent = text || '';
-    statusEl.classList.toggle('is-on', !!text);
-  }
+  function setStatus(t) { statusEl.textContent = t || ''; statusEl.classList.toggle('is-on', !!t); }
 
-  // A pale, matte surface with a whisper of grain, so large flat areas never band.
-  function tableTexture() {
-    const S = 512, c = document.createElement('canvas');
-    c.width = c.height = S;
-    const g = c.getContext('2d');
-    g.fillStyle = '#e9e9ea'; g.fillRect(0, 0, S, S);
-    const img = g.getImageData(0, 0, S, S), px = img.data;
-    for (let i = 0; i < px.length; i += 4) {
-      const n = (Math.random() - 0.5) * 7;
-      px[i] += n; px[i + 1] += n; px[i + 2] += n;
-    }
-    g.putImageData(img, 0, 0);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(30, 30);
-    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    return tex;
-  }
   function contactShadowTexture() {
     const S = 256, c = document.createElement('canvas');
     c.width = c.height = S;
     const g = c.getContext('2d');
     const grd = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-    grd.addColorStop(0, 'rgba(0,0,0,0.62)');
-    grd.addColorStop(0.55, 'rgba(0,0,0,0.38)');
-    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    grd.addColorStop(0, 'rgba(0,0,0,0.62)'); grd.addColorStop(0.55, 'rgba(0,0,0,0.38)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = grd; g.fillRect(0, 0, S, S);
     return new THREE.CanvasTexture(c);
   }
-
   function prepMeshes(obj, envI) {
     obj.traverse(o => {
       if (!o.isMesh) return;
@@ -214,7 +105,7 @@ function init() {
       mats.forEach(m => { if ('envMapIntensity' in m) m.envMapIntensity = envI; });
     });
   }
-  // Seven plates on screen at once: keep their textures at 1024 px to spare the GPU.
+  // Up to eight plates on screen at once: keep their textures small.
   function shrinkTextures(obj, max) {
     const done = new Set();
     obj.traverse(o => {
@@ -258,12 +149,10 @@ function init() {
     if (hit) { hit.used = performance.now(); return hit.promise; }
     const d = DISHES[i];
     const entry = { used: performance.now(), scene: null };
-    entry.promise = loader.loadAsync(BASE + d.model, ev => {
-      if (i === loadingIdx && ev.total) setStatus('Plating · ' + Math.round(ev.loaded / ev.total * 100) + '%');
-    }).then(g => {
+    entry.promise = loader.loadAsync(BASE + d.model).then(g => {
       const sc = g.scene;
       prepMeshes(sc, 0.6);
-      shrinkTextures(sc, 1024);
+      shrinkTextures(sc, 768);
       sc.updateMatrixWorld(true);
       // measure the dish the way it will sit on the plate (some are laid on their side)
       const probe = new THREE.Group();
@@ -283,45 +172,18 @@ function init() {
     return entry.promise;
   }
   function evict() {
-    const keep = new Set();
-    const c = Math.round(tgt);
-    for (let k = -(R + 1); k <= R + 1; k++) keep.add(mod(c + k));
-    ring.forEach(sv => keep.add(mod(sv.a)));
-    const MAX = 2 * R + 4;
-    if (cache.size <= MAX) return;
-    const old = [...cache.entries()].filter(([i, e]) => e.scene && !keep.has(i)).sort((a, b) => a[1].used - b[1].used);
-    while (cache.size > MAX && old.length) {
-      const [i, e] = old.shift();
+    const keep = new Set(catIdx(catKey));
+    const next = CATS[(CATS.findIndex(c => c.key === catKey) + 1) % CATS.length];
+    catIdx(next.key).forEach(i => keep.add(i));
+    [...cache.entries()].forEach(([i, e]) => {
+      if (keep.has(i) || !e.scene) return;
       disposeObj(e.scene);
       cache.delete(i);
-    }
+    });
   }
 
-  // Centre plate first, then its neighbours, so the one you asked for is never starved.
-  async function wantLoad() {
-    const token = ++loadToken;
-    const c = Math.round(tgt), ci = mod(c);
-    loadingIdx = ci;
-    const e0 = cache.get(ci);
-    clearTimeout(statusTimer);
-    if (!(e0 && e0.scene)) statusTimer = setTimeout(() => { const e = cache.get(ci); if (loadingIdx === ci && !(e && e.scene)) setStatus('Plating'); }, 250);
-    try {
-      await getDish(ci);
-    } catch (err) {
-      clearTimeout(statusTimer); setStatus('This one is still in the oven');
-      return;
-    }
-    clearTimeout(statusTimer); if (loadingIdx === ci) setStatus('');
-    if (token !== loadToken) return;
-    for (let k = 1; k <= R + 1; k++) {
-      getDish(mod(c + k)).catch(() => {});
-      getDish(mod(c - k)).catch(() => {});
-    }
-    evict();
-  }
-
-  function makeServing(a, entry) {
-    const d = DISHES[mod(a)];
+  function makeServing(i, entry, slot) {
+    const d = DISHES[i];
     const group = new THREE.Group();
     const spin = new THREE.Group();
     group.add(spin);
@@ -346,119 +208,106 @@ function init() {
     const shadow = new THREE.Mesh(shadowGeo, shadowMat);
     shadow.rotation.x = -Math.PI / 2;
     shadow.renderOrder = 1;
-    const sv = {
-      a, group, spin, shadow, shadowMat, user: 0, spinV: 0, auto: 0, wasT: false,
-      born: performance.now() + 90 * Math.min(Math.abs(a - pos), 4), sc: 1
-    };
     scene.add(group, shadow);
-    ring.set(a, sv);
+    const sv = { i, group, spin, shadow, shadowMat, slot, user: 0, act: 0, born: performance.now(), die: 0, kill: false, cx: 0, cy: 0, cz: 0, cr: 1 };
     return sv;
   }
-  function removeServing(sv) {
-    scene.remove(sv.group, sv.shadow);
-    sv.shadowMat.dispose();
-    ring.delete(sv.a);
-  }
-  function syncRing() {
-    const c = Math.round(pos);
-    for (let a = c - R; a <= c + R; a++) {
-      if (ring.has(a)) continue;
-      const e = cache.get(mod(a));
-      if (e && e.scene) makeServing(a, e);
+  function removeServing(sv) { scene.remove(sv.group, sv.shadow); sv.shadowMat.dispose(); }
+
+  // Where do the plates of a counter go? Evenly along a semicircle that opens towards the viewer.
+  function arc(n) {
+    const step = n > 1 ? Math.min(rad(42), rad(180) / (n - 1)) : 0;
+    const thMax = step * (n - 1) / 2;
+    const sc = 0.82;
+    const R = n > 1 ? clamp(1.7 / (2 * Math.sin(step / 2)), 2.3, 4.8) : 2;
+    const slots = [];
+    for (let k = 0; k < n; k++) {
+      const th = (k - (n - 1) / 2) * step;
+      slots.push({ th, sc });
     }
-    ring.forEach(sv => { if (Math.abs(sv.a - pos) > R + 1.2) removeServing(sv); });
+    return { R, thMax, n, slots, sc };
   }
 
-  function goTo(a) {
-    tgt = a;
-    if (!ready) return;
-    if (reduced || Math.abs(a - pos) <= R + 1) { /* glide */ }
-    else jump = true; // too far to glide: the row sinks into the table, the new one rises
-    wantLoad();
-    lastInteract = performance.now();
+  async function buildCategory(key) {
+    const token = ++buildToken;
+    catKey = key;
+    const idxs = catIdx(key);
+    // the old plates shrink away
+    servings.forEach(sv => { sv.die = performance.now(); dying.push(sv); });
+    servings = [];
+    const a = arc(idxs.length);
+    layoutInfo = a;
+    catEl.style.opacity = 0;
+    setTimeout(() => { if (token === buildToken) { catEl.textContent = byKey(key).label; catEl.style.opacity = 1; } }, 220);
+    fit();
+    let done = 0;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { if (token === buildToken && done < idxs.length) setStatus('Plating'); }, 300);
+    await Promise.all(idxs.map((i, k) => getDish(i).then(entry => {
+      if (token !== buildToken) return;
+      const sv = makeServing(i, entry, a.slots[k]);
+      sv.born = performance.now() + 120 * k;
+      servings.push(sv);
+      done++;
+      kick();
+    }).catch(() => {})));
+    if (token !== buildToken) return;
+    clearTimeout(statusTimer); setStatus('');
+    evict();
+    // warm up the next counter while this one plays
+    const next = CATS[(CATS.findIndex(c => c.key === key) + 1) % CATS.length];
+    setTimeout(() => { if (token === buildToken) catIdx(next.key).forEach(i => getDish(i).catch(() => {})); }, 2500);
   }
 
-  // Row geometry: where does a plate sit when it is `p` slots away from the centre?
-  const SP1 = 2.42, SP2 = 1.5;
-  function place(sv, now, dt, idle, settled) {
-    const p = sv.a - pos, ap = Math.abs(p), sg = p < 0 ? -1 : 1;
-    const near = Math.min(ap, 1), far = Math.max(0, ap - 1);
-    let e = clamp((now - sv.born) / 1000, 0, 1);
-    e = 1 - Math.pow(1 - e, 3);
-    e *= 1 - sinkAll * sinkAll;
-    const x = sg * (SP1 * near + SP2 * far) * spread;
-    const z = -(0.95 * near + 0.7 * far);
-    const sc = ap < 1 ? 1.26 - 0.40 * ap : Math.max(0.55, 0.86 - 0.12 * (ap - 1));
-    const q = ap - Math.floor(ap);
-    const hop = reduced ? 0 : 0.36 * Math.sin(Math.PI * q);
-    sv.group.position.set(x, hop - (1 - e) * 0.5, z);
-    sv.group.scale.setScalar(sc * (0.78 + 0.22 * e));
-    sv.shadow.position.set(x, 0.004, z);
-    sv.shadow.scale.setScalar(sc * (1 + hop * 0.7) * (0.55 + 0.45 * e));
-    sv.shadowMat.opacity = clamp(1 - hop * 1.5, 0, 1) * e;
-
-    if (sv.a === tgt) {
-      if (!sv.wasT && ap < 1.25) { // arrives in the light: one slow, grand turn
-        sv.wasT = true;
-        sv.spinV = reduced ? 0 : (tgt >= pos ? 1 : -1) * 8.5;
-        if (!hintShown) { hintShown = true; hintEl.classList.remove('is-gone'); }
-      }
-      if (sv.wasT && !(drag.on && drag.sv === sv)) {
-        sv.user += sv.spinV * dt;
-        sv.spinV *= Math.pow(0.07, dt);
-        const want = (!reduced && settled && !drag.down && idle > 2600) ? 0.16 : 0;
-        sv.auto += (want - sv.auto) * Math.min(1, dt * (want ? 1.2 : 3));
-        sv.user += sv.auto * dt;
-      }
-    } else {
-      sv.wasT = false; sv.spinV = 0; sv.auto = 0;
-      if (ap > 0.6) sv.user += (Math.round(sv.user / TAU) * TAU - sv.user) * Math.min(1, dt * 2.5);
-    }
-    sv.spin.rotation.y = sv.user + sg * (0.62 * near + 0.18 * far);
-    sv.cx = x; sv.cy = hop + 0.45 * sc; sv.cz = z; sv.cr = 1.05 * sc;
-  }
-
-  function smoothDamp(c, t, st, smooth, dt) {
-    const om = 2 / smooth, x = om * dt;
-    const k = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
-    const ch = c - t;
-    const tmp = (st.v + om * ch) * dt;
-    st.v = (st.v - om * tmp) * k;
-    let out = t + (ch + tmp) * k;
-    if ((t - c > 0) === (out > t)) { out = t; st.v = 0; }
-    return out;
-  }
-
-  function layout() {
+  // The plates of counters with few items are bigger: fit the camera to the arc.
+  function fit() {
     if (!renderer) return;
-    const r = stage.getBoundingClientRect();
-    const w = Math.max(1, r.width), h = Math.max(1, r.height);
+    const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const desk = desktopMQ.matches;
-    R = desk ? (w > 1700 ? 4 : 3) : 2;
-    spread = desk ? 1 : 0.8;
-    let cy = h / 2, targetPx;
-    if (desk) {
-      const top = headEl.getBoundingClientRect().bottom - r.top + 6;
-      const bot = detailEl.getBoundingClientRect().top - r.top - 6;
-      const bandH = Math.max(200, bot - top);
-      cy = top + bandH * 0.52;
-      targetPx = clamp(Math.min(w * 0.3, bandH * 1.05), 240, 480);
-      stage.style.setProperty('--vt-band', (r.bottom - detailEl.getBoundingClientRect().top) + 'px');
-    } else {
-      targetPx = Math.min(w * 0.64, h * 0.66);
-      stage.style.removeProperty('--vt-band');
-    }
-    camera.setViewOffset(w, h, 0, h / 2 - cy, w, h);
-    view.d = clamp(2.4 * h / (2 * Math.tan(rad(camera.fov / 2)) * targetPx), 3.2, 20);
-    scene.fog.near = view.d - 0.5;
-    scene.fog.far = view.d + 11;
+    const tanH = Math.tan(rad(camera.fov / 2));
+    const a = layoutInfo;
+    const halfW = a.R * Math.sin(a.thMax) + 1.25 * a.sc + 0.7;
+    const dW = (halfW * 2) / (2 * tanH * camera.aspect);
+    const depth = a.R * (1 - Math.cos(a.thMax)) + 2.6 * a.sc;
+    const dH = (depth * Math.sin(view.elev) + 1.9 + 0.9 * Math.cos(view.elev)) / (2 * tanH * 0.92);
+    view.d = clamp(Math.max(dW, dH), 4.5, 30);
+    view.lookZ = -a.R * (1 - Math.cos(a.thMax) * 0.5) * 0.55 - 0.1;
     camera.updateProjectionMatrix();
     kick();
   }
 
-  /* ---------------- Pointer: turn the centre plate, tap a plate to bring it close ---------------- */
+  // One plate's pose: on its spot of the arc, or pushed forward, lifted and turning when it is the one.
+  function place(sv, now, dt, isCur, holdSpin) {
+    let e = clamp((now - sv.born) / 1000, 0, 1);
+    e = 1 - Math.pow(1 - e, 3);
+    let k = 1;
+    if (sv.die) { const l = clamp((now - sv.die) / 380, 0, 1); k = 1 - l * l; if (l >= 1) sv.kill = true; }
+    sv.act += ((isCur ? 1 : 0) - sv.act) * Math.min(1, dt * (reduced ? 40 : 5));
+    const act = sv.act;
+    const { R, th, sc } = { R: layoutInfo.R, th: sv.slot.th, sc: sv.slot.sc };
+    const rr = R - 0.7 * act;
+    const x = rr * Math.sin(th);
+    const z = -rr * Math.cos(th) * 1.0;
+    const y = 0.22 * act + (1 - e) * 0.9;
+    const s = sc * (1 + 0.42 * act) * (0.82 + 0.18 * e) * k;
+    sv.group.position.set(x, y, z);
+    sv.group.scale.setScalar(Math.max(0.001, s));
+    sv.shadow.position.set(x, 0.004, z);
+    sv.shadow.scale.setScalar(Math.max(0.001, s * (1 + y * 0.25) * (0.55 + 0.45 * e)));
+    sv.shadowMat.opacity = clamp(1 - y * 0.5, 0, 1) * e * k;
+    // the one in front turns; the others turn back to face the viewer
+    if (isCur && !holdSpin && !reduced) sv.user += 0.95 * dt;
+    else if (!(drag.on && drag.sv === sv)) {
+      sv.user += sv.vel ? sv.vel * dt : 0;
+      sv.vel = (sv.vel || 0) * Math.pow(0.07, dt);
+      if (!isCur) sv.user += (Math.round(sv.user / TAU) * TAU - sv.user) * Math.min(1, dt * 2.2);
+    }
+    sv.spin.rotation.y = sv.user + th * 0.0;
+    sv.cx = x; sv.cy = y + 0.4 * s; sv.cz = z; sv.cr = 1.0 * s;
+  }
+
+  /* ---------------- Pointer: tap a plate to bring it forward (again to open it), drag to turn ---------------- */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), sph = new THREE.Sphere();
   function pick(e) {
     const r = stage.getBoundingClientRect();
@@ -466,8 +315,8 @@ function init() {
     ray.setFromCamera(ndc, camera);
     let best = null, bd = Infinity;
     const hit = new THREE.Vector3();
-    ring.forEach(sv => {
-      sph.center.set(sv.cx || 0, sv.cy || 0, sv.cz || 0); sph.radius = sv.cr || 1;
+    servings.forEach(sv => {
+      sph.center.set(sv.cx, sv.cy, sv.cz); sph.radius = sv.cr;
       if (ray.ray.intersectSphere(sph, hit)) {
         const d = hit.distanceTo(ray.ray.origin);
         if (d < bd) { bd = d; best = sv; }
@@ -481,10 +330,10 @@ function init() {
       const now = performance.now();
       drag.down = true; drag.id = e.pointerId; drag.x0 = drag.x = e.clientX; drag.y0 = drag.y = e.clientY;
       drag.t = drag.t0 = now; drag.vel = 0;
-      const sv = ring.get(tgt);
-      drag.sv = sv && Math.abs(pos - tgt) < 0.3 ? sv : null;
+      const sv = pick(e);
+      drag.sv = sv && sv.i === cur ? sv : null;
       drag.on = !!drag.sv;
-      if (drag.sv) drag.sv.spinV = 0;
+      if (drag.sv) drag.sv.vel = 0;
       try { stage.setPointerCapture(e.pointerId); } catch (_) {}
       stage.classList.add('is-dragging');
       lastInteract = now;
@@ -494,20 +343,18 @@ function init() {
       if (!drag.down) {
         if (e.pointerType === 'mouse' && ready) {
           const sv = pick(e);
-          stage.classList.toggle('is-link', !!sv && sv.a !== tgt);
+          stage.classList.toggle('is-link', !!sv);
         }
         return;
       }
       if (e.pointerId !== drag.id) return;
       const now = performance.now();
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      const dx = e.clientX - drag.x;
       drag.x = e.clientX; drag.y = e.clientY;
       if (drag.on && drag.sv) {
         const dt = Math.max(8, now - drag.t) / 1000;
-        const k = 0.0085;
-        drag.sv.user += dx * k;
-        drag.vel = drag.vel * 0.55 + (dx * k / dt) * 0.45;
-        if (e.pointerType === 'mouse') view.elevTarget = clamp(view.elevTarget + dy * 0.004, rad(14), rad(54));
+        drag.sv.user += dx * 0.0085;
+        drag.vel = drag.vel * 0.55 + (dx * 0.0085 / dt) * 0.45;
       }
       drag.t = now;
       lastInteract = now;
@@ -521,9 +368,12 @@ function init() {
       const tap = up && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) < 7 && now - drag.t0 < 500;
       if (tap) {
         const sv = pick(e);
-        if (sv && sv.a !== tgt) selectAbs(sv.a);
+        if (sv) {
+          if (sv.i === cur) location.hash = '#/product/' + DISHES[sv.i].slug;
+          else select(sv.i, true);
+        }
       } else if (drag.on && drag.sv) {
-        drag.sv.spinV = now - drag.t > 90 ? 0 : drag.vel;
+        drag.sv.vel = now - drag.t > 90 ? 0 : drag.vel;
       }
       drag.on = false; drag.sv = null;
       lastInteract = now;
@@ -545,46 +395,36 @@ function init() {
     const now = performance.now();
 
     if (ready) {
-      if (jump) {
-        sinkAll = Math.min(1, sinkAll + dt / 0.42);
-        if (sinkAll >= 1) {
-          [...ring.values()].forEach(removeServing);
-          pos = tgt; pv.v = 0; jump = false; sinkAll = 0;
-          evict();
-        }
-      } else if (reduced) {
-        pos = tgt; pv.v = 0;
-      } else {
-        pos = smoothDamp(pos, tgt, pv, 0.4, dt);
-        if (Math.abs(pos - tgt) < 0.0006) { pos = tgt; pv.v = 0; }
-      }
-      syncRing();
+      // auto-play: the next plate comes forward every few seconds
       const idle = now - lastInteract;
-      const settled = !jump && Math.abs(pos - tgt) < 0.02;
-      ring.forEach(sv => place(sv, now, dt, idle, settled));
+      const auto = !reduced && idle > HOLD_AFTER && !hovering && !drag.down && servings.length > 0;
+      const holdSpin = drag.on;
+      if (auto) {
+        const frac = (now - activeSince) / DWELL;
+        const btn = items[cur];
+        if (btn) btn.style.setProperty('--p', Math.min(1, frac).toFixed(3));
+        if (frac >= 1) select(cur + 1, false);
+      } else {
+        activeSince = now - (items[cur] ? parseFloat(items[cur].style.getPropertyValue('--p') || 0) * DWELL : 0);
+      }
+      servings.forEach(sv => place(sv, now, dt, sv.i === cur, holdSpin));
+      for (let k = dying.length - 1; k >= 0; k--) {
+        place(dying[k], now, dt, false, false);
+        if (dying[k].kill) { removeServing(dying[k]); dying.splice(k, 1); }
+      }
     }
-
-    const idleT = now - lastInteract;
-    if (!drag.down && idleT > 4500) view.elevTarget += (DEFAULT_ELEV - view.elevTarget) * Math.min(1, dt * 0.8);
-    view.elev += (view.elevTarget - view.elev) * Math.min(1, dt * 6);
-
-    // the camera leans into the motion a little
-    const lean = clamp(pv.v * 0.17, -0.7, 0.7);
-    target.set(lean, view.lookY, 0);
-    camera.position.set(lean, target.y + view.d * Math.sin(view.elev), view.d * Math.cos(view.elev));
+    target.set(0, view.lookY, view.lookZ);
+    camera.position.set(0, target.y + view.d * Math.sin(view.elev), target.z + view.d * Math.cos(view.elev));
     camera.lookAt(target);
-    camera.rotateZ(clamp(pv.v * 0.01, -0.035, 0.035));
     renderer.render(scene, camera);
   }
-  function kick() {
-    if (!raf && visible && renderer) { lastT = 0; raf = requestAnimationFrame(frame); }
-  }
+  function kick() { if (!raf && visible && renderer) { lastT = 0; raf = requestAnimationFrame(frame); } }
 
   async function start() {
     if (started) return;
     started = true;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch (err) {
       const p = document.createElement('p');
       p.className = 'vt-fallback';
@@ -598,48 +438,38 @@ function init() {
     renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.setClearColor(BG);
+    renderer.setClearColor(0x000000, 0);
     stage.prepend(renderer.domElement);
 
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(BG);
-    scene.fog = new THREE.Fog(BG, 6, 20);
     const pm = new THREE.PMREMGenerator(renderer);
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
-    camera = new THREE.PerspectiveCamera(30, 1, 0.1, 90);
+    camera = new THREE.PerspectiveCamera(30, 1, 0.1, 120);
 
     scene.add(new THREE.HemisphereLight(0xfff1e0, 0x24140e, 0.62));
-    // a wide, soft pool of light for the whole row...
-    const wide = new THREE.SpotLight(0xffe6cf, 170, 0, 0.95, 1, 2);
-    wide.position.set(0, 8.2, 3.6);
-    wide.target.position.set(0, 0, -0.6);
+    const wide = new THREE.SpotLight(0xffe6cf, 260, 0, 0.9, 1, 2);
+    wide.position.set(-1.5, 12, 1.5);
+    wide.target.position.set(0, 0, -2.2);
     wide.castShadow = true;
     wide.shadow.mapSize.set(2048, 2048);
     wide.shadow.bias = -0.00015;
     wide.shadow.normalBias = 0.012;
-    wide.shadow.camera.near = 3;
-    wide.shadow.camera.far = 18;
+    wide.shadow.camera.near = 4;
+    wide.shadow.camera.far = 26;
     scene.add(wide, wide.target);
-    // ...and a brighter, narrower one on the plate in front
-    const hero = new THREE.SpotLight(0xfff0de, 120, 0, 0.3, 0.9, 2);
-    hero.position.set(1.4, 6.4, 2.6);
-    hero.target.position.set(0, 0.2, 0);
-    scene.add(hero, hero.target);
     const rim = new THREE.DirectionalLight(0xffc6b4, 1.0);
     rim.position.set(-3.5, 3, -4.5);
     scene.add(rim);
-    const fill = new THREE.DirectionalLight(0xfff4ea, 0.32);
-    fill.position.set(-4, 2.5, 3);
+    const fill = new THREE.DirectionalLight(0xfff4ea, 0.4);
+    fill.position.set(-4, 4, 5);
     scene.add(fill);
 
-    const table = new THREE.Mesh(
-      new THREE.PlaneGeometry(60, 60),
-      new THREE.MeshPhysicalMaterial({ map: tableTexture(), roughness: 0.92, metalness: 0, envMapIntensity: 0.5 })
-    );
-    table.rotation.x = -Math.PI / 2;
-    table.receiveShadow = true;
-    scene.add(table);
+    // invisible ground: it only shows the plates' shadows, so they sit on the page itself
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.14 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
 
     shadowGeo = new THREE.PlaneGeometry(2.55, 2.55);
     shadowTex = contactShadowTexture();
@@ -654,10 +484,9 @@ function init() {
       foodShadowMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false });
     }
 
-    layout();
-    new ResizeObserver(layout).observe(stage);
-    window.addEventListener('resize', layout);
-    desktopMQ.addEventListener('change', layout);
+    layoutInfo = arc(catIdx(catKey).length);
+    fit();
+    new ResizeObserver(fit).observe(stage);
     bindPointer();
     kick();
 
@@ -666,7 +495,7 @@ function init() {
       const g = await loader.loadAsync(BASE + 'plate/model/plate.glb');
       plateProto = g.scene;
       prepMeshes(plateProto, 0.85);
-      shrinkTextures(plateProto, 1024);
+      shrinkTextures(plateProto, 768);
       const box = new THREE.Box3().setFromObject(plateProto);
       plateProto.position.y = -box.min.y;
       plateProto.updateMatrixWorld(true);
@@ -678,15 +507,15 @@ function init() {
       return;
     }
     setStatus('');
-    pos = tgt;
     ready = true;
-    wantLoad();
+    activeSince = performance.now();
+    buildCategory(catKey);
   }
 
   const startWhenReady = () => {
     const go = () => new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (visible) { if (!started) start(); else kick(); }
+      if (visible) { if (!started) start(); else { activeSince = performance.now() - (items[cur] ? parseFloat(items[cur].style.getPropertyValue('--p') || 0) * DWELL : 0); kick(); } }
     }, { rootMargin: '200px 0px' }).observe(root);
     if (document.readyState === 'complete') go();
     else window.addEventListener('load', () => setTimeout(go, 150), { once: true });
@@ -694,5 +523,5 @@ function init() {
   startWhenReady();
 
   // Debug/verification handle (harmless in production)
-  window.__vetrina = { select: i => select(i), get state() { return { cur, tgt, pos, jump, ring: [...ring.keys()], cached: [...cache.keys()], R, d: view.d }; } };
+  window.__vetrina = { select: i => select(i, true), get state() { return { cur, catKey, plates: servings.map(s => s.i), cached: [...cache.keys()], d: view.d, auto: !reduced }; } };
 }
