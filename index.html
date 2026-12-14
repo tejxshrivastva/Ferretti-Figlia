@@ -139,11 +139,24 @@ button{font-family:var(--ui);}
 .loc-map a{position:absolute;inset:0;}
 @media(max-width:1024px){.loc-grid{grid-template-columns:1fr;}}
 
-/* Footer: canvas, muted links, no rules */
+/* Footer: closing call to action, then the full logo lockup beside the links. Canvas, no rules, no shadows. */
 .ff-foot{background:var(--canvas);color:var(--ink-muted);font-family:var(--sans);}
-.ff-foot-inner{max-width:1376px;margin:0 auto;padding:clamp(32px,4vw,56px) var(--gutter) 0;}
-.ff-brand{height:0;}
-.ff-grid{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:clamp(28px,4vw,56px);padding:clamp(24px,3vw,40px) 0 clamp(40px,5vw,64px);}
+.ff-foot-inner{max-width:1376px;margin:0 auto;padding:clamp(80px,10vw,144px) var(--gutter) 0;}
+.ff-cta{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 0 clamp(72px,9vw,128px);}
+.ff-cta h2{font-family:var(--sans);font-weight:600;font-size:clamp(36px,5vw,64px);line-height:1;letter-spacing:-.06em;margin:0 0 20px;color:var(--ink);text-wrap:balance;}
+.ff-cta p{font-size:18px;line-height:28px;color:var(--ink-muted);margin:0 0 32px;max-width:44ch;}
+.ff-cta-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;}
+.ff-btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:999px;font-family:var(--ui);font-size:16px;font-weight:500;transition:background .2s ease,border-color .2s ease,color .2s ease;}
+.ff-btn-primary{background:var(--primary);border:1px solid var(--primary);color:var(--on-primary);}
+.ff-btn-primary:hover{background:#000;border-color:#000;color:var(--on-primary);}
+.ff-btn-outline{background:var(--surface);border:1px solid var(--hairline-strong);color:var(--ink);}
+.ff-btn-outline:hover{border-color:var(--input-border);color:var(--ink);}
+
+.ff-main{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start;padding:0 0 clamp(48px,6vw,88px);}
+.ff-brand{display:block;height:auto;}
+.ff-logo{display:block;width:100%;max-width:320px;margin:-8% 0 0 -6%;}
+.ff-logo img{display:block;width:100%;height:auto;filter:brightness(0);opacity:.92;}
+.ff-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,3vw,48px);padding:0;}
 .ff-col h4{font-family:var(--sans);font-size:14px;font-weight:500;line-height:20px;color:var(--ink);margin:0 0 16px;}
 .ff-links{display:flex;flex-direction:column;gap:10px;}
 .ff-links a{color:var(--ink-muted);font-size:14px;font-weight:400;line-height:20px;transition:color .2s ease;}
@@ -153,15 +166,25 @@ button{font-family:var(--ui);}
 .ff-col p{font-size:14px;font-weight:400;line-height:20px;color:var(--ink-muted);margin:0 0 12px;}
 .ff-col a.phone{color:var(--ink);font-family:var(--ui);font-size:14px;font-weight:500;transition:color .2s ease;}
 .ff-col a.phone:hover{color:var(--ink-muted);}
+.ff-open{display:flex;align-items:center;gap:8px;font-size:13px !important;font-weight:500 !important;color:var(--ink) !important;}
+.ff-open i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--input-border);}
+.ff-open.is-open i{background:var(--ink);box-shadow:0 0 0 3px rgba(23,23,23,.12);animation:ffPulse 2.4s ease-in-out infinite;}
+@keyframes ffPulse{0%,100%{box-shadow:0 0 0 3px rgba(23,23,23,.12);}50%{box-shadow:0 0 0 6px rgba(23,23,23,.04);}}
 .ff-social{display:contents;}
 .ff-social a:first-child{margin-top:6px;}
 .ff-social a::after{content:"\2197";margin-left:6px;opacity:.7;}
-.ff-bottom{padding:16px 0 24px;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;}
+.ff-bottom{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:20px 0 28px;}
 .ff-bottom p{font-size:13px;font-weight:400;color:var(--ink-muted);margin:0;}
-@media(max-width:900px){
-  .ff-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+.ff-abn{margin-right:auto !important;}
+.ff-top{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border:1px solid var(--hairline-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-family:var(--ui);font-size:14px;font-weight:500;transition:border-color .2s ease;}
+.ff-top:hover{border-color:var(--input-border);color:var(--ink);}
+@media(max-width:1100px){
+  .ff-main{grid-template-columns:minmax(0,1fr);}
+  .ff-logo{max-width:240px;margin:-4% 0 0 0;}
+  .ff-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px;}
 }
 @media(max-width:460px){.ff-grid{grid-template-columns:minmax(0,1fr);}}
+@media(prefers-reduced-motion:reduce){.ff-open.is-open i{animation:none;}}
 
 /* Sticky cart: the near-black panel, white pill inside */
 .cart-dock{position:fixed;left:0;right:0;bottom:0;z-index:200;display:flex;justify-content:center;padding:0 16px 20px;pointer-events:none;}
@@ -330,46 +353,101 @@ button{font-family:var(--ui);}
 <!-- Footer (imported from SiteFooter) -->
 <footer class="ff-foot">
   <div class="ff-foot-inner">
-    <div class="ff-brand" aria-hidden="true"></div>
-    <div class="ff-grid">
-      <div class="ff-col">
-        <h4>Explore</h4>
-        <div class="ff-links">
-          <a href="#vetrina">La Vetrina</a>
-          <a href="#what">What We Make</a>
-          <a href="#locations">Locations</a>
+
+    <div class="ff-cta">
+      <h2>Warm bread,<br>warm hearts.</h2>
+      <p>Order ahead for pickup, or come by the counter. We start baking at 7am.</p>
+      <div class="ff-cta-btns">
+        <a href="#vetrina" class="ff-btn ff-btn-primary">Order for pickup</a>
+        <a href="#locations" class="ff-btn ff-btn-outline">Find a shop</a>
+      </div>
+    </div>
+
+    <div class="ff-main">
+      <div class="ff-brand">
+        <a href="#top" class="ff-logo" aria-label="Ferretti &amp; Figlia, back to top">
+          <img src="assets/logo-ff-white.png" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817" loading="lazy">
+        </a>
+      </div>
+      <div class="ff-grid">
+        <div class="ff-col">
+          <h4>Explore</h4>
+          <div class="ff-links">
+            <a href="#vetrina">La Vetrina</a>
+            <a href="#what">What We Make</a>
+            <a href="#locations">Locations</a>
+          </div>
         </div>
-      </div>
-      <div class="ff-col">
-        <h4>Carlton</h4>
-        <p>247 Lygon Street<br>Carlton VIC 3053</p>
-        <p>Tue&ndash;Fri 7am&ndash;4pm<br>Sat&ndash;Sun 7:30am&ndash;3pm</p>
-        <a href="tel:+919399734130" class="phone">+91 93997 34130</a>
-      </div>
-      <div class="ff-col">
-        <h4>Brunswick East</h4>
-        <p>18 Weston Street<br>Brunswick East VIC 3057</p>
-        <p>Wed&ndash;Fri 7am&ndash;3pm<br>Sat&ndash;Sun 8am&ndash;2pm</p>
-        <a href="tel:+919575270453" class="phone">+91 95752 70453</a>
-      </div>
-      <div class="ff-col">
-        <h4>Get in touch</h4>
-        <div class="ff-links">
-          <a href="mailto:tejxshrivastava@gmail.com">hello@ferrettiandfiglia.com.au</a>
-          <a href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20enquiry" class="hl">wholesale@ferrettiandfiglia.com.au</a>
-          <div class="ff-social">
-            <a href="https://www.instagram.com/tejxshrivastva/" target="_blank" rel="noopener">Instagram</a>
-            <a href="https://tejasshrivastava.com" target="_blank" rel="noopener">Google listing</a>
+        <div class="ff-col">
+          <h4>Carlton</h4>
+          <p class="ff-open" data-open="carlton"><i></i><span></span></p>
+          <p>247 Lygon Street<br>Carlton VIC 3053</p>
+          <p>Tue&ndash;Fri 7am&ndash;4pm<br>Sat&ndash;Sun 7:30am&ndash;3pm</p>
+          <a href="tel:+919399734130" class="phone">+91 93997 34130</a>
+        </div>
+        <div class="ff-col">
+          <h4>Brunswick East</h4>
+          <p class="ff-open" data-open="brunswick"><i></i><span></span></p>
+          <p>18 Weston Street<br>Brunswick East VIC 3057</p>
+          <p>Wed&ndash;Fri 7am&ndash;3pm<br>Sat&ndash;Sun 8am&ndash;2pm</p>
+          <a href="tel:+919575270453" class="phone">+91 95752 70453</a>
+        </div>
+        <div class="ff-col">
+          <h4>Get in touch</h4>
+          <div class="ff-links">
+            <a href="mailto:tejxshrivastava@gmail.com">hello@ferrettiandfiglia.com.au</a>
+            <a href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20enquiry" class="hl">wholesale@ferrettiandfiglia.com.au</a>
+            <div class="ff-social">
+              <a href="https://www.instagram.com/tejxshrivastva/" target="_blank" rel="noopener">Instagram</a>
+              <a href="https://tejasshrivastava.com" target="_blank" rel="noopener">Google listing</a>
+            </div>
           </div>
         </div>
       </div>
     </div>
+
     <div class="ff-bottom" data-reveal-skip>
       <p>&copy; 2026 Ferretti &amp; Figlia. Made slowly in Melbourne.</p>
-      <p>ABN 00 000 000 000</p>
+      <p class="ff-abn">ABN 00 000 000 000</p>
+      <a href="#top" class="ff-top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
   </div>
 </footer>
+<script>
+/* Footer: "Open now" status for each shop, in Melbourne time */
+(function(){
+  var HOURS = {
+    carlton:   {0:[7.5,15],1:null,2:[7,16],3:[7,16],4:[7,16],5:[7,16],6:[7.5,15]},
+    brunswick: {0:[8,14],1:null,2:null,3:[7,15],4:[7,15],5:[7,15],6:[8,14]}
+  };
+  var DAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function fmt(h){ var m = Math.round((h % 1) * 60), hh = Math.floor(h), ap = hh >= 12 ? 'pm' : 'am', h12 = hh % 12 || 12; return h12 + (m ? ':' + String(m).padStart(2,'0') : '') + ap; }
+  function now(){
+    var p = new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
+    var o = {}; p.forEach(function(x){ o[x.type] = x.value; });
+    return { day: DAY.indexOf(o.weekday), t: (+o.hour % 24) + (+o.minute) / 60 };
+  }
+  function render(){
+    var n = now();
+    document.querySelectorAll('[data-open]').forEach(function(el){
+      var h = HOURS[el.getAttribute('data-open')], today = h[n.day], open = today && n.t >= today[0] && n.t < today[1], msg;
+      if (open) msg = 'Open now · until ' + fmt(today[1]);
+      else {
+        msg = 'Closed';
+        for (var k = 0; k < 7; k++) {
+          var d = (n.day + k) % 7, w = h[d];
+          if (!w || (k === 0 && n.t >= w[1])) continue;
+          msg += ' · opens ' + (k === 0 ? '' : k === 1 ? 'tomorrow ' : DAY[d] + ' ') + fmt(w[0]);
+          break;
+        }
+      }
+      el.classList.toggle('is-open', !!open);
+      el.querySelector('span').textContent = msg;
+    });
+  }
+  render(); setInterval(render, 60000);
+})();
+</script>
 
 <!-- Sticky order cart -->
 <div class="cart-dock" data-cart-dock hidden>
