@@ -293,7 +293,7 @@ html{scroll-padding-top:var(--head);}
 .ff-nav a:hover{background:rgba(255,230,233,.9);color:var(--ink);}
 .ff-nav a[aria-current="true"]{background:var(--bloom);color:var(--ink);}
 @media(max-width:620px){.ff-head{justify-content:flex-start;}.ff-nav{overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gutter));padding:0 var(--gutter);}.ff-nav::-webkit-scrollbar{display:none;}.ff-nav a{flex:none;padding:6px 10px;}}
-.hero{min-height:calc(100vh - var(--head));min-height:calc(100dvh - var(--head));}
+.hero{min-height:100vh;min-height:100dvh;}
 .what,.vt{scroll-margin-top:0;}
 @media(min-width:1000px){.vt{min-height:calc(100svh - var(--head));}}
 
@@ -317,8 +317,8 @@ html{scroll-padding-top:var(--head);}
 /* hero: the logo sits dead centre and big; the film is graded richer, with one flat neutral veil so the logo stays readable */
 .hero-bg video{filter:saturate(1.5) contrast(1.2) brightness(1.03);}
 .hero-logo{align-items:center;padding:clamp(24px,5vh,56px) var(--gutter);}
-.hero-logo img{width:clamp(300px,70vw,1100px);max-height:94%;filter:drop-shadow(0 2px 14px rgba(0,0,0,.45));}
-@media(max-width:600px){.hero-logo img{width:min(96vw,440px);}}
+.hero-logo img{width:clamp(280px,60vw,940px);max-height:86%;filter:drop-shadow(0 2px 14px rgba(0,0,0,.45));}
+@media(max-width:600px){.hero-logo img{width:min(86vw,380px);}}
 /* header, nav, badges and footer straight from the design file: canvas fill, hairline rule, hairline badge fill */
 .ff-head{background:var(--canvas);}
 .ff-head.is-scrolled{box-shadow:0 1px 0 var(--hairline-strong);}
@@ -380,6 +380,7 @@ html{scroll-padding-top:var(--head);}
 .chip:hover{padding-left:10px;padding-right:10px;}
 @media(max-width:1024px){.what-head{display:block;}.what-head .wh-r{margin-top:10px;padding:0;}}
 
+.ff-head{margin-bottom:calc(-1 * var(--head));}   /* the hero starts at the very top, behind the floating header */
 /* Header: a floating frosted pill. The bar itself is see-through, so the page shows around and under it. */
 .ff-head{background:transparent;box-shadow:none !important;pointer-events:none;}
 .ff-nav{pointer-events:auto;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,.72);
@@ -654,7 +655,7 @@ document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=40"></script>
+<script type="module" src="assets/shop/shop.js?v=42"></script>
 <script type="module" src="assets/3d/vetrina/vetrina.js?v=27"></script>
 </body>
 </html>

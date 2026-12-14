@@ -105,24 +105,50 @@ function build(inst, entry) {
   inst.a = inst.rest;
 
   // find the size and spot that give every dish the same footing: standing on the same line, centred, and as big as
-  // the card can take without ever being wider than the picture once it turns
-  const turn = Math.hypot(entry.size.x, entry.size.z) * dd.s;
-  const sMax = SPAN * VIEW / turn;
-  let s = 1, x = 0, y = 0;
-  dd.spin.rotation.y = inst.rest;
+  // the card can take. Then turn it all the way round at hover size, see the widest and tallest it ever gets, and if that
+  // would touch the edge of its picture, make it a little smaller and try again. So the turn can never cut it off.
+  const sMax = SPAN * VIEW / (Math.hypot(entry.size.x, entry.size.z) * dd.s);
   dd.root.visible = true;
-  for (let i = 0; i < 9; i++) {
-    dd.root.scale.setScalar(s);
-    dd.root.position.set(x, y, 0);
-    renderer.render(scene, camera);
-    const b = measure(); if (!b) break;
-    const ns = clamp(s * Math.min(MAXW / (b.x1 - b.x0), MAXH / (b.y1 - b.y0)), 0.25, Math.min(2.4, sMax));
-    const dx = (0.5 - (b.x0 + b.x1) / 2) * VIEW, dy = (YB - b.y1) * VIEW;   // how far off centre and off the standing line
-    if (Math.abs(ns - s) < 0.006 * s && Math.abs(dx) < 0.012 * VIEW && Math.abs(dy) < 0.006 * VIEW) break;   // settled
-    if (i < 6) s = ns;
-    x += dx; y -= dy;                                                        // screen y counts down, world y counts up
+  const place = cap => {
+    let s = 1, x = 0, y = 0;
+    dd.spin.rotation.y = inst.rest;
+    for (let i = 0; i < 9; i++) {
+      dd.root.scale.setScalar(s);
+      dd.root.position.set(x, y, 0);
+      renderer.render(scene, camera);
+      const b = measure(); if (!b) break;
+      const ns = clamp(s * Math.min(MAXW / (b.x1 - b.x0), MAXH / (b.y1 - b.y0)), 0.25, Math.min(2.4, cap));
+      const dx = (0.5 - (b.x0 + b.x1) / 2) * VIEW, dy = (YB - b.y1) * VIEW;   // how far off centre and off the standing line
+      if (Math.abs(ns - s) < 0.006 * s && Math.abs(dx) < 0.012 * VIEW && Math.abs(dy) < 0.006 * VIEW) break;   // settled
+      if (i < 6) s = ns;
+      x += dx; y -= dy;                                                        // screen y counts down, world y counts up
+    }
+    return { s, x, y };
+  };
+  const envelope = ({ s, x, y }) => {
+    const u = { x0: 1, x1: 0, y0: 1, y1: 0 };
+    dd.root.scale.setScalar(s * (1 + GROW));
+    dd.root.position.set(x, y + LIFT, 0);
+    for (let k = 0; k < 8; k++) {
+      dd.spin.rotation.y = inst.rest + k * TAU / 8;
+      renderer.render(scene, camera);
+      const b = measure(); if (!b) continue;
+      u.x0 = Math.min(u.x0, b.x0); u.x1 = Math.max(u.x1, b.x1); u.y0 = Math.min(u.y0, b.y0); u.y1 = Math.max(u.y1, b.y1);
+    }
+    return u;
+  };
+  const EDGE = 0.035;                                // keep this much picture free on every side
+  let cap = sMax, base = place(cap);
+  for (let t = 0; t < 4; t++) {
+    const u = envelope(base);
+    const fx = (0.5 - EDGE) / Math.max(0.5 - u.x0, u.x1 - 0.5, 0.01);
+    const fy = (u.y1 - EDGE) / Math.max(u.y1 - u.y0, 0.01);   // the bottom stays put, so only the top can run out of room
+    const f = Math.min(fx, u.y0 < EDGE ? fy : 9, 1);
+    if (f >= 0.995) break;
+    cap = base.s * f * 0.97;
+    base = place(cap);
   }
-  inst.base = { s, x, y };
+  inst.base = base;
   inst.state = 'ready';
   frame(inst);
   inst.canvas.classList.add('is-ready');
