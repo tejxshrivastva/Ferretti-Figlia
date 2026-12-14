@@ -1,0 +1,246 @@
+// Shop: the four counters, the 24 product cards, the product pages and the shared cart.
+// One source of truth for the dishes: assets/3d/vetrina/vetrina-data.js (also used by La Vetrina).
+//
+// Product pages are routes inside this page: #/product/<slug>. Home sections are hidden while
+// a product page is open (html.is-pdp), so the cart, the footer and the back button all just work.
+import { CATS, DISHES } from '../3d/vetrina/vetrina-data.js';
+
+/* ---------------------------------------------------------------------------
+   PRODUCT IMAGES: leave a slug out and its card keeps an empty container.
+   Drop a picture in assets/products/ and add a line, for example:
+     'cornetto-dorato': 'assets/products/cornetto-dorato.jpg',
+--------------------------------------------------------------------------- */
+const PRODUCT_IMAGES = {
+};
+
+const NOTES = {
+  pasticceria: 'Laminated, filled and fried through the morning.',
+  torte: 'Cakes by the slice, or whole to order.',
+  speciali: 'Signature pieces and seasonal bakes.',
+  cucina: 'Bread, focaccia and the café kitchen.'
+};
+const UNIT = { each: 'each', slice: 'slice', loaf: 'loaf', slab: 'slab', plate: 'plate', portion: 'portion', '750g': '750 g' };
+const BASE3D = new URL('../3d/', import.meta.url).href;
+
+const money = n => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+DISHES.forEach((d, i) => { d.slug = slugify(d.name); d.i = i; });
+const BY_SLUG = {};
+DISHES.forEach(d => { BY_SLUG[d.slug] = d; });
+const N = DISHES.length;
+
+/* ---------------- Cart (shared with La Vetrina) ---------------- */
+const BY_ID = {};
+DISHES.forEach(d => { BY_ID[d.cartId] = { id: d.cartId, name: d.cartName, price: d.price, unit: d.unit }; });
+const cart = {};
+let cartOpen = false;
+
+window.FF = {
+  register(items) { items.forEach(it => { if (!BY_ID[it.id]) BY_ID[it.id] = it; }); },
+  qty(id) { return cart[id] || 0; }
+};
+
+function controlHTML(id, style) {
+  const qty = cart[id] || 0;
+  if (style === 'pdp') {
+    return qty
+      ? '<span class="pdp-step"><button type="button" data-dec="' + id + '" aria-label="Remove one">−</button><span>' + qty + ' in your order</span><button type="button" data-inc="' + id + '" aria-label="Add one">+</button></span>'
+      : '<button type="button" class="pdp-add" data-add="' + id + '">Add to order</button>';
+  }
+  return qty
+    ? '<span class="stepper"><button type="button" data-dec="' + id + '" aria-label="Remove one">−</button><span>' + qty + '</span><button type="button" data-inc="' + id + '" aria-label="Add one">+</button></span>'
+    : '<button type="button" class="btn-add" data-add="' + id + '">Add +</button>';
+}
+function renderControls() {
+  document.querySelectorAll('[data-ctl]').forEach(el => { el.innerHTML = controlHTML(el.dataset.ctl, el.dataset.style); });
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-add],[data-inc],[data-dec],[data-cart-toggle]');
+  if (!t) return;
+  if (t.hasAttribute('data-cart-toggle')) { cartOpen = !cartOpen; updateCart(); return; }
+  const id = t.getAttribute('data-add') || t.getAttribute('data-inc') || t.getAttribute('data-dec');
+  if (!id || !BY_ID[id]) return;
+  if (t.hasAttribute('data-dec')) {
+    const n = (cart[id] || 0) - 1;
+    if (n <= 0) { delete cart[id]; if (!Object.keys(cart).length) cartOpen = false; } else cart[id] = n;
+  } else {
+    cart[id] = (cart[id] || 0) + 1;
+  }
+  renderControls();
+  updateCart();
+});
+
+const dock = document.querySelector('[data-cart-dock]');
+const listWrap = document.querySelector('[data-cart-list]');
+const linesEl = document.querySelector('[data-cart-lines]');
+function updateCart() {
+  const ids = Object.keys(cart);
+  let count = 0, total = 0;
+  ids.forEach(id => { count += cart[id]; total += BY_ID[id].price * cart[id]; });
+  dock.hidden = count === 0;
+  document.querySelector('[data-cart-count]').textContent = count + (count === 1 ? ' item' : ' items');
+  document.querySelector('[data-cart-total]').textContent = money(total);
+  listWrap.hidden = !(cartOpen && count > 0);
+  if (!listWrap.hidden) {
+    linesEl.innerHTML = ids.map(id => {
+      const it = BY_ID[id], qty = cart[id];
+      return '<div class="cart-line"><div class="info"><p class="n">' + esc(it.name) + '</p>' +
+        '<p class="s">' + money(it.price) + '/' + esc(it.unit) + ' · ' + money(it.price * qty) + '</p></div>' +
+        '<span class="stepper"><button type="button" data-dec="' + id + '">−</button><span>' + qty + '</span><button type="button" data-inc="' + id + '">+</button></span></div>';
+    }).join('');
+  }
+  let msg = 'Ciao Ferretti & Figlia! I’d like to order:%0A';
+  ids.forEach(id => { const it = BY_ID[id]; msg += '%0A• ' + cart[id] + ' × ' + it.name + ' (' + money(it.price * cart[id]) + ')'; });
+  msg += '%0A%0ATotal: ' + money(total) + '%0A%0AName:%0APickup location:%0APickup time:';
+  document.querySelector('[data-cart-wa]').href = 'https://wa.me/919575270453?text=' + msg;
+  document.dispatchEvent(new CustomEvent('ff:cart'));
+}
+
+/* ---------------- Catalog: four counters, 24 cards ---------------- */
+function cardHTML(d) {
+  const img = PRODUCT_IMAGES[d.slug];
+  return '<article class="prod" data-slug="' + d.slug + '">' +
+    '<div class="slot">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(d.name + ', ' + d.dish) + '" loading="lazy">' : '') +
+      (d.tag ? '<span class="prod-tag">' + esc(d.tag) + '</span>' : '') + '</div>' +
+    '<div class="prod-body">' +
+      '<h4 class="prod-title"><a href="#/product/' + d.slug + '">' + esc(d.name) + '</a></h4>' +
+      '<p class="prod-dish">' + esc(d.dish) + '</p>' +
+      '<p class="prod-desc">' + esc(d.desc) + '</p>' +
+      '<div class="prod-foot"><span class="prod-price">' + money(d.price) + '<small>/ ' + esc(UNIT[d.unit] || d.unit) + '</small></span>' +
+        '<span class="prod-action" data-ctl="' + d.cartId + '"></span></div>' +
+    '</div></article>';
+}
+
+(function buildCatalog() {
+  const root = document.getElementById('catalog');
+  root.innerHTML = CATS.map(c => {
+    const items = DISHES.filter(d => d.cat === c.key);
+    return '<div class="cat-block" id="cat-' + c.key + '">' +
+      '<div class="cat-block-head"><h3>' + esc(c.label) + '</h3><p>' + esc(c.en) + ' · ' + esc(NOTES[c.key] || '') + '</p></div>' +
+      '<div class="prod-grid">' + items.map(cardHTML).join('') + '</div></div>';
+  }).join('');
+  // the whole card is clickable (buttons keep their own job)
+  root.addEventListener('click', e => {
+    if (e.target.closest('[data-ctl],a')) return;
+    const card = e.target.closest('.prod');
+    if (card) location.hash = '#/product/' + card.dataset.slug;
+  });
+  renderControls();
+})();
+
+/* ---------------- Product page ---------------- */
+const rootEl = document.documentElement;
+const pdp = document.getElementById('product');
+const heroVideo = document.getElementById('heroVideo');
+const homeTitle = document.title;
+let viewer = null, viewerLoading = 0, curSlug = null, homeY = 0, popped = false;
+
+function pdpHTML(d) {
+  const cat = CATS.find(c => c.key === d.cat);
+  const prev = DISHES[(d.i - 1 + N) % N], next = DISHES[(d.i + 1) % N];
+  const more = DISHES.filter(x => x.cat === d.cat && x !== d).slice(0, 3);
+  return '<div class="pdp-wrap">' +
+    '<div class="pdp-top"><a href="#cat-' + d.cat + '" class="pdp-back" data-back="' + d.cat + '"><span aria-hidden="true">←</span> All products</a>' +
+      '<p class="pdp-crumb">' + esc(cat.label) + ' <i></i> ' + pad(d.i + 1) + ' / ' + N + '</p></div>' +
+    '<div class="pdp-grid">' +
+      '<div class="pdp-stage" data-pdp-stage role="img" aria-label="' + esc(d.name + ', ' + d.dish + ', on a cream plate') + '">' +
+        '<p class="pdp-status" data-pdp-status></p>' +
+        '<p class="pdp-hint" data-pdp-hint>Drag to turn the plate</p></div>' +
+      '<div class="pdp-info">' +
+        (d.tag ? '<span class="pdp-tag">' + esc(d.tag) + '</span>' : '') +
+        '<h1 class="pdp-name">' + esc(d.name) + '</h1>' +
+        '<p class="pdp-dish">' + esc(d.dish) + '</p>' +
+        '<p class="pdp-price">' + money(d.price) + '<small>/ ' + esc(UNIT[d.unit] || d.unit) + '</small></p>' +
+        '<p class="pdp-desc">' + esc(d.desc) + '</p>' +
+        '<dl class="pdp-meta"><dt>Origin</dt><dd>' + esc(d.origin) + '</dd><dt>Serve</dt><dd>' + esc(d.serve) + '</dd><dt>Contains</dt><dd>' + esc(d.contains) + '</dd></dl>' +
+        '<div class="pdp-buy" data-ctl="' + d.cartId + '" data-style="pdp"></div>' +
+        '<p class="pdp-note">Order here and finish on WhatsApp. Collect from Carlton or Brunswick East.</p>' +
+        '<div class="pdp-pager">' +
+          '<a href="#/product/' + prev.slug + '"><small>Previous</small><b>' + esc(prev.name) + '</b></a>' +
+          '<a href="#/product/' + next.slug + '"><small>Next</small><b>' + esc(next.name) + '</b></a></div>' +
+      '</div></div>' +
+    '<section class="pdp-more"><h2>More from ' + esc(cat.label) + '</h2><div class="prod-grid">' + more.map(cardHTML).join('') + '</div></section>' +
+    '</div>';
+}
+
+function mountViewer(d) {
+  const stage = pdp.querySelector('[data-pdp-stage]');
+  const status = pdp.querySelector('[data-pdp-status]');
+  const hint = pdp.querySelector('[data-pdp-hint]');
+  const my = ++viewerLoading;
+  const opts = {
+    base: BASE3D,
+    onStatus: t => { status.textContent = t || ''; status.classList.toggle('is-on', !!t); },
+    onInteract: () => hint.classList.add('is-gone')
+  };
+  import('../3d/vetrina/dish-viewer.js').then(m => {
+    if (my !== viewerLoading || curSlug !== d.slug) return;
+    viewer = m.createDishViewer(stage, d, opts);
+  }).catch(() => { status.textContent = 'The 3D view could not load.'; status.classList.add('is-on'); });
+}
+
+function showProduct(d) {
+  const entering = !rootEl.classList.contains('is-pdp');
+  if (entering) {
+    homeY = window.scrollY;
+    if (heroVideo) heroVideo.pause();
+    rootEl.classList.add('is-pdp');
+  }
+  if (curSlug === d.slug) return;
+  curSlug = d.slug;
+  if (viewer) { viewer.dispose(); viewer = null; }
+  pdp.innerHTML = pdpHTML(d);
+  pdp.hidden = false;
+  renderControls();
+  document.title = d.name + ' · Ferretti & Figlia';
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  mountViewer(d);
+}
+
+function hideProduct() {
+  viewerLoading++;
+  if (viewer) { viewer.dispose(); viewer = null; }
+  curSlug = null;
+  pdp.hidden = true; pdp.innerHTML = '';
+  rootEl.classList.remove('is-pdp');
+  document.title = homeTitle;
+  if (heroVideo) { const p = heroVideo.play(); if (p && p.catch) p.catch(() => {}); }
+}
+
+function scrollToHash(smooth) {
+  const id = decodeURIComponent((location.hash || '').slice(1));
+  if (!id || id.charAt(0) === '/') return;
+  const el = document.getElementById(id);
+  if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - (id.indexOf('cat-') === 0 ? 24 : 0);
+  window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' });
+}
+
+function parseRoute() {
+  const m = /^#\/product\/([a-z0-9-]+)/.exec(location.hash);
+  return m ? (BY_SLUG[m[1]] || null) : null;
+}
+function onRoute() {
+  const d = parseRoute();
+  const wasPdp = rootEl.classList.contains('is-pdp');
+  if (d) showProduct(d);
+  else {
+    if (wasPdp) hideProduct();
+    if (wasPdp && popped) requestAnimationFrame(() => window.scrollTo({ top: homeY, behavior: 'instant' }));
+    else scrollToHash(!wasPdp);
+  }
+  popped = false;
+}
+window.addEventListener('popstate', () => { popped = true; });
+window.addEventListener('hashchange', onRoute);
+
+// A bad product link falls back to the home page
+if (/^#\/product\//.test(location.hash) && !parseRoute()) { history.replaceState(null, '', location.pathname + location.search); rootEl.classList.remove('is-pdp'); }
+if (parseRoute()) showProduct(parseRoute());
+else if (location.hash) setTimeout(() => scrollToHash(false), 60);
+
+updateCart();
