@@ -403,6 +403,13 @@ html{scroll-padding-top:var(--head);}
 .ff-head{transition:transform .4s cubic-bezier(.2,.7,.2,1),opacity .3s ease,visibility 0s;}
 .ff-head:not(.is-shown){transform:translateY(-120%);opacity:0;visibility:hidden;transition:transform .4s cubic-bezier(.2,.7,.2,1),opacity .3s ease,visibility 0s .4s;}
 @media(prefers-reduced-motion:reduce){.ff-head,.ff-head:not(.is-shown){transition:none;}}
+/* simple counter pills: names only, one row */
+.cat-chips{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 clamp(28px,3vw,44px);}
+.cat-chips .chip{display:inline-flex;align-items:center;padding:10px 20px;border:1px solid var(--hairline,#e5e5e5);border-top:1px solid var(--hairline,#e5e5e5);border-radius:999px;background:#fff;color:var(--ink,#171717);transition:background .2s,color .2s,border-color .2s;}
+.cat-chips .chip b{font-family:var(--sans);font-size:15px;font-weight:500;letter-spacing:-.01em;}
+.cat-chips .chip .no,.cat-chips .chip .sub,.cat-chips .chip .arw{display:none;}
+.cat-chips .chip:hover{background:var(--ink,#171717);color:#fff;border-color:var(--ink,#171717);padding:10px 20px;}
+.cat-chips .chip:hover b{color:#fff;}
 </style>
 </head>
 <body>
@@ -655,7 +662,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=62"></script>
+<script type="module" src="assets/shop/shop.js?v=63"></script>
 <script type="module" src="assets/3d/vetrina/river.js?v=10"></script>
 </body>
 </html>
