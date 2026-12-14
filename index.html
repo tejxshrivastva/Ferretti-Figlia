@@ -319,6 +319,15 @@ html{scroll-padding-top:var(--head);}
 /* ===== Colour scheme: Vice City palette on black. Peach headings, purple text, pink and cyan edges and details.
    Section moods: ocean-night sunset for La Vetrina and the footer, glowing black for the catalogue and product pages. ===== */
 ::selection{background:var(--pink);color:#0a0612;}
+/* hero: the logo sits dead centre and big; the video is graded richer (more saturation, contrast and a pink / cyan colour wash);
+   a soft dark centre and darker top and bottom keep the name readable while the edges of the film stay vivid */
+.hero-bg video{filter:saturate(1.6) contrast(1.2) brightness(1.03);}
+.hero-bg::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:linear-gradient(125deg,rgba(var(--pink-rgb),.6) 0%,rgba(var(--purple-rgb),.3) 48%,rgba(var(--cyan-rgb),.5) 100%);}
+.hero-shade{top:0;height:auto;background:radial-gradient(ellipse 54% 60% at 50% 50%,rgba(8,5,20,.68) 0%,rgba(8,5,20,.42) 50%,rgba(8,5,20,0) 100%),linear-gradient(180deg,rgba(8,5,20,.55) 0%,rgba(8,5,20,0) 26%,rgba(8,5,20,0) 64%,rgba(var(--night-rgb),.9) 100%);}
+.hero-logo{align-items:center;padding:clamp(24px,5vh,56px) var(--gutter);}
+.hero-logo img{width:clamp(300px,70vw,1100px);max-height:94%;filter:drop-shadow(0 0 28px rgba(var(--pink-rgb),.5)) drop-shadow(0 6px 34px rgba(8,5,20,.75));}
+@media(max-width:600px){.hero-logo img{width:min(96vw,440px);}}
+
 .ff-head{background:rgba(6,5,11,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);}
 .ff-head.is-scrolled{box-shadow:0 1px 0 rgba(var(--pink-rgb),.5);}
 .ff-nav a:hover{background:rgba(var(--pink-rgb),.2);color:var(--ink);}
@@ -398,7 +407,7 @@ html{scroll-padding-top:var(--head);}
     <div class="hero-shade"></div>
     <div class="hero-logo" data-reveal-skip>
       <h1 class="vh">Ferretti &amp; Figlia</h1>
-      <img src="assets/logo-ff-color.png?v=2" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817">
+      <img src="assets/logo-ff-color.png?v=3" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817">
     </div>
   </section>
 
@@ -455,7 +464,7 @@ html{scroll-padding-top:var(--head);}
     <div class="ff-main">
       <div class="ff-brand">
         <a href="#top" class="ff-logo" aria-label="Ferretti &amp; Figlia, back to top">
-          <img src="assets/logo-ff-color.png?v=2" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817" loading="lazy">
+          <img src="assets/logo-ff-color.png?v=3" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817" loading="lazy">
         </a>
       </div>
       <div class="ff-grid">
