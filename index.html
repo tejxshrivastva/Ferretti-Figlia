@@ -99,16 +99,16 @@ button{font-family:var(--ui);}
 .prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
 /* homepage rails: 3-4 cards at a time, swipe or use the arrows at both ends */
 .prod-rail{position:relative;}
-.prod-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}
+.prod-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}
 .prod-track::-webkit-scrollbar{display:none;}
-.prod-track .prod{flex:0 0 calc((100% - 30px) / 4);scroll-snap-align:start;}
+.prod-track .prod{flex:0 0 calc((100% - 60px) / 4);scroll-snap-align:start;}
 .rail-btn{position:absolute;z-index:3;top:calc(((100% - 0px) * .5) - 28px);width:44px;height:44px;border-radius:50%;border:1px solid var(--hairline-strong);background:var(--surface);color:var(--ink);font-family:var(--ui);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .2s ease,border-color .2s ease;}
 .rail-btn:hover{background:var(--surface-muted);border-color:var(--input-border);}
 .rail-btn[hidden]{display:none;}
 .rail-prev{left:-22px;}
 .rail-next{right:-22px;}
-@media(max-width:1200px){.prod-track .prod{flex-basis:calc((100% - 20px) / 3);}}
-@media(max-width:760px){.prod-track{gap:10px;margin-right:calc(-1*var(--gutter));padding-right:var(--gutter);}.prod-track .prod{flex-basis:78%;}.rail-btn{display:none;}}
+@media(max-width:1200px){.prod-track .prod{flex-basis:calc((100% - 40px) / 3);}}
+@media(max-width:760px){.prod-track{gap:16px;margin-right:calc(-1*var(--gutter));padding-right:var(--gutter);}.prod-track .prod{flex-basis:78%;}.rail-btn{display:none;}}
 .prod{position:relative;background:var(--lemon);border:1px solid var(--hairline);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .2s ease;}
 .prod:hover{border-color:var(--input-border);}
 .slot{position:relative;aspect-ratio:4/3;background:#ffffff;overflow:hidden;}
@@ -332,7 +332,7 @@ html{scroll-padding-top:var(--head);}
    25% of the way down the card and rises above it, the text starts below that line, so they never touch.
    --rise is how far the tallest dish can poke above a card; the rails and grids keep that much room free. */
 .prod-rail,.pdp-more{container-type:inline-size;}
-.prod{--base:26cqw;--rise:44cqw;container-type:inline-size;position:relative;overflow:visible;border-radius:26px;
+.prod{--base:26cqw;--rise:54cqw;container-type:inline-size;position:relative;overflow:visible;border-radius:26px;
   background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.85);
   -webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
   box-shadow:0 0 0 1px rgba(23,23,23,.06),0 22px 40px -28px rgba(23,23,23,.34),inset 0 1px 0 #fff,inset 0 -26px 36px -26px rgba(255,255,255,.9);
@@ -346,11 +346,11 @@ html{scroll-padding-top:var(--head);}
 .prod-tag{z-index:3;left:auto;right:16px;top:calc(var(--base) + 1cqw);background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(23,23,23,.06);}   /* the tag sits under the dish, never on it */
 .prod-body{z-index:1;padding:6px 20px 20px;}
 .prod-title a::after{inset:calc(-1 * var(--rise)) 0 0 0;}   /* the whole card, and the part the dish rises into, opens the dish page */
-.prod-rail{--cw:calc((100cqw - 30px) / 4);}
-.prod-track{padding-top:calc(var(--cw) * .44 + 6px);padding-bottom:56px;margin-bottom:-56px;}
-.rail-btn{top:calc(50% + var(--cw) * .22 - 22px);}
-.pdp-more .prod-grid{--cw:calc((100cqw - 48px) / 3);padding-top:calc(var(--cw) * .44);row-gap:calc(var(--cw) * .44 + 24px);}
-@media(max-width:1200px){.prod-rail{--cw:calc((100cqw - 20px) / 3);}}
+.prod-rail{--cw:calc((100cqw - 60px) / 4);}
+.prod-track{padding-top:calc(var(--cw) * .54 + 6px);padding-bottom:56px;margin-bottom:-56px;}
+.rail-btn{top:calc(50% + var(--cw) * .27 - 22px);}
+.pdp-more .prod-grid{--cw:calc((100cqw - 48px) / 3);padding-top:calc(var(--cw) * .54);row-gap:calc(var(--cw) * .54 + 24px);}
+@media(max-width:1200px){.prod-rail{--cw:calc((100cqw - 40px) / 3);}}
 @media(max-width:1024px){.pdp-more .prod-grid{--cw:calc((100cqw - 24px) / 2);}}
 @media(max-width:760px){.prod-rail{--cw:78cqw;}}
 @media(max-width:600px){.pdp-more .prod-grid{--cw:100cqw;}}
@@ -655,7 +655,7 @@ document.querySelectorAll('.vt,.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=43"></script>
+<script type="module" src="assets/shop/shop.js?v=45"></script>
 <script type="module" src="assets/3d/vetrina/vetrina.js?v=27"></script>
 </body>
 </html>

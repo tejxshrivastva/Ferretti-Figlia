@@ -297,4 +297,4 @@ document.querySelector('[data-ff-order]')?.addEventListener('click', () => {
 });
 
 // the dishes in the cards are live 3D models (one shared renderer, loaded lazily as cards come into view)
-import('../3d/vetrina/card-dishes.js?v=11').catch(() => {});
+import('../3d/vetrina/card-dishes.js?v=12').catch(() => {});

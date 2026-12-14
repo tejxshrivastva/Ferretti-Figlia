@@ -19,7 +19,7 @@ const TARGET = 2.7;                                  // world size the camera is
 const VIEW = TARGET / 0.8;                           // world units across the picture, at the dish
 const TILT = 24;                                     // degrees the top leans towards you, so flat cakes show their top
 const YB = 0.8;                                      // the bottom of every dish sits here in its picture (0 top .. 1 bottom)
-const MAXW = 0.84, MAXH = 0.66;                      // biggest a resting dish may look, as a share of the picture
+const MAXW = 0.7, MAXH = 0.62;                        // biggest a resting dish may look, as a share of the picture
 const SPAN = 0.97;                                   // widest it may get while turning
 const REST = -0.55;                                  // resting pose: turned a little so you see it three-quarter on
 const REST_BY = {};                                  // per-dish override, by slug: { 'slug': radians }
