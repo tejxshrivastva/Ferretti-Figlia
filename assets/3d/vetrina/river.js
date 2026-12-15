@@ -1,8 +1,7 @@
 // La Vetrina as a river of dishes.
-// The section pins to the screen. All 24 dishes drift across it, scattered at different heights and sizes, 5 or 6 on screen
-// at once. Some stand BEHIND the huge block-letter quote, some in FRONT of it, each turning on the spot. Scrolling down carries
-// them left to right and new dishes arrive from the left; scrolling back up carries them back. The quote changes as each counter
-// reaches the middle. When the last dishes are all on screen the page moves on.
+// One screen. All 24 dishes drift across it on their own, left to right, scattered at different heights, 5 or 6 on screen at once,
+// and the river loops for ever: whatever leaves on the right comes round again on the left. Some dishes stand BEHIND the huge
+// block-letter text, some in FRONT of it, each turning on the spot. Pointing at a dish slows the river so it can be clicked.
 //
 // One WebGL renderer draws the dishes twice (the back ones, then the front ones) and copies each picture into its own 2D canvas:
 // one under the text, one over it.
@@ -93,12 +92,12 @@ function boot() {
       // one size for every line, with real breathing room: padding left and right, and top and bottom
       const padX = clamp(vw * (nar ? 0.08 : 0.1), 20, 170), padY = Math.max(vh * 0.2, 96);
       let sz = Math.min(...q.lines.map(l => 100 * (vw - 2 * padX) / Math.max(l.firstChild.scrollWidth, 1)));
-      const tall = 1.0 * q.lines.length * sz, cap = vh - 2 * padY;
+      const tall = 1.08 * q.lines.length * sz, cap = vh - 2 * padY;
       if (tall > cap) sz *= cap / tall;
       q.lines.forEach(l => { l.style.fontSize = sz.toFixed(1) + 'px'; });
     });
   }
-  if (document.fonts) { document.fonts.load('1em Tanker').then(fit, () => {}); document.fonts.ready.then(fit); }
+  if (document.fonts) { document.fonts.load('1em "Bowlby One"').then(fit, () => {}); document.fonts.ready.then(fit); }
 
   /* ---------- WebGL (offscreen; the pictures are copied into the two canvases) ---------- */
   const FOV = 24, CAM_Z = 14;
@@ -130,12 +129,10 @@ function boot() {
     const kw = visW * (narrow ? 0.3 : 0.19), kh = visH * (narrow ? 0.2 : 0.31);
     it.k = Math.min(kw / 1.2 * 1.1, 1.3 * Math.min(kw / wide, kh / tall)) * (it.front ? 1.05 : 0.95);
   }
-  function setHeight() { root.style.height = Math.round(H + layout().max * H * 0.27) + 'px'; }   // about a quarter of a screen of scrolling per dish
   function resize() {
     W = pin.clientWidth; H = pin.clientHeight;
     narrow = W / H < 0.85;
     fit();
-    setHeight();
     if (!renderer) return;
     const pr = Math.min(devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(pr);
@@ -151,6 +148,8 @@ function boot() {
 
   /* ---------- loading: whatever is needed soonest first ---------- */
   let Ts = 0, loading = 0, started = false;
+  // where a dish sits along the loop (0 = the right-hand end of the stack, negative = further left); wraps round the 24
+  const slot = i => { const dlo = layout().dlo; return ((((Ts - i - dlo) % N) + N) % N) + dlo; };
   async function loadOne(it) {
     it.loading = true; loading++;
     try {
@@ -169,7 +168,7 @@ function boot() {
     if (!glOK) return;
     while (loading < 3) {
       const want = items.filter(x => !x.dish && !x.loading && !x.failed)
-        .sort((a, b) => Math.abs(a.i - (Ts + 1)) - Math.abs(b.i - (Ts + 1)))[0];
+        .sort((a, b) => Math.abs(slot(a.i) + 2.5) - Math.abs(slot(b.i) + 2.5))[0];
       if (!want) return;
       loadOne(want);
     }
@@ -196,10 +195,10 @@ function boot() {
   }
 
   /* ---------- one frame ---------- */
-  let prevT = 0;
+  let prevT = 0, slow = 0;
   function layout() {
     const L = narrow ? { sp: 0.36, uR: 0.33 } : { sp: 0.19, uR: 0.4 };
-    L.max = N - 1 - (L.uR + 0.55) / L.sp;          // the river stops when the last dishes are all on screen
+    L.dlo = -((0.74 + L.uR) / L.sp) - 1;           // the far-left end of the loop: where a dish waits before it slides in
     return L;
   }
   function draw(front) {
@@ -211,21 +210,20 @@ function boot() {
   }
   function frame(t) {
     const dt = clamp((t - prevT) / 1000, 0.001, 0.05); prevT = t;
-    const r = root.getBoundingClientRect();
-    const P = clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1);
     const L = layout();
-    const target = P * L.max;
+    const speed = reduced ? 0 : 0.32 * (1 - 0.8 * slow);      // dishes per second; slows right down while you point at one
     const prev = Ts;
-    Ts = reduced ? target : Ts + (target - Ts) * (1 - Math.exp(-dt * 9));
+    Ts += speed * dt;
     const vel = (Ts - prev) / dt;
 
     hover = glOK ? pick(px, py) : null;
+    slow += ((hover ? 1 : 0) - slow) * Math.min(1, dt * 4);
     pin.style.cursor = hover ? 'pointer' : '';
 
     if (glOK) {
       for (const it of items) {
         const dd = it.dish; if (!dd) continue;
-        const u = L.uR + (Ts - it.i) * L.sp + it.jx;  // where across the screen (0 = middle) this dish is
+        const u = L.uR + slot(it.i) * L.sp + it.jx;  // where across the screen (0 = middle) this dish is
         const edge = 1 - smooth(0.44, 0.72, Math.abs(u));
         it.show = edge > 0.02;
         if (!it.show) { dd.root.visible = false; continue; }
@@ -254,5 +252,4 @@ function boot() {
   new ResizeObserver(resize).observe(pin);
   new IntersectionObserver(es => { if (es[0].isIntersecting) quotes.forEach(q => q.el.setAttribute('data-pos', 'on')); }).observe(root);   // the letters rise in once
   fit();
-  setHeight();
 }
