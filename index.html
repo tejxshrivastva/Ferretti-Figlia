@@ -417,6 +417,17 @@ html{scroll-padding-top:0;}   /* the header floats over the page, so every secti
 .rail-btn{top:-76px;}   /* in the heading row, at the right: clear of every dish and card */
 .rail-prev{left:auto;right:64px;}
 .rail-next{right:0;}
+/* motion: a slight, quiet entrance for everything as it scrolls into view (cards, text, counters, product pages, footer, river) */
+@keyframes moIn{from{opacity:0;translate:0 26px;}to{opacity:1;translate:0 0;}}
+html.mo-on .mo:not(.mo-in){opacity:0;}
+.mo-in{animation:moIn .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms) both;}
+html.mo-on .river .river-back,html.mo-on .river .river-front{transition:opacity 1.3s ease .1s,scale 1.8s cubic-bezier(.2,.7,.2,1) .1s;}
+html.mo-on .river:not(.is-in) .river-back,html.mo-on .river:not(.is-in) .river-front{opacity:0;scale:.93;}
+@keyframes moNav{from{opacity:0;translate:0 -18px;}to{opacity:1;translate:0 0;}}
+@keyframes moHero{from{opacity:0;scale:1.04;}to{opacity:1;scale:1;}}
+html.mo-on .ff-nav{animation:moNav .9s cubic-bezier(.2,.7,.2,1) .15s both;}
+html.mo-on .hero-logo img{animation:moHero 1.8s cubic-bezier(.2,.7,.2,1) .1s both;}
+@media(prefers-reduced-motion:reduce){html.mo-on .mo:not(.mo-in){opacity:1;}.mo-in,html.mo-on .ff-nav,html.mo-on .hero-logo img{animation:none;}html.mo-on .river:not(.is-in) .river-back,html.mo-on .river:not(.is-in) .river-front{opacity:1;scale:1;}}
 </style>
 </head>
 <body>
@@ -653,6 +664,30 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
     if(k==='top') sec.insertBefore(i,sec.firstChild); else sec.appendChild(i);
   });
 });
+</script>
+<script>
+/* Motion: everything eases in once as it scrolls into view. Elements are hidden only after this script is running, so nothing can
+   stay invisible if scripting fails. Cards and text that are built later (the catalog, product pages) are picked up as they appear. */
+(function(){
+  var root=document.documentElement;
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL='.cat-chips .chip,.cat-block-head,.prod,.pdp-top,.pdp-name,.pdp-left>*,.pdp-right>*,.pdp-facts>div,.pdp-pager a,.pdp-more h2,.ff-logo,.ff-col,.ff-bottom';
+  var io=new IntersectionObserver(function(ents){
+    var vis=ents.filter(function(e){return e.isIntersecting;}).sort(function(a,b){return a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left;});
+    vis.forEach(function(en,i){ var el=en.target; el.style.setProperty('--d',Math.min(i*90,540)+'ms'); el.classList.add('mo-in'); io.unobserve(el); });
+  },{threshold:0.12,rootMargin:'0px 0px -4% 0px'});
+  function add(el){
+    if(el.__mo||el.closest('[data-reveal-skip]')||el.closest('.prod-clone')) return;
+    if(el.classList.contains('prod')){ var r=el.getBoundingClientRect(); if(r.left>=innerWidth-8||r.right<=8) return; }   /* cards further along a rail are not animated: they are already there when you swipe */
+    el.__mo=1; el.classList.add('mo'); io.observe(el);
+  }
+  function scan(n){ if(n.nodeType!==1) return; if(n.matches&&n.matches(SEL)) add(n); if(n.querySelectorAll) n.querySelectorAll(SEL).forEach(add); }
+  scan(document.body);
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(scan); }); }).observe(document.body,{childList:true,subtree:true});
+  root.classList.add('mo-on');
+  var rv=document.getElementById('vetrina');
+  if(rv) new IntersectionObserver(function(es){ if(es[0].isIntersecting) rv.classList.add('is-in'); },{threshold:0.2}).observe(rv);
+})();
 </script>
 <script>
 /* Page by page: from the hero, the river and the top of What We Make, any nudge of the wheel or trackpad jumps cleanly to the next
