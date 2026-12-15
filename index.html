@@ -618,6 +618,20 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 /* only "always love." carries the pink; the word-split spans must not all inherit it */
 .what h2 span,.what-head h2 span{color:inherit;}
 .what-head h2 .hl,.what-head h2 .hl span{color:var(--pompadour);}
+/* Glass shine: two thick strands of white light at 45 degrees sweep across every glass card (products and footer locations) together, every 5 seconds */
+.prod,.fx-card{--sh:rgba(255,255,255,.62);--sh-fr:rgba(190,110,155,.11);}
+.fx-card{position:relative;--sh:rgba(255,255,255,.34);--sh-fr:transparent;}
+.prod::after,.what .prod::after,.fx-card::after{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(135deg,
+    transparent 0%,transparent 39.6%,
+    var(--sh-fr) 41.2%,var(--sh) 43.2%,var(--sh) 45.2%,var(--sh-fr) 47%,transparent 48.4%,
+    transparent 49.6%,
+    var(--sh-fr) 50.6%,var(--sh) 52%,var(--sh) 53.4%,var(--sh-fr) 54.8%,transparent 56%,
+    transparent 100%);
+  background-size:300% 300%;background-repeat:no-repeat;background-position:100% 100%;
+  animation:ffShine 5s cubic-bezier(.45,.05,.3,1) infinite;}
+@keyframes ffShine{0%{background-position:100% 100%;}30%{background-position:0% 0%;}100%{background-position:0% 0%;}}
+@media(prefers-reduced-motion:reduce){.prod::after,.what .prod::after,.fx-card::after{animation:none;background:none;}}
 /* motion: a slight, quiet entrance for everything as it scrolls into view (cards, text, counters, product pages, footer, river) */
 @keyframes moIn{from{opacity:0;translate:0 26px;}to{opacity:1;translate:0 0;}}
 html.mo-on .mo:not(.mo-in){opacity:0;}
@@ -1028,5 +1042,16 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 </script>
 <script type="module" src="assets/shop/shop.js?v=76"></script>
 <script type="module" src="assets/3d/vetrina/river.js?v=29"></script>
+<script>
+/* Shine clock: every card's shine is pinned to the same start time, so all of them flash together, including cards built later */
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.getAnimations) return;
+  var queued=false;
+  function sync(){ queued=false; document.getAnimations().forEach(function(a){ if(a.animationName==='ffShine'&&a.startTime!==0) a.startTime=0; }); }
+  function queue(){ if(!queued){ queued=true; requestAnimationFrame(sync); } }
+  new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+  addEventListener('load',queue); queue();
+})();
+</script>
 </body>
 </html>
