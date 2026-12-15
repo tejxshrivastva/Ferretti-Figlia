@@ -284,7 +284,7 @@ function mountViewer(d) {
     onStatus: t => { status.textContent = t || ''; status.classList.toggle('is-on', !!t); },
     onInteract: () => hint.classList.add('is-gone')
   };
-  import('../3d/vetrina/dish-viewer.js?v=21').then(m => {
+  import('../3d/vetrina/dish-viewer.js?v=22').then(m => {
     if (my !== viewerLoading || curSlug !== d.slug) return;
     viewer = m.createDishViewer(stage, d, opts);
   }).catch(() => { status.textContent = 'The 3D view could not load.'; status.classList.add('is-on'); });
@@ -361,4 +361,4 @@ document.querySelector('[data-ff-order]')?.addEventListener('click', () => {
 });
 
 // the dishes in the cards are live 3D models (one shared renderer, loaded lazily as cards come into view)
-import('../3d/vetrina/card-dishes.js?v=22').catch(() => {});
+import('../3d/vetrina/card-dishes.js?v=23').catch(() => {});

@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DISHES } from './vetrina-data.js?v=3';
-import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=9';
+import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=11';
 
 const BASE = new URL('../', import.meta.url).href;
 const PICKS = ['Cornetto Dorato', 'Il Gattopardo', 'Tiramisù del Risveglio', 'Tartufo di Pizzo', 'Stella di Verona', 'Sole di Catania'];

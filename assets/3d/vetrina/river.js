@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DISHES } from './vetrina-data.js?v=3';
-import { rad, clamp, loadEntry, buildDish, addLights } from './dish-core.js?v=10';
+import { rad, clamp, loadEntry, buildDish, addLights } from './dish-core.js?v=11';
 
 const BASE = new URL('../', import.meta.url).href;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

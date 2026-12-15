@@ -113,7 +113,8 @@ export function blobMaterial() {
     g.fillStyle = grd; g.fillRect(0, 0, S, S);
     blobTex = new THREE.CanvasTexture(c);
   }
-  return new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
+  // the ground shadow is switched off everywhere: the material is never drawn (every dish floats clean, with no shadow under it)
+  return new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, visible: false });
 }
 
 export function addLights(scene) {

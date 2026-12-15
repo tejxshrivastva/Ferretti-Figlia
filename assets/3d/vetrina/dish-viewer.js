@@ -7,7 +7,7 @@
 //   v.dispose();   // frees the WebGL context
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=10';
+import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=11';
 
 const TARGET = 2.7;   // how big every dish LOOKS, in world units: same silhouette area for all (see dish-core), so they all look the same size
 
