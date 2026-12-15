@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="assets/3d/vetrina/river.css?v=9">
+<link rel="stylesheet" href="assets/3d/vetrina/river.css?v=10">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
 <style>
@@ -282,12 +282,12 @@ html.is-pdp{scroll-snap-type:none !important;}
 .snap-end{bottom:0;scroll-snap-align:end;}
 .hero{scroll-snap-align:start;scroll-snap-stop:always;}
 
-.cat-block{scroll-snap-align:start;scroll-margin-top:32px;}
+.cat-block{scroll-snap-align:start;scroll-margin-top:80px;}
 @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none;}}
 
 /* Header: Lemon bar, 64px, logo left, links, buttons right (v0 nav-bar). A hairline appears once the page scrolls. */
 :root{--head:48px;}
-html{scroll-padding-top:var(--head);}
+html{scroll-padding-top:0;}   /* the header floats over the page, so every section stops flush with the top of the screen */
 .ff-head{position:sticky;top:0;z-index:60;height:var(--head);display:flex;align-items:center;justify-content:center;padding:0 var(--gutter);background:var(--lemon);font-family:var(--ui);transition:box-shadow .25s ease;}
 .ff-head.is-scrolled{box-shadow:0 1px 0 rgba(23,23,23,.14);}
 .ff-nav{display:flex;gap:4px;}
@@ -648,6 +648,44 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 });
 </script>
 <script>
+/* Page by page: from the hero, the river and the top of What We Make, any nudge of the wheel or trackpad jumps cleanly to the next
+   (or previous) section, so the bottom of the section you left is never left showing. Below that, scrolling is normal. */
+(function(){
+  var root=document.documentElement, busy=false, until=0;
+  var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function stops(){
+    var r=document.getElementById('vetrina'), w=document.getElementById('what');
+    if(!r||!w) return null;
+    return [0, Math.round(r.getBoundingClientRect().top+scrollY), Math.round(w.getBoundingClientRect().top+scrollY)];
+  }
+  function go(y){
+    busy=true;
+    root.style.scrollSnapType='none';   /* let our own glide land exactly, then hand back to snapping */
+    window.scrollTo({top:y,behavior:reduced?'auto':'smooth'});
+    var t0=performance.now();
+    (function wait(){
+      if(Math.abs(scrollY-y)<2||performance.now()-t0>1400){
+        root.style.scrollSnapType=''; window.scrollTo(0,y);
+        until=performance.now()+450; busy=false; return;     /* trackpad inertia is ignored for a moment */
+      }
+      requestAnimationFrame(wait);
+    })();
+  }
+  addEventListener('wheel',function(e){
+    if(root.classList.contains('is-pdp')||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+    var S=stops(); if(!S) return;
+    var y=scrollY, dy=e.deltaY;
+    if(busy||performance.now()<until){ if(y<=S[2]+4) e.preventDefault(); return; }
+    if(Math.abs(dy)<2) return;
+    var at=-1; for(var i=0;i<S.length;i++) if(Math.abs(y-S[i])<6) at=i;
+    if(at<0){ if(y>S[2]+6) return; at=-1; }
+    if(at<0) return;                                  /* between sections (already moving): leave it to the browser */
+    if(dy>0&&at<2){ e.preventDefault(); go(S[at+1]); }
+    else if(dy<0&&at>0){ e.preventDefault(); go(S[at-1]); }
+  },{passive:false});
+})();
+</script>
+<script>
 (function(){
   var head=document.querySelector('[data-ff-head]'),links=[].slice.call(document.querySelectorAll('[data-spy]')),tick=0;
   function run(){
@@ -663,6 +701,6 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 })();
 </script>
 <script type="module" src="assets/shop/shop.js?v=70"></script>
-<script type="module" src="assets/3d/vetrina/river.js?v=19"></script>
+<script type="module" src="assets/3d/vetrina/river.js?v=20"></script>
 </body>
 </html>

@@ -227,7 +227,7 @@ function boot() {
         const edge = 1 - smooth(0.44, 0.72, Math.abs(u));
         it.show = edge > 0.02;
         if (!it.show) { dd.root.visible = false; continue; }
-        const y = (it.yf + Math.sin(Ts * 0.6 + it.ph) * 0.025 + (reduced ? 0 : Math.sin(t * 0.0006 + it.ph) * 0.012)) * visH;
+        const y = (it.yf * 0.66 - 0.02 + Math.sin(Ts * 0.6 + it.ph) * 0.025 + (reduced ? 0 : Math.sin(t * 0.0006 + it.ph) * 0.012)) * visH;
         it.hov += ((hover === it ? 1 : 0) - it.hov) * Math.min(1, dt * 9);
         const s = it.k * edge * (1 + 0.1 * it.hov);
         dd.root.scale.setScalar(s);
