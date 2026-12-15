@@ -18,8 +18,8 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 const frac = x => x - Math.floor(x);
 
 // One line of thought that stays for the whole river: a long line, ONE short word set huge in the middle, a long line.
-const TEXT = ['DON’T FORGET TO', 'TREAT YOURSELF', 'TO SOMETHING GOOD TODAY'];
-const TEXT_NARROW = ['DON’T FORGET', 'TO TREAT', 'YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // the same words, broken up for a tall phone screen
+const TEXT = ['DON’T FORGET TO', 'TREAT YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // every line the same size, broken where the phrase breathes
+const TEXT_NARROW = ['DON’T', 'FORGET TO', 'TREAT', 'YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // the same words, broken up for a tall phone screen   // the same words, broken up for a tall phone screen
 
 // The order the dishes ride in. Not by counter: every group on screen is a mix, with the prettiest pieces (the pastries) spread evenly
 // so the opening screen, the closing screen and everything between all look their best. Pastries sit at 0, 3, 7, 11, 15 and 20.
@@ -91,12 +91,11 @@ function boot() {
       q.el.style.display = active ? '' : 'none';
       if (!active) return;
       q.lines.forEach(l => { l.style.fontSize = '100px'; });
-      const f = q.lines.map(l => 100 * (vw * 0.94) / Math.max(l.firstChild.scrollWidth, 1));
-      let s = Math.min(...f.filter((_, i) => i !== q.mid));
-      let m = Math.min(f[q.mid], s * 2.4);
-      const tall = 0.84 * ((q.lines.length - 1) * s + m), cap = vh * 0.8;
-      if (tall > cap) { const k = cap / tall; s *= k; m *= k; }
-      q.lines.forEach((l, i) => { l.style.fontSize = (i === q.mid ? m : s).toFixed(1) + 'px'; });
+      // one size for every line: as big as the longest line allows, never taller than 80% of the screen
+      let sz = Math.min(...q.lines.map(l => 100 * (vw * 0.92) / Math.max(l.firstChild.scrollWidth, 1)));
+      const tall = 0.9 * q.lines.length * sz, cap = vh * 0.78;
+      if (tall > cap) sz *= cap / tall;
+      q.lines.forEach(l => { l.style.fontSize = sz.toFixed(1) + 'px'; });
     });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
