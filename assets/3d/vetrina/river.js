@@ -17,8 +17,8 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 const frac = x => x - Math.floor(x);
 
 // One line of thought that stays for the whole river: a long line, ONE short word set huge in the middle, a long line.
-const TEXT = ['DON’T FORGET TO', 'TREAT YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // every line the same size, broken where the phrase breathes
-const TEXT_NARROW = ['DON’T', 'FORGET TO', 'TREAT', 'YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // the same words, broken up for a tall phone screen   // the same words, broken up for a tall phone screen
+const TEXT = ['Don’t forget to', 'treat yourself', 'to something', 'good today'];   // every line the same size, broken where the phrase breathes
+const TEXT_NARROW = ['Don’t', 'forget to', 'treat', 'yourself', 'to something', 'good today'];   // the same words, broken up for a tall phone screen   // the same words, broken up for a tall phone screen
 
 // The order the dishes ride in, and which layer each one rides on, from Tejas's picks. Front = the 14 he likes (all the cheesecakes and the
 // croissant, the cannolo, the dark chocolate cake...). Back = the 10 he likes less; the yellow dome, babà, bread loaf, spaghetti and arancino
