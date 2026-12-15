@@ -421,7 +421,7 @@ html{scroll-padding-top:0;}   /* the header floats over the page, so every secti
 </head>
 <body>
 
-<header class="ff-head" data-ff-head>
+<header class="ff-head is-shown" data-ff-head>
   <nav class="ff-nav" aria-label="Main">
     <a href="#top" data-spy="top">Home</a>
     <a href="#vetrina" data-spy="vetrina">La Vetrina</a>
@@ -698,7 +698,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   function run(){
     tick=0;
     head.classList.toggle('is-scrolled',window.scrollY>4);
-    var hero=document.querySelector('.hero');head.classList.toggle('is-shown',!hero||hero.getBoundingClientRect().bottom<160);   /* the header appears once you scroll down past the hero */
+    head.classList.add('is-shown');   /* the floating header is on every section, the hero included */
     var cur='',line=innerHeight*0.35;
     links.forEach(function(a){var el=document.getElementById(a.dataset.spy);if(!el)return;var r=el.getBoundingClientRect();if(r.top<=line&&r.bottom>line)cur=a.dataset.spy;});
     links.forEach(function(a){a.setAttribute('aria-current',a.dataset.spy===cur);});
