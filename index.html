@@ -633,7 +633,7 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 /* only "always love." carries the pink; the word-split spans must not all inherit it */
 .what h2 span,.what-head h2 span{color:inherit;}
 .what-head h2 .hl,.what-head h2 .hl span{color:var(--pompadour);}
-/* Glass shine: two thick strands of white light at 45 degrees sweep across a glass card (products and footer locations) each time it scrolls into view */
+/* Glass shine: two thick strands of white light at 45 degrees sweep across a glass card (products and footer locations) every 3 seconds while it is on screen, starting as it scrolls into view */
 .prod,.fx-card{--sh:rgba(255,255,255,.62);--sh-fr:rgba(190,110,155,.11);}
 .fx-card{position:relative;--sh:rgba(255,255,255,.34);--sh-fr:transparent;}
 .prod::after,.what .prod::after,.fx-card::after{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;
@@ -645,12 +645,13 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
     transparent 100%);
   background-size:300% 300%;background-repeat:no-repeat;background-position:100% 100%;
 }
-.prod.is-shine::after,.what .prod.is-shine::after,.fx-card.is-shine::after{animation:ffShine 2.8s linear .3s both;}
+.prod.is-shine::after,.what .prod.is-shine::after,.fx-card.is-shine::after{animation:ffShine 3s linear .3s infinite;}
 /* a slight jerk: the strands snap into the card, catch for a beat, then glide across */
 @keyframes ffShine{
   0%{background-position:100% 100%;animation-timing-function:cubic-bezier(.2,.9,.3,1);}
   9%{background-position:78% 78%;animation-timing-function:linear;}
   19%{background-position:75% 75%;animation-timing-function:cubic-bezier(.45,.05,.3,1);}
+  90%{background-position:0% 0%;}
   100%{background-position:0% 0%;}
 }
 @media(prefers-reduced-motion:reduce){.prod::after,.what .prod::after,.fx-card::after{animation:none !important;background:none;}}
