@@ -463,6 +463,18 @@ html,body{background:var(--pink-soft);}
 .ff-open.is-open i{background:var(--pompadour);box-shadow:0 0 0 3px rgba(247,118,155,.3);}
 .what h2 span,.what-head h2 span{color:var(--pompadour);}
 .pdp-pager a:hover b{color:#171717;text-decoration:underline;text-decoration-color:var(--pompadour);text-decoration-thickness:3px;text-underline-offset:4px;}
+/* the active pill is one shape that glides from item to item (instead of jumping) */
+.ff-nav{position:relative;}
+.ff-nav a{position:relative;z-index:1;}
+.ff-nav a[aria-current="true"],.ff-nav a[aria-current="true"]:hover{background:transparent;}
+.nav-pill{position:absolute;z-index:0;top:4px;left:0;height:32px;border-radius:999px;background:var(--pompadour);pointer-events:none;
+  transition:transform .7s cubic-bezier(.2,.8,.2,1),width .7s cubic-bezier(.2,.8,.2,1),opacity .3s ease;}
+@media(max-width:560px){.nav-pill{top:3px;height:30px;}}
+@media(prefers-reduced-motion:reduce){.nav-pill{transition:none;}}
+/* hero tint: a flat Pompadour/Mimi Pink wash over the film (no gradient), with a lighter dark veil so the white logo still reads */
+.hero-shade{background:rgba(23,23,23,.16);}
+.hero-shade::after{content:"";position:absolute;inset:0;background:#F7769B;mix-blend-mode:soft-light;opacity:.55;}
+.hero-shade::before{content:"";position:absolute;inset:0;background:#FFDBED;mix-blend-mode:soft-light;opacity:.35;}
 /* motion: a slight, quiet entrance for everything as it scrolls into view (cards, text, counters, product pages, footer, river) */
 @keyframes moIn{from{opacity:0;translate:0 26px;}to{opacity:1;translate:0 0;}}
 html.mo-on .mo:not(.mo-in){opacity:0;}
@@ -736,29 +748,39 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 })();
 </script>
 <script>
-/* Page by page: from the hero, the river and the top of What We Make, any nudge of the wheel or trackpad jumps cleanly to the next
-   (or previous) section, so the bottom of the section you left is never left showing. Below that, scrolling is normal. */
+/* Page by page: from the hero, the river and the top of What We Make, any nudge of the wheel or trackpad glides to the next
+   (or previous) section, so the bottom of the section you left is never left showing. Below that, scrolling is normal.
+   Every jump between sections (wheel nudge, nav pill, counters, back to top) uses ONE fluid, eased glide instead of the browser's quick default. */
 (function(){
-  var root=document.documentElement, busy=false, until=0;
+  var root=document.documentElement, busy=false, until=0, stop=false;
   var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function stops(){
     var r=document.getElementById('vetrina'), w=document.getElementById('what');
     if(!r||!w) return null;
     return [0, Math.round(r.getBoundingClientRect().top+scrollY), Math.round(w.getBoundingClientRect().top+scrollY)];
   }
-  function go(y){
-    busy=true;
-    root.style.scrollSnapType='none';   /* let our own glide land exactly, then hand back to snapping */
-    window.scrollTo({top:y,behavior:reduced?'auto':'smooth'});
+  function ease(t){ return t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }   /* slow start, smooth middle, soft landing */
+  function glide(y,done){
+    var from=scrollY, dist=y-from;
+    if(reduced||Math.abs(dist)<2){ window.scrollTo(0,y); if(done) done(); return; }
+    var dur=Math.max(850,Math.min(1700,650+Math.abs(dist)*0.28));
+    busy=true; stop=false;
+    root.style.scrollSnapType='none'; root.style.scrollBehavior='auto';   /* our own glide lands exactly, then hands back to snapping */
     var t0=performance.now();
-    (function wait(){
-      if(Math.abs(scrollY-y)<2||performance.now()-t0>1400){
-        root.style.scrollSnapType=''; window.scrollTo(0,y);
-        until=performance.now()+450; busy=false; return;     /* trackpad inertia is ignored for a moment */
-      }
-      requestAnimationFrame(wait);
-    })();
+    (function step(now){
+      var k=Math.min(1,(now-t0)/dur);
+      if(stop){ root.style.scrollSnapType=''; root.style.scrollBehavior=''; busy=false; return; }
+      window.scrollTo(0,from+dist*ease(k));
+      if(k<1){ requestAnimationFrame(step); return; }
+      window.scrollTo(0,y);
+      root.style.scrollSnapType=''; root.style.scrollBehavior='';
+      until=performance.now()+450; busy=false;                      /* trackpad inertia is ignored for a moment */
+      if(done) done();
+    })(t0);
   }
+  window.ffGlide=glide;
+  /* a hand on the page (wheel, touch, key) ends a glide at once */
+  ['touchstart','keydown','mousedown'].forEach(function(t){ addEventListener(t,function(){ if(busy) stop=true; },{passive:true}); });
   addEventListener('wheel',function(e){
     if(root.classList.contains('is-pdp')||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
     var S=stops(); if(!S) return;
@@ -766,11 +788,23 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
     if(busy||performance.now()<until){ if(y<=S[2]+4) e.preventDefault(); return; }
     if(Math.abs(dy)<2) return;
     var at=-1; for(var i=0;i<S.length;i++) if(Math.abs(y-S[i])<6) at=i;
-    if(at<0){ if(y>S[2]+6) return; at=-1; }
     if(at<0) return;                                  /* between sections (already moving): leave it to the browser */
-    if(dy>0&&at<2){ e.preventDefault(); go(S[at+1]); }
-    else if(dy<0&&at>0){ e.preventDefault(); go(S[at-1]); }
+    if(dy>0&&at<2){ e.preventDefault(); glide(S[at+1]); }
+    else if(dy<0&&at>0){ e.preventDefault(); glide(S[at-1]); }
+    else if(busy) e.preventDefault();
   },{passive:false});
+  /* in-page links (nav pill, counters, back to top...) glide too */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="#"]');
+    if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button>0) return;
+    if(root.classList.contains('is-pdp')) return;
+    var h=a.getAttribute('href'); if(!h||h.length<2||h.charAt(1)==='/') return;
+    var el=h==='#top'?document.body:document.getElementById(h.slice(1)); if(!el) return;
+    e.preventDefault();
+    var y=h==='#top'?0:Math.round(el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(el).scrollMarginTop)||0));
+    y=Math.max(0,Math.min(y,root.scrollHeight-innerHeight));
+    glide(y);
+  });
 })();
 </script>
 <script>
@@ -783,6 +817,14 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
     var cur='',line=innerHeight*0.35;
     links.forEach(function(a){var el=document.getElementById(a.dataset.spy);if(!el)return;var r=el.getBoundingClientRect();if(r.top<=line&&r.bottom>line)cur=a.dataset.spy;});
     links.forEach(function(a){a.setAttribute('aria-current',a.dataset.spy===cur);});
+    movePill();
+  }
+  var nav=document.querySelector('.ff-nav'),pill=document.createElement('span');
+  pill.className='nav-pill';pill.setAttribute('aria-hidden','true');nav.insertBefore(pill,nav.firstChild);
+  function movePill(){
+    var a=links.filter(function(x){return x.getAttribute('aria-current')==='true';})[0];
+    if(!a||a.offsetWidth===0){pill.style.opacity='0';return;}
+    pill.style.opacity='1';pill.style.width=a.offsetWidth+'px';pill.style.transform='translateX('+a.offsetLeft+'px)';
   }
   addEventListener('scroll',function(){if(!tick)tick=requestAnimationFrame(run);},{passive:true});
   addEventListener('resize',run);run();
