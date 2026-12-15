@@ -577,6 +577,17 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 .pdp-wrap-more{padding-top:clamp(64px,8vw,112px);}
 .pdp-wrap-more .pdp-more{margin-top:0;}
 @media(max-width:560px){.pdp-band .pdp-facts div{border-top-color:rgba(255,219,237,.22);}}
+/* What We Make intro: eyebrow, heading and counters centred */
+.what-head{display:block;text-align:center;}
+.what-head h2{margin-left:auto;margin-right:auto;}
+.what-head .wh-r{margin-left:auto;margin-right:auto;}
+.cat-chips{justify-content:center;}
+@media(max-width:560px){.cat-chips{justify-items:stretch;}}
+.what-head .wh-l{width:100%;}
+.what-head .eyebrow{display:block;width:100%;max-width:none;text-align:center;}
+/* each row's title and its one-line description, centred under the rail */
+.cat-block-head{justify-content:center;text-align:center;}
+.cat-block-head p{text-align:center;}
 /* motion: a slight, quiet entrance for everything as it scrolls into view (cards, text, counters, product pages, footer, river) */
 @keyframes moIn{from{opacity:0;translate:0 26px;}to{opacity:1;translate:0 0;}}
 html.mo-on .mo:not(.mo-in){opacity:0;}
