@@ -1,7 +1,7 @@
 // La Vetrina as a river of dishes.
 // One screen. All 24 dishes drift across it on their own, left to right, scattered at different heights, 5 or 6 on screen at once,
 // and the river loops for ever: whatever leaves on the right comes round again on the left. Some dishes stand BEHIND the huge
-// block-letter text, some in FRONT of it, each turning on the spot. Pointing at a dish slows the river so it can be clicked.
+// block-letter text, some in FRONT of it, each turning on the spot. The river keeps its pace when you point at a dish.
 //
 // One WebGL renderer draws the dishes twice (the back ones, then the front ones) and copies each picture into its own 2D canvas:
 // one under the text, one over it.
@@ -214,7 +214,7 @@ function boot() {
   function frame(t) {
     const dt = clamp((t - prevT) / 1000, 0.001, 0.05); prevT = t;
     const L = layout();
-    const speed = reduced ? 0 : 0.9 * (1 - 0.85 * slow);      // dishes per second; slows right down while you point at one
+    const speed = reduced ? 0 : 0.9;      // dishes per second; the river never slows down, even while you point at a dish
     const prev = Ts;
     Ts += speed * dt;
     const vel = (Ts - prev) / dt;

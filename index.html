@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="assets/3d/vetrina/river.css?v=10">
+<link rel="stylesheet" href="assets/3d/vetrina/river.css?v=11">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
 <style>
@@ -441,6 +441,28 @@ img,video{max-width:100%;}
   .pdp-top{padding-top:76px !important;}
 }
 @media(max-width:380px){.ff-nav a{padding:0 8px;font-size:12px;}}
+/* ===== Palette: Mimi Pink (soft background), Pompadour (main), Vista Blue (accent). Text stays black; black and white stay the base. ===== */
+:root{
+  --pink:#FFDBED; --pink-soft:#FFF1F8; --pompadour:#F7769B; --vista:#8D93CB; --vista-soft:#E4E6F5;
+  --canvas:var(--pink-soft); --surface-muted:#FFE6F2;
+  --hairline:#F6D3E4; --hairline-strong:#F0C4DA; --input-border:#E3B3CB;
+  --primary:var(--pompadour); --on-primary:#171717; --bloom:var(--vista-soft);
+}
+html,body{background:var(--pink-soft);}
+::selection{background:var(--pompadour);color:#171717;}
+.ff-nav a[aria-current="true"]{background:var(--pompadour);color:#171717;}
+.ff-nav a:hover{background:var(--vista-soft);}
+.btn-add:hover,.cat-chips .chip:hover{background:var(--pompadour);border-color:var(--pompadour);color:#171717;}
+.cat-chips .chip:hover b{color:#171717;}
+.cat-chips .chip{border-color:var(--hairline-strong);}
+.prod-tag,.pdp-tag{background:var(--vista-soft);color:#171717;box-shadow:0 0 0 1px rgba(141,147,203,.55);}
+.rail-btn:hover{background:var(--vista);color:#171717;border-color:#fff;}
+.ff-foot{background:var(--pink);}
+.ff-top{background:var(--pink-soft);border-color:var(--pompadour);}
+.ff-top:hover{background:var(--pompadour);border-color:var(--pompadour);}
+.ff-open.is-open i{background:var(--pompadour);box-shadow:0 0 0 3px rgba(247,118,155,.3);}
+.what h2 span,.what-head h2 span{color:var(--pompadour);}
+.pdp-pager a:hover b{color:#171717;text-decoration:underline;text-decoration-color:var(--pompadour);text-decoration-thickness:3px;text-underline-offset:4px;}
 /* motion: a slight, quiet entrance for everything as it scrolls into view (cards, text, counters, product pages, footer, river) */
 @keyframes moIn{from{opacity:0;translate:0 26px;}to{opacity:1;translate:0 0;}}
 html.mo-on .mo:not(.mo-in){opacity:0;}
@@ -767,6 +789,6 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 })();
 </script>
 <script type="module" src="assets/shop/shop.js?v=75"></script>
-<script type="module" src="assets/3d/vetrina/river.js?v=27"></script>
+<script type="module" src="assets/3d/vetrina/river.js?v=28"></script>
 </body>
 </html>
