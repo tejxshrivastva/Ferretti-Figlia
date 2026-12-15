@@ -410,13 +410,21 @@ html{scroll-padding-top:0;}   /* the header floats over the page, so every secti
 .cat-chips .chip .no,.cat-chips .chip .sub,.cat-chips .chip .arw{display:none;}
 .cat-chips .chip:hover{background:var(--ink,#171717);color:#fff;border-color:var(--ink,#171717);padding:10px 20px;}
 .cat-chips .chip:hover b{color:#fff;}
-/* product rail arrows: solid, high-contrast, always readable over a card */
-.rail-btn{width:52px;height:52px;background:var(--ink,#171717);color:#fff;border:2px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.28);font-size:24px;font-weight:700;transition:transform .2s ease,background .2s ease;}
-.rail-btn:hover{background:#000;border-color:#fff;transform:scale(1.08);}
-.rail-btn:active{transform:scale(.96);}
-.rail-btn{top:-75px;width:44px;height:44px;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.18);}   /* centred in the heading row, at the right: clear of every dish and card, above the divider line */
-.rail-prev{left:auto;right:54px;}
-.rail-next{right:0;}
+/* product rail arrows: frosted glass rounded squares, the same look as the cards, on the left and right edge of the cards, level with the middle of a card */
+.rail-btn{width:40px;height:40px;border-radius:14px;font-size:18px;font-weight:500;color:var(--ink,#171717);
+  background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
+  box-shadow:0 0 0 1px rgba(23,23,23,.07),0 16px 28px -14px rgba(23,23,23,.42),inset 0 1px 0 #fff;
+  top:calc(50% + var(--cw) * .27 - 45px);
+  transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s ease,background .3s ease,opacity .3s ease;}
+.rail-btn:hover{transform:translateY(-4px);background:rgba(255,255,255,.96);border-color:#fff;
+  box-shadow:0 0 0 1px rgba(23,23,23,.1),0 22px 32px -14px rgba(23,23,23,.48),inset 0 1px 0 #fff;}
+.rail-btn:active{transform:translateY(-1px) scale(.96);}
+.rail-prev{left:max(-20px,calc(-1 * var(--gutter)));right:auto;}
+.rail-next{right:max(-20px,calc(-1 * var(--gutter)));left:auto;}
+.dish-grab{touch-action:pan-x pan-y;}   /* a swipe anywhere on a card slides the cards; a mouse drag on the dish still turns it */
+.prod-track.is-dragging{scroll-snap-type:none;cursor:grabbing;}
+.prod-track.is-dragging .prod{pointer-events:none;}
 /* ===== Responsive layer: phones, tablets, laptops, wide screens ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 body{overflow-x:clip;}
@@ -758,7 +766,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=73"></script>
+<script type="module" src="assets/shop/shop.js?v=75"></script>
 <script type="module" src="assets/3d/vetrina/river.js?v=27"></script>
 </body>
 </html>

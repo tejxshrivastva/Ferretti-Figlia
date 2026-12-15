@@ -156,6 +156,49 @@ function cardHTML(d) {
     };
     track.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(settle, 140); }, { passive: true });
     new ResizeObserver(fit).observe(track);
+    // drag the cards with a mouse too (touch screens and trackpads already swipe on their own); the dish keeps its own drag
+    let dn = null, dx0 = 0, ds0 = 0, dmoved = false;
+    track.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button > 0 || e.target.closest('.dish-grab,.rail-btn,button,[data-ctl]')) return;
+      dn = e.pointerId; dx0 = e.clientX; ds0 = track.scrollLeft; dmoved = false;
+    });
+    window.addEventListener('pointermove', e => {
+      if (e.pointerId !== dn) return;
+      if (!dmoved && Math.abs(e.clientX - dx0) > 6) { dmoved = true; track.classList.add('is-dragging'); }
+      if (dmoved) track.scrollLeft = ds0 - (e.clientX - dx0);
+    });
+    const dend = e => {
+      if (e.pointerId !== dn) return;
+      dn = null;
+      if (dmoved) {
+        const g = geo(), snapTo = Math.round(track.scrollLeft / g.step) * g.step;
+        track.classList.remove('is-dragging'); track.scrollTo({ left: snapTo, behavior: 'smooth' });
+        const stop = ev => { ev.stopPropagation(); ev.preventDefault(); };
+        track.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => track.removeEventListener('click', stop, true), 50);
+      }
+    };
+    window.addEventListener('pointerup', dend); window.addEventListener('pointercancel', dend);
+    // a slight sideways nudge, once, the first time a set of cards comes into view: it says "these slide"
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let hinted = false, touched = false;
+      ['pointerdown', 'wheel', 'touchstart', 'click'].forEach(t => rail.addEventListener(t, () => { touched = true; }, { passive: true, capture: true }));
+      new IntersectionObserver((es, o) => {
+        if (!es[0].isIntersecting || hinted) return;
+        hinted = true; o.disconnect();
+        setTimeout(() => {
+          if (touched) return;
+          const g = geo(), amp = Math.min(46, g.step * 0.16), t0 = performance.now(), dur = 1500, x0 = track.scrollLeft;
+          setSnap(false);
+          const tick = now => {
+            const k = Math.min(1, (now - t0) / dur);
+            if (touched) { setSnap(true); return; }
+            track.scrollLeft = x0 + amp * Math.sin(Math.PI * k) * Math.sin(Math.PI * k) * (1 - 0.0 * k);   // out and back, eased
+            if (k < 1) requestAnimationFrame(tick); else { track.scrollLeft = x0; setTimeout(() => setSnap(true), 60); }
+          };
+          requestAnimationFrame(tick);
+        }, 900);
+      }, { threshold: 0.6 }).observe(rail);
+    }
     rail.addEventListener('click', e => {
       const b = e.target.closest('.rail-btn');
       if (!b || !looping) return;
