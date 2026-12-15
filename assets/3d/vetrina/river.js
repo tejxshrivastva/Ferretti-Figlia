@@ -20,17 +20,17 @@ const frac = x => x - Math.floor(x);
 const TEXT = ['DON’T FORGET TO', 'TREAT YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // every line the same size, broken where the phrase breathes
 const TEXT_NARROW = ['DON’T', 'FORGET TO', 'TREAT', 'YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // the same words, broken up for a tall phone screen   // the same words, broken up for a tall phone screen
 
-// The order the dishes ride in, set by Tejas's own picks of the prettiest: the 13 he likes lead (all four cheesecakes first),
-// the ones he likes least ride at the back. The very last two are the yellow dome (Delizia di Sorrento) and then the babà (Il Re di Napoli):
+// The order the dishes ride in, set by Tejas's own picks of the prettiest: the 13 he likes lead (cheesecakes and the croissant first),
+// the ones he likes least ride at the back. The very last five are the yellow dome, the babà, the bread loaf, the spaghetti and the arancino:
 // he likes them least of all, so they stay right at the back.
 const ORDER = [
-  // favourites: all four cheesecakes out front, then the rest of the favourites
-  'Velluto di Fragola', 'Velluto ai Mirtilli', 'Velluto di New York', 'Velluto allo Speculoos',
-  'Cornetto Dorato', 'Festa di San Giuseppe', 'Tiramisù del Risveglio', 'Il Panino di Capri', 'Il Gattopardo',
+  // favourites: the cheesecakes and the croissant out front, then the rest of the favourites
+  'Velluto di Fragola', 'Cornetto Dorato', 'Velluto ai Mirtilli', 'Velluto di New York', 'Velluto allo Speculoos',
+  'Festa di San Giuseppe', 'Tiramisù del Risveglio', 'Il Panino di Capri', 'Il Gattopardo',
   'Stella di Verona', 'Notte di Cioccolato', 'Limone d’Amalfi', 'Domenica a Firenze',
-  // the rest
-  'Conchiglia di Napoli', 'Gioiello di Palermo', 'Tartufo di Pizzo', 'Pane del Cuore', 'Nuvola alla Crema',
-  'Lasagna della Casa', 'Focaccia dell’Alba', 'Domenica a Napoli', 'Sole di Catania', 'Delizia di Sorrento', 'Il Re di Napoli'
+  // the rest, least liked at the very back
+  'Conchiglia di Napoli', 'Gioiello di Palermo', 'Tartufo di Pizzo', 'Nuvola alla Crema', 'Lasagna della Casa', 'Focaccia dell’Alba',
+  'Delizia di Sorrento', 'Il Re di Napoli', 'Pane del Cuore', 'Domenica a Napoli', 'Sole di Catania'
 ];
 
 const root = document.getElementById('vetrina');
