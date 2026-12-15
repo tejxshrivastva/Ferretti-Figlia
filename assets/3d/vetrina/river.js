@@ -211,7 +211,7 @@ function boot() {
   function frame(t) {
     const dt = clamp((t - prevT) / 1000, 0.001, 0.05); prevT = t;
     const L = layout();
-    const speed = reduced ? 0 : 0.32 * (1 - 0.8 * slow);      // dishes per second; slows right down while you point at one
+    const speed = reduced ? 0 : 0.9 * (1 - 0.85 * slow);      // dishes per second; slows right down while you point at one
     const prev = Ts;
     Ts += speed * dt;
     const vel = (Ts - prev) / dt;
