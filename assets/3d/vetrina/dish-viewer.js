@@ -6,9 +6,9 @@
 //   v.dispose();   // frees the WebGL context
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=9';
+import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=10';
 
-const TARGET = 2.7;   // the dish's longest side, in world units
+const TARGET = 2.7;   // how big every dish LOOKS, in world units: same silhouette area for all (see dish-core), so they all look the same size
 
 export function createDishViewer(el, dish, opts = {}) {
   const base = opts.base;
@@ -52,7 +52,9 @@ export function createDishViewer(el, dish, opts = {}) {
     const wide = w >= 1000;
     // how wide the dish should look on screen: big, but never wider than the page can hold
     const pw = wide ? Math.min(0.31 * w, 0.58 * h) : Math.min(0.78 * w, 0.8 * h);
-    view.d = clamp(TARGET / ((pw / w) * 2 * tanH * camera.aspect), 3, 30);
+    // a very wide or very tall dish is pulled back a little so it never spills out of the stage
+    const fitK = sv ? Math.max(1, Math.max(sv.radius * 2, sv.height) / (TARGET * 1.3)) : 1;
+    view.d = clamp(TARGET * fitK / ((pw / w) * 2 * tanH * camera.aspect), 3, 30);
     // sit it a little below the middle so the dish name can run behind its top
     const shift = Math.round((wide ? 0.11 : -0.02) * h);
     camera.setViewOffset(w, h, 0, -shift, w, h);
@@ -83,6 +85,7 @@ export function createDishViewer(el, dish, opts = {}) {
     onStatus('');
     if (sv) { scene.remove(sv.root, sv.blob); sv.blob.material.dispose(); }
     sv = make(entry, d);
+    layout();
     kick();
   }
 

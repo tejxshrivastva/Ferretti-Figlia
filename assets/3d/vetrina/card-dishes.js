@@ -11,12 +11,12 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DISHES } from './vetrina-data.js?v=3';
-import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=9';
+import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=10';
 
 const BASE = new URL('../', import.meta.url).href;   // the 3d/ folder
 const PX = 800;                                      // the square every dish is drawn into
-const TARGET = 2.7;                                  // world size the camera is framed for
-const VIEW = TARGET / 0.8;                           // world units across the picture, at the dish
+const TARGET = 2.1;                                  // how big every dish LOOKS (same silhouette area for all, see dish-core)
+const VIEW = 2.7 / 0.8;                           // world units across the picture, at the dish
 const TILT = 24;                                     // degrees the top leans towards you, so flat cakes show their top
 const YB = 0.8;                                      // the bottom of every dish sits here in its picture (0 top .. 1 bottom)
 const MAXW = 0.7, MAXH = 0.62;                        // biggest a resting dish may look, as a share of the picture
@@ -118,7 +118,7 @@ function build(inst, entry) {
       dd.root.position.set(x, y, 0);
       renderer.render(scene, camera);
       const b = measure(); if (!b) break;
-      const ns = clamp(s * Math.min(MAXW / (b.x1 - b.x0), MAXH / (b.y1 - b.y0)), 0.25, Math.min(2.4, cap));
+      const ns = clamp(Math.min(1, s * Math.min(MAXW / (b.x1 - b.x0), MAXH / (b.y1 - b.y0))), 0.25, Math.min(2.4, cap));   // same look for all: only ever smaller, never stretched to fill
       const dx = (0.5 - (b.x0 + b.x1) / 2) * VIEW, dy = (YB - b.y1) * VIEW;   // how far off centre and off the standing line
       if (Math.abs(ns - s) < 0.006 * s && Math.abs(dx) < 0.012 * VIEW && Math.abs(dy) < 0.006 * VIEW) break;   // settled
       if (i < 6) s = ns;

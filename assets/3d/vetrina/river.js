@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DISHES } from './vetrina-data.js?v=3';
-import { rad, clamp, loadEntry, buildDish, addLights } from './dish-core.js?v=9';
+import { rad, clamp, loadEntry, buildDish, addLights } from './dish-core.js?v=10';
 
 const BASE = new URL('../', import.meta.url).href;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,8 +24,8 @@ const TEXT_NARROW = ['DON’T', 'FORGET TO', 'TREAT', 'YOURSELF', 'TO SOMETHING'
 // The order the dishes ride in. Not by counter: every group on screen is a mix, with the prettiest pieces (the pastries) spread evenly
 // so the opening screen, the closing screen and everything between all look their best. Pastries sit at 0, 3, 7, 11, 15 and 20.
 const ORDER = [
-  'Cornetto Dorato', 'Velluto di Fragola', 'Delizia di Sorrento', 'Conchiglia di Napoli', 'Tiramisù del Risveglio', 'Gioiello di Palermo',
-  'Velluto ai Mirtilli', 'Il Gattopardo', 'Notte di Cioccolato', 'Tartufo di Pizzo', 'Focaccia dell’Alba', 'Nuvola alla Crema',
+  'Cornetto Dorato', 'Velluto di Fragola', 'Il Gattopardo', 'Conchiglia di Napoli', 'Tiramisù del Risveglio', 'Gioiello di Palermo',
+  'Velluto ai Mirtilli', 'Delizia di Sorrento', 'Notte di Cioccolato', 'Tartufo di Pizzo', 'Focaccia dell’Alba', 'Nuvola alla Crema',
   'Velluto di New York', 'Limone d’Amalfi', 'Sole di Catania', 'Il Re di Napoli', 'Domenica a Firenze', 'Il Panino di Capri',
   'Domenica a Napoli', 'Velluto allo Speculoos', 'Festa di San Giuseppe', 'Pane del Cuore', 'Lasagna della Casa', 'Stella di Verona'
 ];
@@ -48,7 +48,6 @@ function boot() {
       d, i, slug: slugify(d.name), dish: null, rot: i * 1.7, hov: 0, sx: 0, sy: 0, sr: 0, show: false,
       yf: (frac(i * 0.382 + 0.17) - 0.5) * 0.8,           // height across the screen, -0.4 .. 0.4 of its height
       jx: (h1 - 0.5) * 0.05,                               // a little sideways shuffle
-      sc: 0.78 + h2 * 0.5,                                 // size variety
       front: ((i * 7) % 5) >= 2,                           // about 60% stand in front of the text, 40% behind it
       spin: 0.35 + h3 * 0.5, lean: (h2 - 0.5) * 0.4, ph: h3 * 6.28
     };
@@ -126,9 +125,10 @@ function boot() {
   }
   function sizeDish(it) {
     if (!it.dish) return;
+    // every dish was built to look the same size (dish-core), so one number sizes them all; only the extremes are held back
     const wide = it.dish.radius * 2, tall = it.dish.height;
     const kw = visW * (narrow ? 0.3 : 0.19), kh = visH * (narrow ? 0.2 : 0.31);
-    it.k = Math.min(kw / wide, kh / tall) * it.sc * (it.front ? 1.12 : 0.92);
+    it.k = Math.min(kw / 1.2 * 1.1, 1.3 * Math.min(kw / wide, kh / tall)) * (it.front ? 1.05 : 0.95);
   }
   function setHeight() { root.style.height = Math.round(H + layout().max * H * 0.27) + 'px'; }   // about a quarter of a screen of scrolling per dish
   function resize() {
@@ -156,7 +156,7 @@ function boot() {
     try {
       const file = it.d.model.split('/').pop();
       const entry = await loadEntry(BASE, { model: 'lite/' + file, rot: it.d.rot });
-      const dd = buildDish(entry, it.d, 1, 20);
+      const dd = buildDish(entry, it.d, 1.2, 20);
       dd.root.visible = false;
       scene.add(dd.root);
       it.dish = dd;
