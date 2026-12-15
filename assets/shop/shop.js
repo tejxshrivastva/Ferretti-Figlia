@@ -260,7 +260,7 @@ function pdpHTML(d) {
         '<div class="pdp-buy" data-ctl="' + d.cartId + '" data-style="pdp"></div>' +
         '<p class="pdp-note">Order here and finish on WhatsApp. Collect from Carlton or Brunswick East.</p></div>' +
     '</div></div>' +
-    '<div class="pdp-wrap">' +
+    '<div class="pdp-band"><div class="pdp-wrap">' +
       '<dl class="pdp-facts">' +
         '<div><dt>Origin</dt><dd>' + esc(d.origin) + '</dd></div>' +
         '<div><dt>Serve</dt><dd>' + esc(d.serve) + '</dd></div>' +
@@ -268,6 +268,8 @@ function pdpHTML(d) {
       '<nav class="pdp-pager" aria-label="More products">' +
         '<a href="#/product/' + prev.slug + '"><small>← Previous</small><b>' + esc(prev.name) + '</b></a>' +
         '<a href="#/product/' + next.slug + '"><small>Next →</small><b>' + esc(next.name) + '</b></a></nav>' +
+    '</div></div>' +
+    '<div class="pdp-wrap pdp-wrap-more">' +
       '<section class="pdp-more"><h2>More from ' + esc(cat.label) + '</h2><div class="prod-grid">' + more.map(cardHTML).join('') + '</div></section>' +
     '</div>';
 }

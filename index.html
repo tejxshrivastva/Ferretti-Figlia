@@ -481,11 +481,102 @@ html,body{background:var(--pink-soft);}
 .what .prod::before{display:none;}
 .prod:hover,.what .prod:hover{background:rgba(255,255,255,.58);border-color:#fff;transform:translateY(-6px);
   box-shadow:0 0 0 1px rgba(247,118,155,.2),0 34px 54px -26px rgba(247,118,155,.65),0 8px 18px -8px rgba(141,147,203,.45),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.7);}
-/* two soft colour glows (Pompadour and Vista Blue) sit behind each row, so the glass cards have something to catch */
-.cat-block{position:relative;isolation:isolate;}
-.cat-block::before,.cat-block::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;filter:blur(70px);}
-.cat-block::before{width:clamp(220px,26vw,420px);height:clamp(220px,26vw,420px);left:10%;top:40%;background:#F7769B;opacity:.5;}
-.cat-block::after{width:clamp(220px,28vw,460px);height:clamp(220px,28vw,460px);right:8%;top:30%;background:#8D93CB;opacity:.5;}
+/* ===== Footer: dark plum with Mimi Pink type, tall, with a big statement, two glass location cards and a ghost wordmark ===== */
+.ff-foot{background:#4A1D33;color:#FFDBED;min-height:min(100vh,1100px);display:flex;}
+.ff-foot-inner{width:100%;display:flex;flex-direction:column;padding:clamp(96px,11vw,170px) var(--gutter) 0;}
+.fx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:32px 48px;flex-wrap:wrap;padding-bottom:clamp(48px,6vw,96px);margin-bottom:clamp(40px,5vw,80px);border-bottom:1px solid rgba(255,219,237,.2);}
+.fx-title{margin:0;font-family:'Bowlby One','Geist',sans-serif;font-weight:400;font-size:clamp(46px,9vw,150px);line-height:.95;letter-spacing:.005em;color:#FFDBED;}
+.fx-cta{display:flex;gap:12px;flex-wrap:wrap;}
+.fx-btn{display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:999px;border:1.5px solid rgba(255,219,237,.55);color:#FFDBED;font-family:var(--ui);font-size:16px;font-weight:500;transition:background .3s ease,color .3s ease,border-color .3s ease,transform .3s cubic-bezier(.2,.7,.2,1);}
+.fx-btn:hover{background:#FFDBED;color:#4A1D33;border-color:#FFDBED;transform:translateY(-3px);}
+.fx-btn-main{background:#F7769B;border-color:#F7769B;color:#171717;}
+.fx-btn-main:hover{background:#FFDBED;border-color:#FFDBED;color:#171717;}
+.fx-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:clamp(16px,2vw,32px);align-items:stretch;}
+.fx-brand{display:flex;align-items:flex-start;}
+.fx-logo{display:block;width:100%;max-width:300px;}
+.fx-logo img{display:block;width:100%;height:auto;opacity:.95;}
+.fx-card{padding:clamp(22px,2.2vw,32px);border-radius:26px;background:rgba(255,219,237,.07);border:1px solid rgba(255,219,237,.18);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,219,237,.22);
+  display:flex;flex-direction:column;transition:transform .4s cubic-bezier(.2,.7,.2,1),background .3s ease,border-color .3s ease;}
+.fx-card:hover{transform:translateY(-6px);background:rgba(255,219,237,.11);border-color:rgba(255,219,237,.32);}
+.fx-kicker{margin:0 0 6px;font-family:var(--ui);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,219,237,.6);}
+.fx-card h4{margin:0 0 14px;font-family:var(--sans);font-size:clamp(24px,2.2vw,32px);font-weight:560;letter-spacing:-.04em;line-height:1.05;color:#FFDBED;}
+.ff-foot .ff-open{color:#FFDBED !important;margin:0 0 18px;}
+.ff-foot .ff-open i{background:rgba(255,219,237,.4);}
+.ff-foot .ff-open.is-open i{background:#F7769B;box-shadow:0 0 0 3px rgba(247,118,155,.3);}
+.fx-addr,.fx-hours{margin:0 0 14px;font-size:15px;line-height:22px;color:rgba(255,219,237,.82);}
+.fx-card .phone{margin-top:auto;padding-top:6px;color:#FFDBED;font-family:var(--ui);font-size:19px;font-weight:500;}
+.fx-card .phone:hover{color:#F7769B;}
+.fx-dir{margin-top:14px;color:#F7769B;font-family:var(--ui);font-size:14px;font-weight:500;transition:color .2s ease,transform .2s ease;}
+.fx-dir:hover{color:#FFDBED;}
+.fx-col h4{margin:0 0 14px;font-family:var(--ui);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,219,237,.6);}
+.fx-col h4:not(:first-child){margin-top:30px;}
+.fx-links{display:flex;flex-direction:column;gap:10px;}
+.fx-links a{color:#FFDBED;font-size:16px;line-height:22px;overflow-wrap:anywhere;transition:color .2s ease,transform .25s cubic-bezier(.2,.7,.2,1);}
+.fx-links a:hover{color:#F7769B;transform:translateX(4px);}
+.fx-bottom{position:relative;margin-top:auto;padding-top:clamp(48px,6vw,96px);display:flex;flex-direction:column;align-items:center;}
+.fx-ghost{margin:0;width:100%;text-align:center;white-space:nowrap;overflow:hidden;font-family:'Bowlby One','Geist',sans-serif;font-size:7.4vw;line-height:.86;letter-spacing:.005em;color:rgba(255,219,237,.08);user-select:none;pointer-events:none;}
+.fx-bottom .ff-top{position:absolute;top:calc(clamp(48px,6vw,96px) - 12px);right:0;background:transparent;border-color:rgba(255,219,237,.5);color:#FFDBED;}
+.fx-bottom .ff-top:hover{background:#FFDBED;color:#4A1D33;border-color:#FFDBED;}
+@media(max-width:1100px){
+  .fx-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .fx-brand{grid-column:1/-1;}
+  .fx-logo{max-width:240px;}
+  .fx-col{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);}
+  .fx-col h4:not(:first-child){margin-top:0;}
+}
+@media(max-width:640px){
+  .fx-grid{grid-template-columns:minmax(0,1fr);}
+  .fx-col{grid-template-columns:minmax(0,1fr);row-gap:0;}
+  .fx-col h4:not(:first-child){margin-top:28px;}
+  .fx-title{font-size:clamp(44px,15vw,80px);}
+  .fx-cta{width:100%;}
+  .fx-btn{flex:1 1 auto;justify-content:center;}
+  .fx-ghost{font-size:7.6vw;}
+  .fx-bottom{padding-top:clamp(56px,14vw,96px);}
+  .fx-bottom .ff-top{position:static;order:-1;margin-bottom:32px;}
+}
+/* words rise in one by one; components rise in staggered; small controls lift on hover */
+.wd{display:inline-block;}
+html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
+.wd-pre.wd-in .wd{transition:opacity .75s ease,transform .9s cubic-bezier(.2,.7,.2,1);}
+.prod.mo-in .prod-body>*{animation:moIn .8s cubic-bezier(.2,.7,.2,1) both;}
+.prod.mo-in .prod-body>*:nth-child(1){animation-delay:calc(var(--d,0ms) + 260ms);}
+.prod.mo-in .prod-body>*:nth-child(2){animation-delay:calc(var(--d,0ms) + 330ms);}
+.prod.mo-in .prod-body>*:nth-child(3){animation-delay:calc(var(--d,0ms) + 400ms);}
+.prod.mo-in .prod-body>*:nth-child(4){animation-delay:calc(var(--d,0ms) + 470ms);}
+.prod.mo-in .prod-tag{animation:moIn .8s cubic-bezier(.2,.7,.2,1) calc(var(--d,0ms) + 450ms) both;}
+.cat-chips .chip{transition:background .25s ease,color .25s ease,border-color .25s ease,transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease;}
+.cat-chips .chip:hover{transform:translateY(-3px);box-shadow:0 12px 20px -12px rgba(247,118,155,.7);}
+.btn-add{transition:background .25s ease,color .25s ease,border-color .25s ease,transform .3s cubic-bezier(.2,.7,.2,1);}
+.btn-add:hover{transform:translateY(-2px);}
+.pdp-add{transition:background .25s ease,transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease;}
+.pdp-add:hover{transform:translateY(-3px);box-shadow:0 16px 26px -14px rgba(247,118,155,.8);}
+@media(prefers-reduced-motion:reduce){html.wd-on .wd-pre:not(.wd-in) .wd{opacity:1;transform:none;}.prod.mo-in .prod-body>*,.prod.mo-in .prod-tag{animation:none;}}
+/* Product cards: flat clear glass. A see-through white pane, a crisp bright rim and a clean soft shadow. No gradient, no sheen, no texture. */
+.prod,.what .prod{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 0 1px 0 #fff,0 1px 2px rgba(110,50,80,.1),0 22px 38px -22px rgba(110,50,80,.38);}
+.prod::after,.what .prod::after{content:none;}
+.prod:hover,.what .prod:hover{background:rgba(255,255,255,.62);border-color:#fff;transform:translateY(-6px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 1px 0 #fff,0 2px 4px rgba(110,50,80,.12),0 34px 52px -24px rgba(110,50,80,.48);}
+.fx-card{box-shadow:inset 0 0 0 1px rgba(255,219,237,.14),0 22px 38px -24px rgba(0,0,0,.6);}
+.fx-card::after{content:none;}
+/* Product page rhythm: light dish hero, then a dark plum band (facts + previous/next) like the river, then light "More from" with glass cards, then the dark footer */
+.pdp-band{background:#4A1D33;color:#FFDBED;margin-top:clamp(56px,7vw,110px);}
+.pdp-band .pdp-wrap{padding-top:clamp(56px,7vw,110px);}
+.pdp-band .pdp-facts{margin-top:0;border-top:1px solid rgba(255,219,237,.22);}
+.pdp-band .pdp-facts div+div{border-left-color:rgba(255,219,237,.22);}
+.pdp-band .pdp-facts dt{font-family:var(--ui);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,219,237,.6);}
+.pdp-band .pdp-facts dd{color:#FFDBED;font-size:clamp(24px,3vw,44px);}
+.pdp-band .pdp-pager{border-top:1px solid rgba(255,219,237,.22);border-bottom:1px solid rgba(255,219,237,.22);margin-top:clamp(40px,5vw,72px);}
+.pdp-band .pdp-pager a{color:#FFDBED;}
+.pdp-band .pdp-pager a:last-child{border-left-color:rgba(255,219,237,.22);}
+.pdp-band .pdp-pager small{color:rgba(255,219,237,.6);}
+.pdp-band .pdp-pager a:hover b{color:#F7769B;text-decoration:none;}
+.pdp-wrap-more{padding-top:clamp(64px,8vw,112px);}
+.pdp-wrap-more .pdp-more{margin-top:0;}
+@media(max-width:560px){.pdp-band .pdp-facts div{border-top-color:rgba(255,219,237,.22);}}
 /* motion: a slight, quiet entrance for everything as it scrolls into view (cards, text, counters, product pages, footer, river) */
 @keyframes moIn{from{opacity:0;translate:0 26px;}to{opacity:1;translate:0 0;}}
 html.mo-on .mo:not(.mo-in){opacity:0;}
@@ -561,52 +652,61 @@ html.mo-on .hero-logo img{animation:moHero 1.8s cubic-bezier(.2,.7,.2,1) .1s bot
 <footer class="ff-foot" id="visit">
   <div class="ff-foot-inner">
 
-    <div class="ff-main">
-      <div class="ff-brand">
-        <a href="#top" class="ff-logo" aria-label="Ferretti &amp; Figlia, back to top">
+    <div class="fx-top">
+      <h2 class="fx-title">Warm bread,<br>warm hearts.</h2>
+      <div class="fx-cta">
+        <a class="fx-btn fx-btn-main" href="#what">See what we bake</a>
+        <a class="fx-btn" href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20enquiry">Wholesale enquiry</a>
+      </div>
+    </div>
+
+    <div class="fx-grid">
+      <div class="fx-brand">
+        <a href="#top" class="fx-logo" aria-label="Ferretti &amp; Figlia, back to top">
           <img src="assets/logo-ff-white.png" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817" loading="lazy">
         </a>
       </div>
-      <div class="ff-grid">
-        <div class="ff-col">
-          <h4>Explore</h4>
-          <div class="ff-links">
-            <a href="#vetrina">La Vetrina</a>
-            <a href="#what">What We Make</a>
-          </div>
+
+      <div class="fx-card">
+        <p class="fx-kicker">Lygon Street</p>
+        <h4>Carlton</h4>
+        <p class="ff-open" data-open="carlton"><i></i><span></span></p>
+        <p class="fx-addr">247 Lygon Street<br>Carlton VIC 3053</p>
+        <p class="fx-hours">Tue&ndash;Fri 7am&ndash;4pm<br>Sat&ndash;Sun 7:30am&ndash;3pm</p>
+        <a href="tel:+919399734130" class="phone">+91 93997 34130</a>
+        <a class="fx-dir" href="https://www.google.com/maps/search/?api=1&amp;query=247+Lygon+Street+Carlton+VIC+3053" target="_blank" rel="noopener">Get directions <span aria-hidden="true">&#8599;</span></a>
+      </div>
+
+      <div class="fx-card">
+        <p class="fx-kicker">Weston Street</p>
+        <h4>Brunswick East</h4>
+        <p class="ff-open" data-open="brunswick"><i></i><span></span></p>
+        <p class="fx-addr">18 Weston Street<br>Brunswick East VIC 3057</p>
+        <p class="fx-hours">Wed&ndash;Fri 7am&ndash;3pm<br>Sat&ndash;Sun 8am&ndash;2pm</p>
+        <a href="tel:+919575270453" class="phone">+91 95752 70453</a>
+        <a class="fx-dir" href="https://www.google.com/maps/search/?api=1&amp;query=18+Weston+Street+Brunswick+East+VIC+3057" target="_blank" rel="noopener">Get directions <span aria-hidden="true">&#8599;</span></a>
+      </div>
+
+      <div class="fx-col">
+        <h4>Explore</h4>
+        <div class="fx-links">
+          <a href="#vetrina">La Vetrina</a>
+          <a href="#what">What We Make</a>
+          <a href="#cat-pasticceria">Pasticceria</a>
+          <a href="#cat-torte">Torte</a>
         </div>
-        <div class="ff-col">
-          <h4>Carlton</h4>
-          <p class="ff-open" data-open="carlton"><i></i><span></span></p>
-          <p>247 Lygon Street<br>Carlton VIC 3053</p>
-          <p>Tue&ndash;Fri 7am&ndash;4pm<br>Sat&ndash;Sun 7:30am&ndash;3pm</p>
-          <a href="tel:+919399734130" class="phone">+91 93997 34130</a>
-        </div>
-        <div class="ff-col">
-          <h4>Brunswick East</h4>
-          <p class="ff-open" data-open="brunswick"><i></i><span></span></p>
-          <p>18 Weston Street<br>Brunswick East VIC 3057</p>
-          <p>Wed&ndash;Fri 7am&ndash;3pm<br>Sat&ndash;Sun 8am&ndash;2pm</p>
-          <a href="tel:+919575270453" class="phone">+91 95752 70453</a>
-        </div>
-        <div class="ff-col">
-          <h4>Get in touch</h4>
-          <div class="ff-links">
-            <a href="mailto:tejxshrivastava@gmail.com">hello@ferrettiandfiglia.com.au</a>
-            <a href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20enquiry" class="hl">wholesale@ferrettiandfiglia.com.au</a>
-            <div class="ff-social">
-              <a href="https://www.instagram.com/tejxshrivastva/" target="_blank" rel="noopener">Instagram</a>
-              <a href="https://tejasshrivastava.com" target="_blank" rel="noopener">Google listing</a>
-            </div>
-          </div>
+        <h4>Get in touch</h4>
+        <div class="fx-links">
+          <a href="mailto:tejxshrivastava@gmail.com">hello@ferrettiandfiglia.com.au</a>
+          <a href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20enquiry">wholesale@ferrettiandfiglia.com.au</a>
+          <a href="https://www.instagram.com/tejxshrivastva/" target="_blank" rel="noopener">Instagram <span aria-hidden="true">&#8599;</span></a>
+          <a href="https://tejasshrivastava.com" target="_blank" rel="noopener">Google listing <span aria-hidden="true">&#8599;</span></a>
         </div>
       </div>
     </div>
 
-    <div class="ff-bottom" data-reveal-skip>
-      <p>&copy; 2026 Ferretti &amp; Figlia. Made slowly in Melbourne.</p>
-      <p class="ff-abn">ABN 00 000 000 000</p>
-      <a href="#top" class="ff-top">Back to top <span aria-hidden="true">↑</span></a>
+    <div class="fx-bottom" data-reveal-skip>
+      <p class="fx-ghost" aria-hidden="true">Ferretti &amp; Figlia</p>
     </div>
   </div>
 </footer>
@@ -735,12 +835,48 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 });
 </script>
 <script>
+/* Words: every heading and line of text rises in word by word as it scrolls into view (nested spans, line breaks and text built later by the
+   shop script are all handled). Text is hidden only after it has been split, so nothing can stay invisible if scripting fails. */
+(function(){
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL='h1,h2,h3,h4,.eyebrow,.what-head p,.cat-block-head p,.pdp-dish,.pdp-desc,.pdp-note,.pdp-crumb,.pdp-pager b,.pdp-pager small,.pdp-facts dt,.pdp-facts dd,.fx-kicker,.fx-addr,.fx-hours,.fx-links a,.fx-card .phone,.fx-dir';
+  var NOT='[data-reveal-skip],.river,.vh,form,.prod,.ff-nav,button,.ff-open,.reveal-w,.reveal-word';
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('wd-in'); io.unobserve(e.target); } });
+  },{threshold:0.15,rootMargin:'0px 0px -4% 0px'});
+  function split(el){
+    if(el.__wd||el.closest(NOT)||el.querySelector('.reveal-w')||!el.textContent.trim()) return;
+    el.__wd=1;
+    var tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],words=[],n;
+    while((n=tw.nextNode())) nodes.push(n);
+    nodes.forEach(function(t){
+      if(!t.nodeValue.trim()) return;
+      var f=document.createDocumentFragment();
+      t.nodeValue.split(/(\s+)/).forEach(function(w){
+        if(w==='') return;
+        if(/^\s+$/.test(w)){ f.appendChild(document.createTextNode(w)); return; }
+        var sp=document.createElement('span'); sp.className='wd'; sp.textContent=w; f.appendChild(sp); words.push(sp);
+      });
+      t.parentNode.replaceChild(f,t);
+    });
+    var step=Math.min(34,700/Math.max(1,words.length));
+    words.forEach(function(w,i){ w.style.transitionDelay=Math.round(i*step)+'ms'; });
+    el.classList.add('wd-pre');
+    io.observe(el);
+  }
+  function scan(n){ if(n.nodeType!==1) return; if(n.matches&&n.matches(SEL)) split(n); if(n.querySelectorAll) n.querySelectorAll(SEL).forEach(split); }
+  scan(document.body);
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(scan); }); }).observe(document.body,{childList:true,subtree:true});
+  document.documentElement.classList.add('wd-on');
+})();
+</script>
+<script>
 /* Motion: everything eases in once as it scrolls into view. Elements are hidden only after this script is running, so nothing can
    stay invisible if scripting fails. Cards and text that are built later (the catalog, product pages) are picked up as they appear. */
 (function(){
   var root=document.documentElement;
   if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var SEL='.cat-chips .chip,.cat-block-head,.prod,.pdp-top,.pdp-name,.pdp-left>*,.pdp-right>*,.pdp-facts>div,.pdp-pager a,.pdp-more h2,.ff-logo,.ff-col,.ff-bottom';
+  var SEL='.cat-chips .chip,.prod,.pdp-top,.pdp-tag,.pdp-price,.pdp-buy,.pdp-facts>div,.pdp-pager a,.fx-btn,.fx-logo,.fx-card,.fx-col,.rail-btn';
   var io=new IntersectionObserver(function(ents){
     var vis=ents.filter(function(e){return e.isIntersecting;}).sort(function(a,b){return a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left;});
     vis.forEach(function(en,i){ var el=en.target; el.style.setProperty('--d',Math.min(i*90,540)+'ms'); el.classList.add('mo-in'); io.unobserve(el); });
@@ -841,7 +977,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=75"></script>
+<script type="module" src="assets/shop/shop.js?v=76"></script>
 <script type="module" src="assets/3d/vetrina/river.js?v=28"></script>
 </body>
 </html>
