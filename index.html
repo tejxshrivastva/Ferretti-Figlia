@@ -607,7 +607,7 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 .fx-addr,.fx-hours{margin-bottom:clamp(8px,1.4vh,14px);}
 .fx-bottom{margin-top:0;padding:0;height:0;}
 /* A spoonful of cream at the very right of the footer: cut-out photo on a flat pink disc, tilted, soft shadow, slowly floating */
-.ff-foot{position:relative;overflow:hidden;}
+.ff-foot{position:relative;overflow:clip;scroll-snap-align:start;scroll-snap-stop:always;}   /* clip, not hidden: hidden would make the footer a scroll container and its snap markers would stop counting for the page */
 .ff-foot-inner{position:relative;z-index:1;}
 .fx-spoon{position:absolute;z-index:0;right:clamp(-30px,-1vw,-8px);bottom:-5%;width:clamp(110px,11.5vw,210px);transform:rotate(-8deg);transform-origin:50% 100%;pointer-events:none;}
 .fx-spoon-disc{position:absolute;z-index:0;width:138%;aspect-ratio:1;left:50%;top:-2%;transform:translateX(-50%);border-radius:50%;background:#F7769B;}
@@ -982,6 +982,16 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
     var y=scrollY, dy=e.deltaY;
     if(busy||performance.now()<until){ if(y<=S[2]+4) e.preventDefault(); return; }
     if(Math.abs(dy)<2) return;
+    /* the footer is its own page: once it peeks in from below, a nudge down glides to it, and a nudge up from it glides back to the last row */
+    var ft=document.querySelector('.ff-foot');
+    if(ft){
+      var max=root.scrollHeight-innerHeight, fy=Math.min(Math.round(ft.getBoundingClientRect().top+y),max), fr=fy-y;
+      if(dy>0&&fr>6&&fr<innerHeight-20){ e.preventDefault(); glide(fy); return; }
+      if(dy<0&&Math.abs(fr)<6){
+        var cb=document.querySelectorAll('.cat-block'), last=cb[cb.length-1];
+        if(last){ e.preventDefault(); glide(Math.max(0,Math.round(last.getBoundingClientRect().top+y-(parseFloat(getComputedStyle(last).scrollMarginTop)||0)))); return; }
+      }
+    }
     var at=-1; for(var i=0;i<S.length;i++) if(Math.abs(y-S[i])<6) at=i;
     if(at<0) return;                                  /* between sections (already moving): leave it to the browser */
     if(dy>0&&at<2){ e.preventDefault(); glide(S[at+1]); }
