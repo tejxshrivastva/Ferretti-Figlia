@@ -633,10 +633,10 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 /* only "always love." carries the pink; the word-split spans must not all inherit it */
 .what h2 span,.what-head h2 span{color:inherit;}
 .what-head h2 .hl,.what-head h2 .hl span{color:var(--pompadour);}
-/* Glass shine: two thick strands of white light at 45 degrees sweep across a glass card (products and footer locations) every 3 seconds while it is on screen, starting as it scrolls into view */
+/* Glass shine (it lives on the glass, UNDER the 3D dish (z 2-3) and the card text (z 1), so the dish is always in front, even while it turns): two thick strands of white light at 45 degrees sweep across a glass card (products and footer locations) every 3 seconds while it is on screen, starting as it scrolls into view */
 .prod,.fx-card{--sh:rgba(255,255,255,.62);--sh-fr:rgba(190,110,155,.11);}
 .fx-card{position:relative;--sh:rgba(255,255,255,.34);--sh-fr:transparent;}
-.prod::after,.what .prod::after,.fx-card::after{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;
+.prod::after,.what .prod::after,.fx-card::after{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(135deg,
     transparent 0%,transparent 39.6%,
     var(--sh-fr) 41.2%,var(--sh) 43.2%,var(--sh) 45.2%,var(--sh-fr) 47%,transparent 48.4%,
