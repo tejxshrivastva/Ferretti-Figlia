@@ -1,11 +1,11 @@
 /* La Vetrina river: one screen. Black block letters behind, the dishes in front, flowing across on their own. */
-.river{position:relative;height:100vh;height:100dvh;background:#FFDBED;color:#171717;scroll-snap-align:start;scroll-snap-stop:always;}
+.river{position:relative;height:100vh;height:100dvh;background:#4A1D33;color:#FFDBED;scroll-snap-align:start;scroll-snap-stop:always;}
 .river-pin{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;}
 
 /* the quote: huge block letters, three lines, centred behind the dishes */
 .river-quotes{position:absolute;inset:0;z-index:1;pointer-events:none;}
 .river-q{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;
-  font-family:'Bowlby One','Geist',sans-serif;font-weight:400;letter-spacing:.005em;color:#171717;}
+  font-family:'Bowlby One','Geist',sans-serif;font-weight:400;letter-spacing:.005em;color:#FFDBED;}
 .river-q .ln{display:block;overflow:hidden;white-space:nowrap;line-height:1.02;padding:.02em 0 .06em;}
 .river-q .ln-in{display:inline-block;}
 .river-q .l{display:inline-block;will-change:transform;
