@@ -417,6 +417,22 @@ html{scroll-padding-top:0;}   /* the header floats over the page, so every secti
 .rail-btn{top:-76px;}   /* in the heading row, at the right: clear of every dish and card */
 .rail-prev{left:auto;right:64px;}
 .rail-next{right:0;}
+/* ===== Responsive layer: phones, tablets, laptops, wide screens ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{overflow-x:clip;}
+img,video{max-width:100%;}
+.what-wrap{padding-top:clamp(88px,11vh,136px);}                  /* sections stop flush with the top, so they carry their own clear space under the floating header */
+.ff-foot-inner{padding-top:clamp(88px,11vh,128px);}
+.ff-links a{overflow-wrap:anywhere;}
+@media(max-width:560px){
+  .ff-nav a[href="#vetrina"]{display:none;}                        /* five links fit a phone exactly, evenly spaced */
+  .ff-nav{padding:3px;gap:0;overflow:visible;}
+  .ff-nav a{height:30px;padding:0 11px;font-size:13px;}
+  .cat-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}   /* two by two: even and symmetric */
+  .cat-chips .chip{justify-content:center;padding:12px 10px;}
+  .pdp-top{padding-top:76px !important;}
+}
+@media(max-width:380px){.ff-nav a{padding:0 8px;font-size:12px;}}
 /* motion: a slight, quiet entrance for everything as it scrolls into view (cards, text, counters, product pages, footer, river) */
 @keyframes moIn{from{opacity:0;translate:0 26px;}to{opacity:1;translate:0 0;}}
 html.mo-on .mo:not(.mo-in){opacity:0;}
