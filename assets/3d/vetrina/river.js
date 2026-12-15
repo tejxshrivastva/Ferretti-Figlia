@@ -91,9 +91,10 @@ function boot() {
       q.el.style.display = active ? '' : 'none';
       if (!active) return;
       q.lines.forEach(l => { l.style.fontSize = '100px'; });
-      // one size for every line: as big as the longest line allows, never taller than 80% of the screen
-      let sz = Math.min(...q.lines.map(l => 100 * (vw * 0.92) / Math.max(l.firstChild.scrollWidth, 1)));
-      const tall = 0.9 * q.lines.length * sz, cap = vh * 0.78;
+      // one size for every line, with real breathing room: padding left and right, and top and bottom
+      const padX = clamp(vw * (nar ? 0.08 : 0.1), 20, 170), padY = Math.max(vh * 0.2, 96);
+      let sz = Math.min(...q.lines.map(l => 100 * (vw - 2 * padX) / Math.max(l.firstChild.scrollWidth, 1)));
+      const tall = 0.9 * q.lines.length * sz, cap = vh - 2 * padY;
       if (tall > cap) sz *= cap / tall;
       q.lines.forEach(l => { l.style.fontSize = sz.toFixed(1) + 'px'; });
     });
