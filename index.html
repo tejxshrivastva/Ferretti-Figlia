@@ -618,7 +618,7 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 /* only "always love." carries the pink; the word-split spans must not all inherit it */
 .what h2 span,.what-head h2 span{color:inherit;}
 .what-head h2 .hl,.what-head h2 .hl span{color:var(--pompadour);}
-/* Glass shine: two thick strands of white light at 45 degrees sweep across every glass card (products and footer locations) together, every 5 seconds */
+/* Glass shine: two thick strands of white light at 45 degrees sweep across a glass card (products and footer locations) each time it scrolls into view */
 .prod,.fx-card{--sh:rgba(255,255,255,.62);--sh-fr:rgba(190,110,155,.11);}
 .fx-card{position:relative;--sh:rgba(255,255,255,.34);--sh-fr:transparent;}
 .prod::after,.what .prod::after,.fx-card::after{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;
@@ -629,9 +629,16 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
     var(--sh-fr) 50.6%,var(--sh) 52%,var(--sh) 53.4%,var(--sh-fr) 54.8%,transparent 56%,
     transparent 100%);
   background-size:300% 300%;background-repeat:no-repeat;background-position:100% 100%;
-  animation:ffShine 5s cubic-bezier(.45,.05,.3,1) infinite;}
-@keyframes ffShine{0%{background-position:100% 100%;}30%{background-position:0% 0%;}100%{background-position:0% 0%;}}
-@media(prefers-reduced-motion:reduce){.prod::after,.what .prod::after,.fx-card::after{animation:none;background:none;}}
+}
+.prod.is-shine::after,.what .prod.is-shine::after,.fx-card.is-shine::after{animation:ffShine 2.8s linear .3s both;}
+/* a slight jerk: the strands snap into the card, catch for a beat, then glide across */
+@keyframes ffShine{
+  0%{background-position:100% 100%;animation-timing-function:cubic-bezier(.2,.9,.3,1);}
+  9%{background-position:78% 78%;animation-timing-function:linear;}
+  19%{background-position:75% 75%;animation-timing-function:cubic-bezier(.45,.05,.3,1);}
+  100%{background-position:0% 0%;}
+}
+@media(prefers-reduced-motion:reduce){.prod::after,.what .prod::after,.fx-card::after{animation:none !important;background:none;}}
 /* motion: a slight, quiet entrance for everything as it scrolls into view (cards, text, counters, product pages, footer, river) */
 @keyframes moIn{from{opacity:0;translate:0 26px;}to{opacity:1;translate:0 0;}}
 html.mo-on .mo:not(.mo-in){opacity:0;}
@@ -1043,14 +1050,20 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 <script type="module" src="assets/shop/shop.js?v=77"></script>
 <script type="module" src="assets/3d/vetrina/river.js?v=29"></script>
 <script>
-/* Shine clock: every card's shine is pinned to the same start time, so all of them flash together, including cards built later */
+/* Shine: each glass card plays its shine when it comes into view, and again every time it comes back into view */
 (function(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.getAnimations) return;
-  var queued=false;
-  function sync(){ queued=false; document.getAnimations().forEach(function(a){ if(a.animationName==='ffShine'&&a.startTime!==0) a.startTime=0; }); }
-  function queue(){ if(!queued){ queued=true; requestAnimationFrame(sync); } }
-  new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
-  addEventListener('load',queue); queue();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
+  var SEL='.prod,.fx-card', seen=new WeakSet();
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      var el=e.target;
+      if(e.isIntersecting){ el.classList.remove('is-shine'); void el.offsetWidth; el.classList.add('is-shine'); }
+      else el.classList.remove('is-shine');
+    });
+  },{threshold:0.55});
+  function scan(root){ (root.querySelectorAll?root.querySelectorAll(SEL):[]).forEach(function(el){ if(!seen.has(el)){ seen.add(el); io.observe(el); } }); }
+  scan(document);
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType===1){ if(n.matches&&n.matches(SEL)&&!seen.has(n)){ seen.add(n); io.observe(n); } scan(n); } }); }); }).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 </body>
