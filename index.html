@@ -635,6 +635,14 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 .fx-card .phone{margin:0;padding:0;font-size:clamp(16px,1.35vw,19px);white-space:nowrap;}
 .fx-card .fx-dir,.fx-card .fx-dir:hover{margin:0;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border-radius:999px;background:#FFF1F8;color:#E5557E;font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap;transition:transform .3s cubic-bezier(.2,.7,.2,1),background .25s ease;}
 .fx-card .fx-dir:hover{background:#fff;transform:translateY(-2px);}
+/* Footer cookie: the headline sits to the left, the cookie (bitten, then popping back whole) takes the right side */
+.fx-cookie{position:relative;flex:none;width:clamp(230px,27vw,460px);height:clamp(190px,36vh,380px);pointer-events:none;}
+.fx-cookie canvas{display:block;width:100%;height:100%;}
+@media(min-width:1101px){
+  .fx-top{flex-direction:row;align-items:center;justify-content:center;text-align:left;gap:clamp(24px,5vw,90px);}
+  .fx-title{text-align:left;font-size:clamp(44px,min(8.4vw,16vh),160px);}
+}
+@media(max-width:1100px){.fx-cookie{width:clamp(170px,46vw,300px);height:clamp(150px,34vw,240px);margin-top:-6px;}}
 /* Display type: the footer and river face (Bowlby One, mixed case) carries every headline on the site */
 .what-head h2,.cat-block-head h3,.prod-title,.pdp-name,.pdp-price,.pdp-more h2{font-family:'Bowlby One','Geist',sans-serif;font-weight:400;font-variant-numeric:normal;}
 .what-head h2{font-size:clamp(34px,5.4vw,90px);line-height:1;letter-spacing:.005em;}
@@ -746,6 +754,7 @@ html.mo-on .hero-logo img{animation:moHero 1.8s cubic-bezier(.2,.7,.2,1) .1s bot
 
     <div class="fx-top">
       <h2 class="fx-title">Love at<br>first bite.</h2>
+      <div class="fx-cookie" data-fx-cookie aria-hidden="true"></div>
     </div>
 
     <div class="fx-grid">
@@ -1108,5 +1117,6 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType===1){ if(n.matches&&n.matches(SEL)&&!seen.has(n)){ seen.add(n); io.observe(n); } scan(n); } }); }); }).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+<script type="module" src="assets/3d/vetrina/footer-cookie.js?v=4"></script>
 </body>
 </html>
