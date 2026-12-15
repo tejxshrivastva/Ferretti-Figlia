@@ -20,16 +20,15 @@ const frac = x => x - Math.floor(x);
 const TEXT = ['DON’T FORGET TO', 'TREAT YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // every line the same size, broken where the phrase breathes
 const TEXT_NARROW = ['DON’T', 'FORGET TO', 'TREAT', 'YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // the same words, broken up for a tall phone screen   // the same words, broken up for a tall phone screen
 
-// The order the dishes ride in, set by Tejas's own picks of the prettiest: the 13 he likes lead (cheesecakes and the croissant first),
-// the ones he likes least ride at the back. The very last five are the yellow dome, the babà, the bread loaf, the spaghetti and the arancino:
-// he likes them least of all, so they stay right at the back.
+// The order the dishes ride in, from Tejas's second round of picks (Dec 15): the 14 he likes lead, the 10 he doesn't ride at the back.
+// Cheesecakes and the croissant are right out front; the yellow dome, babà, bread loaf, spaghetti and arancino are the very last five.
 const ORDER = [
-  // favourites: the cheesecakes and the croissant out front, then the rest of the favourites
+  // liked (1-8, 13, 17, 18, 20, 21, 23 on his numbered sheet)
   'Velluto di Fragola', 'Cornetto Dorato', 'Velluto ai Mirtilli', 'Velluto di New York', 'Velluto allo Speculoos',
   'Festa di San Giuseppe', 'Tiramisù del Risveglio', 'Il Panino di Capri', 'Il Gattopardo',
-  'Stella di Verona', 'Notte di Cioccolato', 'Limone d’Amalfi', 'Domenica a Firenze',
-  // the rest, least liked at the very back
-  'Conchiglia di Napoli', 'Gioiello di Palermo', 'Tartufo di Pizzo', 'Nuvola alla Crema', 'Lasagna della Casa', 'Focaccia dell’Alba',
+  'Stella di Verona', 'Notte di Cioccolato', 'Limone d’Amalfi', 'Domenica a Firenze', 'Lasagna della Casa',
+  // not liked
+  'Conchiglia di Napoli', 'Gioiello di Palermo', 'Tartufo di Pizzo', 'Nuvola alla Crema', 'Focaccia dell’Alba',
   'Delizia di Sorrento', 'Il Re di Napoli', 'Pane del Cuore', 'Domenica a Napoli', 'Sole di Catania'
 ];
 
