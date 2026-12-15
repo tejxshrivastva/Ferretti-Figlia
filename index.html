@@ -474,6 +474,18 @@ html,body{background:var(--pink-soft);}
 /* hero: no dark veil over the film; the logo keeps its own soft shadow for legibility */
 .hero-shade{display:none;}
 .hero-logo img{filter:drop-shadow(0 2px 14px rgba(0,0,0,.45));}
+/* Product cards: clear, bright glass (glassmorphism). No grey tint, no grain: a see-through white pane with a crisp white edge, a lit top rim and a soft pink shadow. */
+.prod,.what .prod{background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.85);
+  -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);
+  box-shadow:0 0 0 1px rgba(247,118,155,.12),0 24px 44px -26px rgba(247,118,155,.55),0 6px 14px -8px rgba(141,147,203,.35),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.5);}
+.what .prod::before{display:none;}
+.prod:hover,.what .prod:hover{background:rgba(255,255,255,.58);border-color:#fff;transform:translateY(-6px);
+  box-shadow:0 0 0 1px rgba(247,118,155,.2),0 34px 54px -26px rgba(247,118,155,.65),0 8px 18px -8px rgba(141,147,203,.45),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.7);}
+/* two soft colour glows (Pompadour and Vista Blue) sit behind each row, so the glass cards have something to catch */
+.cat-block{position:relative;isolation:isolate;}
+.cat-block::before,.cat-block::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;filter:blur(70px);}
+.cat-block::before{width:clamp(220px,26vw,420px);height:clamp(220px,26vw,420px);left:10%;top:40%;background:#F7769B;opacity:.5;}
+.cat-block::after{width:clamp(220px,28vw,460px);height:clamp(220px,28vw,460px);right:8%;top:30%;background:#8D93CB;opacity:.5;}
 /* motion: a slight, quiet entrance for everything as it scrolls into view (cards, text, counters, product pages, footer, river) */
 @keyframes moIn{from{opacity:0;translate:0 26px;}to{opacity:1;translate:0 0;}}
 html.mo-on .mo:not(.mo-in){opacity:0;}
