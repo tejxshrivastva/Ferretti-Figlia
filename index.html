@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Geist:wght@100..900&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- La Vetrina (3D plate showcase) -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="assets/3d/vetrina/river.css?v=12">
+<link rel="stylesheet" href="assets/3d/vetrina/river.css?v=13">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
 <style>
@@ -606,6 +606,21 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 .ff-foot .ff-open{margin-bottom:clamp(10px,2vh,18px);}
 .fx-addr,.fx-hours{margin-bottom:clamp(8px,1.4vh,14px);}
 .fx-bottom{margin-top:0;padding:0;height:0;}
+/* River and footer: Pompadour pink ground, deep plum ink for the type */
+.ff-foot{background:#F7769B;color:#2B0E1F;}
+.fx-title{color:#2B0E1F;}
+.fx-logo img{filter:brightness(0);opacity:.9;}
+.fx-card,.fx-card:hover{border-color:rgba(255,255,255,.6);}
+.fx-card{background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 22px 38px -24px rgba(74,29,51,.5);--sh:rgba(255,255,255,.6);}
+.fx-card:hover{background:rgba(255,255,255,.34);}
+.fx-kicker,.fx-col h4{color:rgba(43,14,31,.66);}
+.fx-card h4,.fx-card .phone,.fx-links a{color:#2B0E1F;}
+.fx-addr,.fx-hours{color:rgba(43,14,31,.84);}
+.ff-foot .ff-open{color:#2B0E1F !important;}
+.ff-foot .ff-open i{background:rgba(43,14,31,.35);}
+.ff-foot .ff-open.is-open i{background:#2B0E1F;box-shadow:0 0 0 3px rgba(43,14,31,.2);}
+.fx-card .phone:hover,.fx-links a:hover,.fx-dir:hover{color:#fff;}
+.fx-dir{color:#2B0E1F;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;}
 /* Display type: the footer and river face (Bowlby One, mixed case) carries every headline on the site */
 .what-head h2,.cat-block-head h3,.prod-title,.pdp-name,.pdp-price,.pdp-more h2{font-family:'Bowlby One','Geist',sans-serif;font-weight:400;font-variant-numeric:normal;}
 .what-head h2{font-size:clamp(34px,5.4vw,90px);line-height:1;letter-spacing:.005em;}
