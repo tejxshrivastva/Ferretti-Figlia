@@ -410,6 +410,13 @@ html{scroll-padding-top:0;}   /* the header floats over the page, so every secti
 .cat-chips .chip .no,.cat-chips .chip .sub,.cat-chips .chip .arw{display:none;}
 .cat-chips .chip:hover{background:var(--ink,#171717);color:#fff;border-color:var(--ink,#171717);padding:10px 20px;}
 .cat-chips .chip:hover b{color:#fff;}
+/* product rail arrows: solid, high-contrast, always readable over a card */
+.rail-btn{width:52px;height:52px;background:var(--ink,#171717);color:#fff;border:2px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.28);font-size:24px;font-weight:700;transition:transform .2s ease,background .2s ease;}
+.rail-btn:hover{background:#000;border-color:#fff;transform:scale(1.08);}
+.rail-btn:active{transform:scale(.96);}
+.rail-btn{top:-76px;}   /* in the heading row, at the right: clear of every dish and card */
+.rail-prev{left:auto;right:64px;}
+.rail-next{right:0;}
 </style>
 </head>
 <body>
@@ -700,7 +707,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   addEventListener('resize',run);run();
 })();
 </script>
-<script type="module" src="assets/shop/shop.js?v=70"></script>
+<script type="module" src="assets/shop/shop.js?v=73"></script>
 <script type="module" src="assets/3d/vetrina/river.js?v=21"></script>
 </body>
 </html>
