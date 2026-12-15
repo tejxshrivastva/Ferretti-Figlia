@@ -20,13 +20,16 @@ const frac = x => x - Math.floor(x);
 const TEXT = ['DON’T FORGET TO', 'TREAT YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // every line the same size, broken where the phrase breathes
 const TEXT_NARROW = ['DON’T', 'FORGET TO', 'TREAT', 'YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // the same words, broken up for a tall phone screen   // the same words, broken up for a tall phone screen
 
-// The order the dishes ride in. Not by counter: every group on screen is a mix, with the prettiest pieces (the pastries) spread evenly
-// so the opening screen, the closing screen and everything between all look their best. Pastries sit at 0, 3, 7, 11, 15 and 20. The yellow dome (Delizia di Sorrento) is kept well away from the opening screens.
+// The order the dishes ride in, set by Tejas's own picks of the prettiest: the 13 he likes lead (mixed so no two of a kind sit together),
+// the 11 he likes least ride at the back. The yellow dome (Delizia di Sorrento) is always last.
 const ORDER = [
-  'Cornetto Dorato', 'Velluto di Fragola', 'Il Gattopardo', 'Conchiglia di Napoli', 'Tiramisù del Risveglio', 'Gioiello di Palermo',
-  'Velluto ai Mirtilli', 'Il Re di Napoli', 'Notte di Cioccolato', 'Tartufo di Pizzo', 'Focaccia dell’Alba', 'Nuvola alla Crema',
-  'Velluto di New York', 'Limone d’Amalfi', 'Sole di Catania', 'Delizia di Sorrento', 'Domenica a Firenze', 'Il Panino di Capri',
-  'Domenica a Napoli', 'Velluto allo Speculoos', 'Festa di San Giuseppe', 'Pane del Cuore', 'Lasagna della Casa', 'Stella di Verona'
+  // favourites
+  'Cornetto Dorato', 'Velluto di Fragola', 'Festa di San Giuseppe', 'Tiramisù del Risveglio', 'Il Panino di Capri', 'Il Gattopardo',
+  'Velluto ai Mirtilli', 'Stella di Verona', 'Notte di Cioccolato', 'Limone d’Amalfi', 'Velluto allo Speculoos', 'Domenica a Firenze',
+  'Velluto di New York',
+  // the rest
+  'Conchiglia di Napoli', 'Il Re di Napoli', 'Gioiello di Palermo', 'Tartufo di Pizzo', 'Pane del Cuore', 'Nuvola alla Crema',
+  'Lasagna della Casa', 'Focaccia dell’Alba', 'Domenica a Napoli', 'Sole di Catania', 'Delizia di Sorrento'
 ];
 
 const root = document.getElementById('vetrina');
