@@ -93,12 +93,12 @@ function boot() {
       // one size for every line, with real breathing room: padding left and right, and top and bottom
       const padX = clamp(vw * (nar ? 0.08 : 0.1), 20, 170), padY = Math.max(vh * 0.2, 96);
       let sz = Math.min(...q.lines.map(l => 100 * (vw - 2 * padX) / Math.max(l.firstChild.scrollWidth, 1)));
-      const tall = 1.08 * q.lines.length * sz, cap = vh - 2 * padY;
+      const tall = 1.0 * q.lines.length * sz, cap = vh - 2 * padY;
       if (tall > cap) sz *= cap / tall;
       q.lines.forEach(l => { l.style.fontSize = sz.toFixed(1) + 'px'; });
     });
   }
-  if (document.fonts) { document.fonts.load('1em "Bowlby One"').then(fit, () => {}); document.fonts.ready.then(fit); }
+  if (document.fonts) { document.fonts.load('1em Tanker').then(fit, () => {}); document.fonts.ready.then(fit); }
 
   /* ---------- WebGL (offscreen; the pictures are copied into the two canvases) ---------- */
   const FOV = 24, CAM_Z = 14;

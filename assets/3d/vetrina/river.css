@@ -1,3 +1,4 @@
+@font-face{font-family:'Tanker';src:url('../../fonts/Tanker-Regular.woff2') format('woff2'),url('../../fonts/Tanker-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap;}
 /* La Vetrina river: a pinned screen. Black block letters behind, the dishes in front, riding a wavy path as you scroll. */
 .river{position:relative;height:calc(100vh + 23 * 24vh);height:calc(100dvh + 23 * 24dvh);background:#0a0a0a;color:#fff;scroll-snap-align:start;}
 .river-pin{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;}
@@ -5,8 +6,8 @@
 /* the quote: huge block letters, three lines, centred behind the dishes */
 .river-quotes{position:absolute;inset:0;z-index:1;pointer-events:none;}
 .river-q{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;
-  font-family:'Bowlby One','Geist',sans-serif;font-weight:400;letter-spacing:.005em;color:#fff;}
-.river-q .ln{display:block;overflow:hidden;white-space:nowrap;line-height:1.02;padding:.02em 0 .06em;}
+  font-family:'Tanker','Bowlby One','Geist',sans-serif;font-weight:400;letter-spacing:.01em;color:#fff;}
+.river-q .ln{display:block;overflow:hidden;white-space:nowrap;line-height:.98;padding:.02em 0 .05em;}
 .river-q .ln-in{display:inline-block;}
 .river-q .l{display:inline-block;will-change:transform;
   transition:transform .8s cubic-bezier(.2,.75,.2,1) calc(var(--k) * 14ms),opacity .5s ease calc(var(--k) * 14ms);}
