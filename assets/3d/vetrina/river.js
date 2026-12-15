@@ -20,16 +20,23 @@ const frac = x => x - Math.floor(x);
 const TEXT = ['DON’T FORGET TO', 'TREAT YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // every line the same size, broken where the phrase breathes
 const TEXT_NARROW = ['DON’T', 'FORGET TO', 'TREAT', 'YOURSELF', 'TO SOMETHING', 'GOOD TODAY'];   // the same words, broken up for a tall phone screen   // the same words, broken up for a tall phone screen
 
-// The order the dishes ride in, from Tejas's second round of picks (Dec 15): the 14 he likes lead, the 10 he doesn't ride at the back.
-// Cheesecakes and the croissant are right out front; the yellow dome, babà, bread loaf, spaghetti and arancino are the very last five.
+// The order the dishes ride in, and which layer each one rides on, from Tejas's picks. Front = the 14 he likes (all the cheesecakes and the
+// croissant, the cannolo, the dark chocolate cake...). Back = the 10 he likes less; the yellow dome, babà, bread loaf, spaghetti and arancino
+// are the very last five. Front and back alternate so the text always has dishes both over and under it.
+const FRONT = new Set([
+  'Velluto di Fragola', 'Velluto ai Mirtilli', 'Velluto di New York', 'Velluto allo Speculoos', 'Cornetto Dorato',
+  'Il Gattopardo', 'Notte di Cioccolato', 'Festa di San Giuseppe', 'Tiramisù del Risveglio', 'Il Panino di Capri',
+  'Stella di Verona', 'Limone d’Amalfi', 'Domenica a Firenze', 'Lasagna della Casa'
+]);
 const ORDER = [
-  // liked (1-8, 13, 17, 18, 20, 21, 23 on his numbered sheet)
-  'Velluto di Fragola', 'Cornetto Dorato', 'Velluto ai Mirtilli', 'Velluto di New York', 'Velluto allo Speculoos',
-  'Festa di San Giuseppe', 'Tiramisù del Risveglio', 'Il Panino di Capri', 'Il Gattopardo',
-  'Stella di Verona', 'Notte di Cioccolato', 'Limone d’Amalfi', 'Domenica a Firenze', 'Lasagna della Casa',
-  // not liked
-  'Conchiglia di Napoli', 'Gioiello di Palermo', 'Tartufo di Pizzo', 'Nuvola alla Crema', 'Focaccia dell’Alba',
-  'Delizia di Sorrento', 'Il Re di Napoli', 'Pane del Cuore', 'Domenica a Napoli', 'Sole di Catania'
+  'Velluto di Fragola', 'Cornetto Dorato', 'Conchiglia di Napoli',
+  'Velluto ai Mirtilli', 'Velluto di New York', 'Gioiello di Palermo',
+  'Velluto allo Speculoos', 'Festa di San Giuseppe', 'Tartufo di Pizzo',
+  'Tiramisù del Risveglio', 'Il Panino di Capri', 'Nuvola alla Crema',
+  'Il Gattopardo', 'Stella di Verona', 'Focaccia dell’Alba',
+  'Notte di Cioccolato', 'Limone d’Amalfi', 'Delizia di Sorrento',
+  'Domenica a Firenze', 'Lasagna della Casa', 'Il Re di Napoli',
+  'Pane del Cuore', 'Domenica a Napoli', 'Sole di Catania'
 ];
 
 const root = document.getElementById('vetrina');
@@ -50,7 +57,7 @@ function boot() {
       d, i, slug: slugify(d.name), dish: null, rot: i * 1.7, hov: 0, sx: 0, sy: 0, sr: 0, show: false,
       yf: (frac(i * 0.382 + 0.17) - 0.5) * 0.8,           // height across the screen, -0.4 .. 0.4 of its height
       jx: (h1 - 0.5) * 0.05,                               // a little sideways shuffle
-      front: ((i * 7) % 5) >= 2,                           // about 60% stand in front of the text, 40% behind it
+      front: FRONT.has(nm),                                // the ones he likes stand in front of the text, the rest behind it
       spin: 0.35 + h3 * 0.5, lean: (h2 - 0.5) * 0.4, ph: h3 * 6.28
     };
   });
