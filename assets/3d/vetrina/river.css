@@ -5,12 +5,12 @@
 /* the quote: huge block letters, three lines, centred behind the dishes */
 .river-quotes{position:absolute;inset:0;z-index:1;pointer-events:none;}
 .river-q{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;
-  font-family:var(--sans,'Geist',sans-serif);font-weight:800;letter-spacing:-.045em;color:#fff;}
-.river-q .ln{display:block;overflow:hidden;white-space:nowrap;line-height:.9;padding:.02em 0 .05em;}
+  font-family:'Bowlby One','Geist',sans-serif;font-weight:400;letter-spacing:.005em;color:#fff;}
+.river-q .ln{display:block;overflow:hidden;white-space:nowrap;line-height:1.02;padding:.02em 0 .06em;}
 .river-q .ln-in{display:inline-block;}
 .river-q .l{display:inline-block;will-change:transform;
   transition:transform .8s cubic-bezier(.2,.75,.2,1) calc(var(--k) * 14ms),opacity .5s ease calc(var(--k) * 14ms);}
-.river-q .l.sp{width:.24em;}
+.river-q .l.sp{width:.3em;}
 .river-q[data-pos="above"] .l{transform:translateY(-118%);opacity:0;}
 .river-q[data-pos="below"] .l{transform:translateY(118%);opacity:0;}
 .river-q[data-pos="on"] .l{transform:none;opacity:1;}
