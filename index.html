@@ -683,6 +683,22 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 .hero-bg{background:#000 url(assets/hero-bg.webp) center/cover no-repeat;}
 .hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.52) 50%,rgba(0,0,0,.78) 100%);}
 @media(max-width:600px){.hero-bg{background-image:url(assets/hero-bg-m.webp);}}
+/* Hero layout: a small logo bottom-left, and the six links as a staircase of boxes top-right (3 + 2 + 1).
+   No fill behind the boxes, only fine white lines. The floating pill header takes over once the hero has scrolled away. */
+.hero-logo{justify-content:flex-start;padding:calc(var(--head) + calc(12px*var(--u))) var(--gutter) clamp(calc(16px*var(--u)),3.5vh,calc(40px*var(--u)));}
+.hero-logo img{width:clamp(calc(170px*var(--u)),21vw,calc(400px*var(--u)));}
+@media(max-width:600px){.hero-logo img{width:min(52vw,calc(240px*var(--u)));}}
+.hero-nav{--cell:clamp(calc(92px*var(--u)),10.1vw,calc(210px*var(--u)));position:absolute;top:0;right:0;z-index:3;display:grid;grid-template-columns:repeat(3,var(--cell));grid-auto-rows:var(--cell);font-family:var(--ui);animation:heroFade 1.4s .35s ease both;}
+.hero-nav a{display:flex;align-items:center;justify-content:center;padding:0 calc(8px*var(--u));text-align:center;font-size:calc(12px*var(--u));font-weight:400;letter-spacing:.07em;text-transform:uppercase;color:#fff;
+  border-left:calc(1px*var(--u)) solid rgba(255,255,255,.55);border-bottom:calc(1px*var(--u)) solid rgba(255,255,255,.55);transition:opacity .2s ease,text-decoration-color .2s ease;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:calc(5px*var(--u));}
+.hero-nav a:hover,.hero-nav a:focus-visible{text-decoration-color:#fff;}
+.hero-nav a:nth-child(-n+3){border-top:calc(1px*var(--u)) solid rgba(255,255,255,.55);}
+.hero-nav a:nth-child(3),.hero-nav a:nth-child(5),.hero-nav a:nth-child(6){border-right:calc(1px*var(--u)) solid rgba(255,255,255,.55);}
+.hero-nav a:nth-child(1){grid-column:1;grid-row:1;}.hero-nav a:nth-child(2){grid-column:2;grid-row:1;}.hero-nav a:nth-child(3){grid-column:3;grid-row:1;}
+.hero-nav a:nth-child(4){grid-column:2;grid-row:2;}.hero-nav a:nth-child(5){grid-column:3;grid-row:2;}.hero-nav a:nth-child(6){grid-column:3;grid-row:3;}
+@media(max-width:1100px){.hero-nav{--cell:clamp(calc(92px*var(--u)),15vw,calc(210px*var(--u)));}}
+@media(max-width:620px){.hero-nav{--cell:27vw;}.hero-nav a{font-size:calc(11px*var(--u));letter-spacing:.05em;padding:0 calc(4px*var(--u));}}
+@media(prefers-reduced-motion:reduce){.hero-nav{animation:none;}}
 /* Speed: the same look for less work. The glass cards sit on a flat colour, so blurring what is behind them changed nothing (a tint difference of 1 in 255)
    but cost a blur pass per card on every frame; the river's 100 letters and the reveal words no longer hold a graphics layer each, forever. */
 .prod,.what .prod,.pdp-more .prod,.fx-card{-webkit-backdrop-filter:none;backdrop-filter:none;}
@@ -712,7 +728,7 @@ html.mo-on .hero-logo img{animation:moHero 1.8s cubic-bezier(.2,.7,.2,1) .1s bot
 </head>
 <body>
 
-<header class="ff-head is-shown" data-ff-head>
+<header class="ff-head" data-ff-head>
   <nav class="ff-nav" aria-label="Main">
     <a href="#top" data-spy="top">Home</a>
     <a href="#vetrina" data-spy="vetrina">La Vetrina</a>
@@ -732,6 +748,14 @@ html.mo-on .hero-logo img{animation:moHero 1.8s cubic-bezier(.2,.7,.2,1) .1s bot
       -->
     </div>
     <div class="hero-shade"></div>
+    <nav class="hero-nav" aria-label="Main">
+      <a href="#top">Home</a>
+      <a href="#vetrina">La Vetrina</a>
+      <a href="#cat-pasticceria">Pasticceria</a>
+      <a href="#cat-torte">Torte</a>
+      <a href="#cat-speciali">Speciali</a>
+      <a href="#cat-cucina">Cucina</a>
+    </nav>
     <div class="hero-logo" data-reveal-skip>
       <h1 class="vh">Ferretti &amp; Figlia</h1>
       <img src="assets/logo-ff-white.webp" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817" fetchpriority="high" decoding="async">
@@ -1108,11 +1132,18 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
     if(!a||a.offsetWidth===0){pill.style.opacity='0';return;}
     pill.style.opacity='1';pill.style.width=a.offsetWidth+'px';pill.style.transform='translateX('+a.offsetLeft+'px)';
   }
-  var scrolled=null;
-  function onScroll(){var s=window.scrollY>4;if(s!==scrolled){scrolled=s;head.classList.toggle('is-scrolled',s);}}
-  head.classList.add('is-shown');   /* the floating header is on every section, the hero included */
+  /* the hero has its own staircase of links, so the floating pill only appears once the hero has mostly scrolled away */
+  var hero=document.getElementById('top'),heroEnd=0;
+  function measureHero(){heroEnd=hero?hero.offsetHeight*0.85:0;}
+  var scrolled=null,shown=null;
+  function onScroll(){
+    var y=window.scrollY,s=y>4,sh=y>heroEnd;
+    if(s!==scrolled){scrolled=s;head.classList.toggle('is-scrolled',s);}
+    if(sh!==shown){shown=sh;head.classList.toggle('is-shown',sh);if(sh)movePill();}
+  }
+  measureHero();
   addEventListener('scroll',onScroll,{passive:true});onScroll();
-  addEventListener('resize',movePill);
+  addEventListener('resize',function(){measureHero();onScroll();movePill();});
   function start(){
     var cur='',seen={};
     var io=new IntersectionObserver(function(es){
