@@ -1175,12 +1175,12 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
     if(!a||a.offsetWidth===0){pill.style.opacity='0';return;}
     pill.style.opacity='1';pill.style.width=a.offsetWidth+'px';pill.style.transform='translateX('+a.offsetLeft+'px)';
   }
-  /* the hero has its own staircase of links, so the floating pill only appears once the hero has mostly scrolled away */
+  /* the hero has its own staircase of links, so the floating pill first appears when the next section (La Vetrina) is reached */
   var hero=document.getElementById('top'),heroEnd=0;
-  function measureHero(){heroEnd=hero?hero.offsetHeight*0.85:0;}
+  function measureHero(){heroEnd=hero?hero.offsetHeight-8:0;}
   var scrolled=null,shown=null;
   function onScroll(){
-    var y=window.scrollY,s=y>4,sh=y>heroEnd;
+    var y=window.scrollY,s=y>4,sh=hero?hero.getBoundingClientRect().bottom<=8:y>heroEnd;
     if(s!==scrolled){scrolled=s;head.classList.toggle('is-scrolled',s);}
     if(sh!==shown){shown=sh;head.classList.toggle('is-shown',sh);if(sh)movePill();}
   }
