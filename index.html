@@ -20,7 +20,7 @@
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <!-- La Vetrina (3D plate showcase) -->
-<link rel="stylesheet" href="assets/3d/vetrina/river.css?v=17">
+<link rel="stylesheet" href="assets/3d/vetrina/river.css?v=18">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
 <style>
 /* Screen scale: 1 on phones, tablets and laptops; steps up on big monitors and TVs so the whole page (type, spacing, cards) grows with the screen
@@ -477,13 +477,13 @@ img,video{max-width:100%;}
 .what .prod::before{display:none;}
 .prod:hover,.what .prod:hover{background:rgba(23,23,23,.07);border-color:rgba(23,23,23,.14);transform:translateY(calc(-6px*var(--u)));box-shadow:0 calc(22px*var(--u)) calc(38px*var(--u)) calc(-26px*var(--u)) rgba(0,0,0,.35);}
 /* ===== Footer: black with white type, tall, with a big statement, two glass location cards and a ghost wordmark ===== */
-.ff-foot{background:#0a0a0a;color:#ffffff;min-height:min(100vh,calc(1100px*var(--u)));display:flex;}
+.ff-foot{background:#000000;color:#ffffff;min-height:min(100vh,calc(1100px*var(--u)));display:flex;}
 .ff-foot-inner{width:100%;display:flex;flex-direction:column;padding:clamp(calc(96px*var(--u)),11vw,calc(170px*var(--u))) var(--gutter) 0;}
 .fx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:calc(32px*var(--u)) calc(48px*var(--u));flex-wrap:wrap;padding-bottom:clamp(calc(48px*var(--u)),6vw,calc(96px*var(--u)));margin-bottom:clamp(calc(40px*var(--u)),5vw,calc(80px*var(--u)));}
 .fx-title{margin:0;font-family:'Bowlby One','Geist',sans-serif;font-weight:400;font-size:clamp(calc(46px*var(--u)),9vw,calc(150px*var(--u)));line-height:.95;letter-spacing:.005em;color:#ffffff;}
 .fx-cta{display:flex;gap:calc(12px*var(--u));flex-wrap:wrap;}
 .fx-btn{display:inline-flex;align-items:center;height:calc(52px*var(--u));padding:0 calc(26px*var(--u));border-radius:calc(999px*var(--u));border:calc(1.5px*var(--u)) solid rgba(255,255,255,.55);color:#ffffff;font-family:var(--ui);font-size:calc(16px*var(--u));font-weight:500;transition:background .3s ease,color .3s ease,border-color .3s ease,transform .3s cubic-bezier(.2,.7,.2,1);}
-.fx-btn:hover{background:#ffffff;color:#0a0a0a;border-color:#ffffff;transform:translateY(calc(-3px*var(--u)));}
+.fx-btn:hover{background:#ffffff;color:#000000;border-color:#ffffff;transform:translateY(calc(-3px*var(--u)));}
 .fx-btn-main{background:#ffffff;border-color:#ffffff;color:#171717;}
 .fx-btn-main:hover{background:#e4e4e7;border-color:#e4e4e7;color:#171717;}
 .fx-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:clamp(calc(16px*var(--u)),2vw,calc(32px*var(--u)));align-items:stretch;}
@@ -511,7 +511,7 @@ img,video{max-width:100%;}
 .fx-links a:hover{color:rgba(255,255,255,.6);transform:translateX(calc(4px*var(--u)));}
 .fx-bottom{position:relative;margin-top:auto;padding-top:clamp(calc(48px*var(--u)),6vw,calc(96px*var(--u)));display:flex;flex-direction:column;align-items:center;}
 .fx-bottom .ff-top{position:absolute;top:calc(clamp(calc(48px*var(--u)),6vw,calc(96px*var(--u))) - calc(12px*var(--u)));right:0;background:transparent;border-color:rgba(255,255,255,.5);color:#ffffff;}
-.fx-bottom .ff-top:hover{background:#ffffff;color:#0a0a0a;border-color:#ffffff;}
+.fx-bottom .ff-top:hover{background:#ffffff;color:#000000;border-color:#ffffff;}
 @media(max-width:1100px){
   .fx-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   .fx-brand{grid-column:1/-1;}
@@ -550,7 +550,7 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 .fx-card{box-shadow:inset 0 0 0 calc(1px*var(--u)) rgba(255,255,255,.14),0 calc(22px*var(--u)) calc(38px*var(--u)) calc(-24px*var(--u)) rgba(0,0,0,.6);}
 .fx-card::after{content:none;}
 /* Product page rhythm: light dish hero, then a dark plum band (facts + previous/next) like the river, then light "More from" with glass cards, then the dark footer */
-.pdp-band{background:#0a0a0a;color:#ffffff;margin-top:clamp(calc(56px*var(--u)),7vw,calc(110px*var(--u)));}
+.pdp-band{background:#000000;color:#ffffff;margin-top:clamp(calc(56px*var(--u)),7vw,calc(110px*var(--u)));}
 .pdp-band .pdp-wrap{padding-top:clamp(calc(56px*var(--u)),7vw,calc(110px*var(--u)));}
 .pdp-band .pdp-facts{margin-top:0;border-top:calc(1px*var(--u)) solid rgba(255,255,255,.22);}
 .pdp-band .pdp-facts div+div{border-left-color:rgba(255,255,255,.22);}
@@ -596,7 +596,7 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 .fx-addr,.fx-hours{margin-bottom:clamp(calc(8px*var(--u)),1.4vh,calc(14px*var(--u)));}
 .fx-bottom{margin-top:0;padding:0;height:0;}
 /* River and footer: black ground, white type */
-.ff-foot{background:#0a0a0a;color:#ffffff;}
+.ff-foot{background:#000000;color:#ffffff;}
 .fx-title{color:#ffffff;}
 .fx-logo img{filter:none;opacity:1;}
 .fx-card,.fx-card:hover{border-color:rgba(255,255,255,.2);}

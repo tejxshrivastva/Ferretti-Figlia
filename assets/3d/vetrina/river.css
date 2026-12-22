@@ -1,5 +1,5 @@
 /* La Vetrina river: one screen. Black block letters behind, the dishes in front, flowing across on their own. */
-.river{position:relative;height:100vh;height:100dvh;background:#0a0a0a;color:#fff;scroll-snap-align:start;scroll-snap-stop:always;}
+.river{position:relative;height:100vh;height:100dvh;background:#000000;color:#fff;scroll-snap-align:start;scroll-snap-stop:always;}
 .river-pin{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;}
 
 /* the quote: huge block letters, three lines, centred behind the dishes */
