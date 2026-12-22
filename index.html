@@ -668,8 +668,8 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 /* Hero layout: a small logo bottom-left, and the six links as a staircase of boxes top-right (3 + 2 + 1).
    No fill behind the boxes, only fine white lines. The floating pill header takes over once the hero has scrolled away. */
 .hero-logo{justify-content:center;padding:calc(var(--head) + calc(12px*var(--u))) var(--gutter) clamp(calc(16px*var(--u)),3.5vh,calc(40px*var(--u)));}
-.hero-logo img{width:clamp(calc(230px*var(--u)),32vw,calc(620px*var(--u)));}
-@media(max-width:600px){.hero-logo img{width:min(74vw,calc(320px*var(--u)));}}
+.hero-logo img{width:clamp(calc(300px*var(--u)),44vw,calc(860px*var(--u)));}
+@media(max-width:600px){.hero-logo img{width:min(90vw,calc(420px*var(--u)));}}
 .hero-nav{--cw:clamp(calc(88px*var(--u)),7.6vw,calc(170px*var(--u)));--ch:var(--cw);--line:rgba(255,255,255,.55);
   position:absolute;top:0;right:0;z-index:3;display:grid;grid-template-columns:repeat(3,var(--cw));grid-auto-rows:var(--ch);font-family:var(--ui);}
 .hero-nav a{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;padding:calc(8px*var(--u)) calc(6px*var(--u));
