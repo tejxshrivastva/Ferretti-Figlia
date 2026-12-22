@@ -14,8 +14,6 @@
 <meta property="og:image" content="https://tejxshrivastava-ship-it.github.io/Ferretti-Figlia/assets/thumbnail.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tejxshrivastava-ship-it.github.io/Ferretti-Figlia/assets/thumbnail.jpg">
-<link rel="preload" href="assets/hero-bg.webp" as="image" fetchpriority="high" media="(min-width:601px)">
-<link rel="preload" href="assets/hero-bg-m.webp" as="image" fetchpriority="high" media="(max-width:600px)">
 <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
@@ -680,15 +678,13 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 @media(prefers-reduced-motion:reduce){.glint{display:none;}}
 .hero-logo img{filter:none;}   /* pink logo on the light pink hero */
 /* Hero: the berries photo, colour-graded and grained once into the image itself (tools/bake-hero.py); a black gradient over it keeps the logo readable */
-.hero-bg{background:#000 url(assets/hero-bg.webp) center/cover no-repeat;}
-.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.52) 50%,rgba(0,0,0,.78) 100%);}
-@media(max-width:600px){.hero-bg{background-image:url(assets/hero-bg-m.webp);}}
+.hero-bg{background:#000;}   /* plain black hero */
 /* Hero layout: a small logo bottom-left, and the six links as a staircase of boxes top-right (3 + 2 + 1).
    No fill behind the boxes, only fine white lines. The floating pill header takes over once the hero has scrolled away. */
 .hero-logo{justify-content:flex-start;padding:calc(var(--head) + calc(12px*var(--u))) var(--gutter) clamp(calc(16px*var(--u)),3.5vh,calc(40px*var(--u)));}
 .hero-logo img{width:clamp(calc(230px*var(--u)),32vw,calc(620px*var(--u)));}
 @media(max-width:600px){.hero-logo img{width:min(74vw,calc(320px*var(--u)));}}
-.hero-nav{--cw:clamp(calc(132px*var(--u)),14vw,calc(300px*var(--u)));--ch:clamp(calc(58px*var(--u)),6.4vw,calc(132px*var(--u)));--line:rgba(255,255,255,.55);
+.hero-nav{--cw:clamp(calc(110px*var(--u)),10.6vw,calc(230px*var(--u)));--ch:var(--cw);--line:rgba(255,255,255,.55);
   position:absolute;top:0;right:0;z-index:3;display:grid;grid-template-columns:repeat(3,var(--cw));grid-auto-rows:var(--ch);font-family:var(--ui);counter-reset:hn;}
 .hero-nav a{counter-increment:hn;position:relative;display:flex;align-items:flex-end;justify-content:flex-start;padding:calc(10px*var(--u)) calc(14px*var(--u));
   font-size:calc(12px*var(--u));font-weight:400;letter-spacing:.09em;text-transform:uppercase;color:#fff;white-space:nowrap;
@@ -705,8 +701,8 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 .hero-nav a:nth-child(1){grid-column:1;grid-row:1;animation-delay:.30s;}.hero-nav a:nth-child(2){grid-column:2;grid-row:1;animation-delay:.38s;}.hero-nav a:nth-child(3){grid-column:3;grid-row:1;animation-delay:.46s;}
 .hero-nav a:nth-child(4){grid-column:2;grid-row:2;animation-delay:.54s;}.hero-nav a:nth-child(5){grid-column:3;grid-row:2;animation-delay:.62s;}.hero-nav a:nth-child(6){grid-column:3;grid-row:3;animation-delay:.70s;}
 @keyframes heroCell{from{opacity:0;transform:translateY(calc(-10px*var(--u)));}to{opacity:1;transform:none;}}
-@media(max-width:1100px){.hero-nav{--cw:clamp(calc(120px*var(--u)),21vw,calc(300px*var(--u)));--ch:clamp(calc(56px*var(--u)),9.5vw,calc(132px*var(--u)));}}
-@media(max-width:620px){.hero-nav{--cw:30vw;--ch:15.5vw;}.hero-nav a{font-size:calc(10.5px*var(--u));letter-spacing:.05em;padding:calc(8px*var(--u)) calc(8px*var(--u));}.hero-nav a::before{left:calc(8px*var(--u));top:calc(7px*var(--u));}.hero-nav a::after{right:calc(7px*var(--u));}}
+@media(max-width:1100px){.hero-nav{--cw:clamp(calc(110px*var(--u)),15.5vw,calc(230px*var(--u)));}}
+@media(max-width:620px){.hero-nav{--cw:28vw;}.hero-nav a{font-size:calc(10.5px*var(--u));letter-spacing:.05em;padding:calc(8px*var(--u)) calc(8px*var(--u));}.hero-nav a::before{left:calc(8px*var(--u));top:calc(7px*var(--u));}.hero-nav a::after{right:calc(7px*var(--u));}}
 @media(prefers-reduced-motion:reduce){.hero-nav a{animation:none;}}
 /* Speed: the same look for less work. The glass cards sit on a flat colour, so blurring what is behind them changed nothing (a tint difference of 1 in 255)
    but cost a blur pass per card on every frame; the river's 100 letters and the reveal words no longer hold a graphics layer each, forever. */
