@@ -273,8 +273,9 @@ function boot() {
     const vhh = window.innerHeight || H, top = root.getBoundingClientRect().top / vhh;
     const enter = clamp(top, 0, 1), exit = clamp(-top, 0, 1);
     const camZ = CAM_Z + 8 * enter * enter - 9 * exit;
+    const camYv = -tmy * 1.1;
     for (const L of [back, front]) if (L) {
-      L.camera.position.set(tmx * 1.7, -tmy * 1.1, camZ);
+      L.camera.position.set(tmx * 1.7, camYv, camZ);
       L.camera.lookAt(0, 0, 0);
       L.camera.updateMatrixWorld();
     }
@@ -301,8 +302,11 @@ function boot() {
         dd.root.position.set(wx, wy, it.cz);
         it.rot += dt * (reduced ? 0 : it.spin * 0.55 + it.hov * 1.6);
         dd.spin.rotation.y = it.rot;
-        dd.tilt.rotation.z = it.lean;
-        dd.tilt.rotation.x = reduced ? 0 : Math.sin(Ts * 0.4 + it.ph * 1.3) * 0.3;
+        dd.tilt.rotation.z = it.lean * 0.5;
+        // The underside of some models is bare or ugly, so we never show it: every dish leans its TOP towards the camera by more than the angle the camera
+        // looks up at it (dishes high on the screen are seen from below, so they lean further), and the spin turns around that leaning axis.
+        const elev = Math.atan2(wy - camYv, Math.max(1, camZ - it.cz));
+        dd.tilt.rotation.x = clamp(elev + 0.48, 0.34, 1.0) + (reduced ? 0 : Math.sin(Ts * 0.4 + it.ph * 1.3) * 0.05);
         vec.set(wx, wy, it.cz).project(front ? front.camera : back.camera);
         it.sx = (vec.x * 0.5 + 0.5) * W; it.sy = (0.5 - vec.y * 0.5) * H;
         it.sr = dd.radius * s * H / (2 * Math.max(0.5, camZ - it.cz) * tanH) * 1.05;
