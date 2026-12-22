@@ -18,7 +18,7 @@
 <link rel="preload" href="assets/hero/h1-m.webp" as="image" fetchpriority="high" media="(max-width:600px)">
 <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
 <!-- La Vetrina (3D plate showcase) -->
-<link rel="stylesheet" href="assets/3d/vetrina/river.css?v=20">
+<link rel="stylesheet" href="assets/3d/vetrina/river.css?v=21">
 <script>if(/^#\/product\//.test(location.hash))document.documentElement.classList.add("is-pdp");</script>
 <style>
 /* Screen scale: 1 on phones, tablets and laptops; steps up on big monitors and TVs so the whole page (type, spacing, cards) grows with the screen
@@ -775,6 +775,14 @@ html,body{background:#000;}
 .mk-gold::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:mkShine 3.6s ease-in-out infinite;}
 @keyframes mkShine{0%,55%{left:-60%;}100%{left:140%;}}
 @media(prefers-reduced-motion:reduce){.mk-gold::after{animation:none;display:none;}}
+
+/* ===== Parallax and gentle section transitions (driven by one small script, on transform-free properties so nothing repaints) ===== */
+.hero-veil{position:absolute;inset:0;z-index:4;background:#000;opacity:0;pointer-events:none;}
+.hs{translate:calc(var(--mx,0)*-16px) calc(var(--my,0)*-10px);}
+.hero-logo>img{translate:calc(var(--mx,0)*10px) calc(var(--my,0)*6px);}
+.river-quotes{will-change:opacity;}
+@media(prefers-reduced-motion:reduce){.hero-veil{display:none;}}
+.hero{background:#000;}
 </style>
 </head>
 <body>
@@ -806,6 +814,7 @@ html,body{background:#000;}
       <div class="hs" style="--i:9"><img data-n="10" alt="" width="1672" height="941" decoding="async"></div>
     </div>
     <div class="hero-shade"></div>
+    <div class="hero-veil" aria-hidden="true"></div>
     <nav class="hero-nav" aria-label="Main">
       <a href="#vetrina">La Vetrina</a>
       <a href="#cat-pasticceria">Pasticceria</a>
@@ -1227,8 +1236,46 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   if(hero&&'IntersectionObserver' in window)new IntersectionObserver(function(es){hero.classList.toggle('is-off',!es[0].isIntersecting);}).observe(hero);
 })();
 </script>
+<script>
+(function(){
+  /* Scroll parallax + section transitions. Each layer is offset by its distance from the middle of the screen (the CSS "translate" property, so it never
+     fights the entrance animations): backgrounds drift slower than the page, headings a little faster, so every section slides in with some depth.
+     The hero also follows the pointer a touch, and fades to black as it leaves; La Vetrina's line and the footer ease in as they arrive. */
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var vh=innerHeight,coarse=matchMedia('(pointer:coarse)').matches;
+  var Q=function(s){return [].slice.call(document.querySelectorAll(s));};
+  var layers=[];
+  function add(sel,k){Q(sel).forEach(function(el){layers.push({el:el,k:k,y:0,vis:false});});}
+  add('.hero-bg',0.30);add('.hero-logo',-0.10);add('.hero-nav',-0.05);
+  add('.what-head',-0.05);add('.cat-block-head',-0.035);add('.fx-title',0.06);add('.fx-grid',0.03);
+  var hero=document.getElementById('top'),veil=document.querySelector('.hero-veil'),river=document.getElementById('vetrina'),rq=document.querySelector('.river-quotes'),foot=document.querySelector('.ff-foot-inner'),footEl=document.querySelector('.ff-foot');
+  if(!layers.length)return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){for(var i=0;i<layers.length;i++)if(layers[i].el===e.target){layers[i].vis=e.isIntersecting;if(!e.isIntersecting){layers[i].el.style.translate='';layers[i].y=0;}}});go();},{rootMargin:'120px 0px'});
+  layers.forEach(function(l){io.observe(l.el);});
+  var raf=0,mx=0,my=0,tx=0,ty=0;
+  function go(){if(!raf)raf=requestAnimationFrame(tick);}
+  function clamp(x,a,b){return x<a?a:x>b?b:x;}
+  function tick(){
+    raf=0;vh=innerHeight;
+    for(var i=0;i<layers.length;i++){var l=layers[i];if(!l.vis)continue;
+      var r=l.el.getBoundingClientRect(),mid=r.top-l.y+r.height/2;      // where its middle would be with no offset
+      var p=(mid-vh/2)/vh,y=-p*l.k*vh;
+      if(Math.abs(y-l.y)>0.2){l.y=y;l.el.style.translate='0 '+y.toFixed(1)+'px';}}
+    if(hero&&veil){var hb=hero.getBoundingClientRect().bottom/vh;veil.style.opacity=hb<1?clamp((1-hb)*1.15,0,0.92).toFixed(3):'0';}
+    if(river&&rq){var t=river.getBoundingClientRect().top/vh;var e=clamp(1-t*1.15,0,1);rq.style.opacity=e.toFixed(3);rq.style.scale=(0.94+0.06*e).toFixed(4);}
+    if(foot&&footEl){var ft=footEl.getBoundingClientRect().top/vh;var fe=clamp(1-ft*1.1,0,1);foot.style.opacity=(0.25+0.75*fe).toFixed(3);foot.style.translate='0 '+((1-fe)*36).toFixed(1)+'px';}
+    // pointer drift, eased
+    tx+=(mx-tx)*0.08;ty+=(my-ty)*0.08;
+    if(hero&&(Math.abs(tx-hero._x)>0.002||Math.abs(ty-hero._y)>0.002)){hero._x=tx;hero._y=ty;hero.style.setProperty('--mx',tx.toFixed(3));hero.style.setProperty('--my',ty.toFixed(3));raf=requestAnimationFrame(tick);}
+  }
+  if(hero){hero._x=hero._y=0;
+    if(!coarse)hero.addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-0.5;my=e.clientY/innerHeight-0.5;go();},{passive:true});
+    hero.addEventListener('pointerleave',function(){mx=my=0;go();});}
+  addEventListener('scroll',go,{passive:true});addEventListener('resize',go);go();
+})();
+</script>
 <!-- bundle:start -->
-<script type="module" crossorigin src="assets/dist/app-GKCNTS3Y.js"></script>
+<script type="module" crossorigin src="assets/dist/app-PRCBGVDR.js"></script>
 <link rel="modulepreload" href="assets/dist/chunks/chunk-336HC7DT.js">
 <!-- bundle:end -->
 <script>

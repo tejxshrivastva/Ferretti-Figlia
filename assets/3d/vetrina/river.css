@@ -21,3 +21,11 @@
 .river-front{z-index:2;}
 
 @media(prefers-reduced-motion:reduce){.river-q .l{transition:none;}}
+
+/* the label that follows a dish you point at */
+.river-tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .2s ease;white-space:nowrap;padding:calc(6px*var(--u)) calc(14px*var(--u));border:calc(1px*var(--u)) solid rgba(255,255,255,.35);border-radius:calc(999px*var(--u));background:rgba(0,0,0,.7);font-family:var(--sans);font-size:calc(12px*var(--u));font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#fff;}
+.river-tip.on{opacity:1;}
+/* a slow soft light travels along the line of text, letter by letter */
+.river-q[data-pos="on"] .l{animation:lWave 8s ease-in-out infinite;animation-delay:calc(var(--k) * 90ms);}
+@keyframes lWave{0%,22%,100%{color:rgba(255,255,255,.62);}8%,14%{color:#fff;}}
+@media(prefers-reduced-motion:reduce){.river-q .l{animation:none !important;}}

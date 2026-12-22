@@ -58,10 +58,13 @@ function boot() {
       yf: (frac(i * 0.382 + 0.17) - 0.5) * 0.8,           // height across the screen, -0.4 .. 0.4 of its height
       jx: (h1 - 0.5) * 0.05,                               // a little sideways shuffle
       front: FRONT.has(nm),                                // the ones he likes stand in front of the text, the rest behind it
-      spin: 0.35 + h3 * 0.5, lean: (h2 - 0.5) * 0.4, ph: h3 * 6.28
+      spin: 0.35 + h3 * 0.5, lean: (h2 - 0.5) * 0.4, ph: h3 * 6.28, dep: h1
     };
   });
   const N = items.length;
+  // a small label that follows the dish you point at: its name and price
+  const tip = document.createElement('div'); tip.className = 'river-tip'; tip.setAttribute('aria-hidden', 'true'); pin.appendChild(tip);
+  let tipFor = null;
     const linkList = root.querySelector('#river-links');
   if (linkList) items.forEach(it => { const li = document.createElement('li'); li.innerHTML = '<a href="#/product/' + it.slug + '"></a>'; li.firstChild.textContent = it.d.name; linkList.appendChild(li); });
 
@@ -240,28 +243,31 @@ function boot() {
     if (glOK) {
       for (const it of items) {
         const dd = it.dish; if (!dd) continue;
-        const u = L.uR + slot(it.i) * L.sp + it.jx;  // where across the screen (0 = middle) this dish is
+        const u = L.uR + slot(it.i) * L.sp + it.jx + Math.sin(Ts * 0.17 + it.ph) * 0.03;  // where across the screen (0 = middle) this dish is; each drifts a little against the others
         const edge = 1 - smooth(0.44, 0.72, Math.abs(u));
         it.show = edge > 0.02;
         if (!it.show) { dd.root.visible = false; continue; }
         it.hov += ((hover === it ? 1 : 0) - it.hov) * Math.min(1, dt * 9);
         // two lanes, one above the text and one below it, dishes taking them in turn; a dish is kept inside its lane (shrunk if the lane is short)
         // so it can never touch the text, whatever the screen shape
-        const s0 = it.k * edge * (1 + 0.1 * it.hov);
-        const unit = (dd.height / 2 + 0.22 * dd.radius) * 1.1;          // half the dish's height at scale 1, with its lean
+        const s0 = it.k * edge * (1 + 0.1 * it.hov) * (0.88 + 0.24 * it.dep);         // some dishes sit nearer the camera (a touch bigger)
+        const unit = (dd.height / 2 + 0.4 * dd.radius) * 1.1;          // half the dish's height at scale 1, with its lean and nod
         const lo = txtHalf / H * visH + 0.055 * visH, hi = 0.5 * visH * 0.97;
         const s = Math.max(0.0001, Math.min(s0, (hi - lo) / (2 * unit)));
         const ext = unit * s;
-        const lane = frac(it.i * 0.382 + 0.17);
-        const y = ((it.i & 1) ? -1 : 1) * (lo + ext + lane * Math.max(0, hi - lo - 2 * ext)) + (reduced ? 0 : Math.sin(Ts * 0.6 + it.ph) * 0.02 * visH);
+        const lane = reduced ? frac(it.i * 0.382 + 0.17) : 0.5 + 0.5 * Math.sin(Ts * (0.55 + 0.5 * it.dep) + it.ph);   // each dish swoops up and down across its lane as it travels
+        const y = ((it.i & 1) ? -1 : 1) * (lo + ext + lane * Math.max(0, hi - lo - 2 * ext));
         dd.root.scale.setScalar(s);
         dd.root.position.set(u * visW, y, it.front ? 0.4 : -0.4);
         it.rot += dt * (reduced ? 0 : it.spin + Math.abs(vel) * 1.2 + it.hov * 1.2);
         dd.spin.rotation.y = it.rot;
         dd.tilt.rotation.z = it.lean;
+        dd.tilt.rotation.x = reduced ? 0 : Math.sin(Ts * 0.45 + it.ph * 1.3) * 0.38;   // a slow nod, so you see the tops and undersides
         it.sx = (u + 0.5) * W; it.sy = (0.5 - y / visH) * H;
         it.sr = dd.radius * s * (W / visW) * 1.05;
       }
+      if (hover !== tipFor) { tipFor = hover; if (hover) tip.textContent = hover.d.name + '  ·  $' + hover.d.price; tip.classList.toggle('on', !!hover); }
+      if (hover) tip.style.transform = 'translate(' + Math.round(hover.sx) + 'px,' + Math.round(clamp(hover.sy + hover.sr + 10, 8, H - 40)) + 'px) translateX(-50%)';
       draw(back, false);
       draw(front, true);
     }
