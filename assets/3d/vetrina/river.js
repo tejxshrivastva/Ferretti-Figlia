@@ -252,7 +252,7 @@ function boot() {
         // so it can never touch the text, whatever the screen shape
         const s0 = it.k * edge * (1 + 0.1 * it.hov) * (0.88 + 0.24 * it.dep);         // some dishes sit nearer the camera (a touch bigger)
         const unit = (dd.height / 2 + 0.4 * dd.radius) * 1.1;          // half the dish's height at scale 1, with its lean and nod
-        const lo = txtHalf / H * visH + 0.055 * visH, hi = 0.5 * visH * 0.97;
+        const lo = txtHalf / H * visH + 0.04 * visH, hi = Math.min(0.5 * visH * 0.97, lo + 0.34 * visH);   // the two rows stay close to the text: each lane is only about one dish tall
         const s = Math.max(0.0001, Math.min(s0, (hi - lo) / (2 * unit)));
         const ext = unit * s;
         const lane = reduced ? frac(it.i * 0.382 + 0.17) : 0.5 + 0.5 * Math.sin(Ts * (0.55 + 0.5 * it.dep) + it.ph);   // each dish swoops up and down across its lane as it travels

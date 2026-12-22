@@ -763,7 +763,7 @@ html,body{background:#000;}
 
 /* ===== Markings: gold seals for the favourites, a sale price, "new" and "limited" notes ===== */
 .prod-mark{display:inline-flex;align-items:center;gap:calc(5px*var(--u));height:calc(22px*var(--u));padding:0 calc(10px*var(--u));border-radius:calc(999px*var(--u));font-family:var(--ui);font-size:calc(10.5px*var(--u));font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;}
-.prod .prod-mark{position:absolute;z-index:3;left:calc(16px*var(--u));top:calc(var(--base) + 1cqw);}
+.prod .prod-mark{position:absolute;z-index:4;left:calc(14px*var(--u));top:0;transform:translateY(-50%);}   /* straddles the card's top edge: half inside the card, half outside */
 .prod-mark i{font-style:normal;font-size:calc(11px*var(--u));letter-spacing:0;line-height:1;}
 .mk-gold{color:#2b1c00;background:linear-gradient(135deg,#fbe9a0 0%,#e6bf4a 45%,#c1901d 100%);box-shadow:0 0 0 calc(1px*var(--u)) rgba(255,224,130,.55),0 calc(6px*var(--u)) calc(18px*var(--u)) calc(-6px*var(--u)) rgba(230,185,70,.7);}
 .mk-line{color:#e9c660;border:calc(1px*var(--u)) solid rgba(233,198,96,.7);background:rgba(233,198,96,.08);}
@@ -1199,12 +1199,12 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
     if(!a||a.offsetWidth===0){pill.style.opacity='0';return;}
     pill.style.opacity='1';pill.style.width=a.offsetWidth+'px';pill.style.transform='translateX('+a.offsetLeft+'px)';
   }
-  /* the hero has its own staircase of links, so the floating pill first appears when the next section (La Vetrina) is reached */
-  var hero=document.getElementById('top'),heroEnd=0;
+  /* the hero has its own staircase of links, so the floating pill stays hidden through the hero and La Vetrina, and first appears when the section after them is reached */
+  var hero=document.getElementById('top'),rv=document.getElementById('vetrina'),heroEnd=0;
   function measureHero(){heroEnd=hero?hero.offsetHeight-8:0;}
   var scrolled=null,shown=null;
   function onScroll(){
-    var y=window.scrollY,s=y>4,sh=hero?hero.getBoundingClientRect().bottom<=8:y>heroEnd;
+    var y=window.scrollY,s=y>4,sh=rv?rv.getBoundingClientRect().bottom<=8:y>heroEnd;   // the pill starts at the section AFTER La Vetrina
     if(s!==scrolled){scrolled=s;head.classList.toggle('is-scrolled',s);}
     if(sh!==shown){shown=sh;head.classList.toggle('is-shown',sh);if(sh)movePill();}
   }
@@ -1275,7 +1275,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 })();
 </script>
 <!-- bundle:start -->
-<script type="module" crossorigin src="assets/dist/app-PRCBGVDR.js"></script>
+<script type="module" crossorigin src="assets/dist/app-Q4373QT6.js"></script>
 <link rel="modulepreload" href="assets/dist/chunks/chunk-336HC7DT.js">
 <!-- bundle:end -->
 <script>
