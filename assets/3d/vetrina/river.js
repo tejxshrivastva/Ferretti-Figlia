@@ -3,14 +3,15 @@
 // and the river loops for ever: whatever leaves on the right comes round again on the left. Some dishes stand BEHIND the huge
 // block-letter text, some in FRONT of it, each turning on the spot. The river keeps its pace when you point at a dish.
 //
-// One WebGL renderer draws the dishes twice (the back ones, then the front ones) and copies each picture into its own 2D canvas:
-// one under the text, one over it.
+// Two WebGL canvases, one under the text and one over it, each drawn straight to the screen by its own renderer (the back dishes in one,
+// the front dishes in the other), so nothing has to be copied every frame. A small governor lowers the picture quality by itself if a
+// device cannot keep up.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { DISHES } from './vetrina-data.js?v=3';
-import { rad, clamp, loadEntry, buildDish, addLights } from './dish-core.js?v=11';
+import { DISHES, BASE3D, scaleU } from './vetrina-data.js';
+import { rad, clamp, loadEntry, buildDish, addLights, cardModel, LOW } from './dish-core.js';
 
-const BASE = new URL('../', import.meta.url).href;
+const BASE = BASE3D;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -47,7 +48,6 @@ function boot() {
   const quotesEl = root.querySelector('.river-quotes');
   const backCv = root.querySelector('.river-back');
   const frontCv = root.querySelector('.river-front');
-  const backCtx = backCv.getContext('2d'), frontCtx = frontCv.getContext('2d');
 
   // every dish gets its own place in the scatter: height, size, depth (behind or in front of the text), lean
   const items = ORDER.map((nm, i) => {
@@ -100,7 +100,7 @@ function boot() {
       if (!active) return;
       q.lines.forEach(l => { l.style.fontSize = '100px'; });
       // one size for every line, with real breathing room: padding left and right, and top and bottom
-      const padX = clamp(vw * (nar ? 0.08 : 0.1), 20, 170), padY = Math.max(vh * 0.2, 96);
+      const U = scaleU(), padX = clamp(vw * (nar ? 0.08 : 0.1), 20 * U, 170 * U), padY = Math.max(vh * 0.2, 96 * U);
       let sz = Math.min(...q.lines.map(l => 100 * (vw - 2 * padX) / Math.max(l.firstChild.scrollWidth, 1)));
       const tall = 1.08 * q.lines.length * sz, cap = vh - 2 * padY;
       if (tall > cap) sz *= cap / tall;
@@ -109,25 +109,30 @@ function boot() {
   }
   if (document.fonts) { document.fonts.load('1em "Bowlby One"').then(fit, () => {}); document.fonts.ready.then(fit); }
 
-  /* ---------- WebGL (offscreen; the pictures are copied into the two canvases) ---------- */
+  /* ---------- WebGL: one renderer per layer, each drawing into its own canvas ---------- */
   const FOV = 24, CAM_Z = 14;
-  let renderer = null, scene, camera, visW = 8, visH = 5, W = 1, H = 1, narrow = false, glOK = false;
-  function initGL() {
-    if (renderer) return glOK;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return false; }
+  let back = null, front = null, visW = 8, visH = 5, W = 1, H = 1, narrow = false, glOK = false, started = false;
+  const Q = { scale: 1, skip: false };          // the governor: picture scale (1 = full) and "draw every other frame"
+  function makeLayer(cv) {
+    const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.setClearColor(0x000000, 0);
-    scene = new THREE.Scene();
+    const scene = new THREE.Scene();
     const pm = new THREE.PMREMGenerator(renderer);
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
     addLights(scene);
-    camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 80);
+    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 80);
     camera.position.set(0, 0, CAM_Z);
     camera.lookAt(0, 0, 0);
-    renderer.domElement.addEventListener('webglcontextlost', e => e.preventDefault());
+    cv.addEventListener('webglcontextlost', e => e.preventDefault());
+    return { renderer, scene, camera, busy: false };
+  }
+  function initGL() {
+    if (back) return glOK;
+    try { back = makeLayer(backCv); front = makeLayer(frontCv); } catch (e) { back = front = null; return false; }
     glOK = true;
     resize();
     return true;
@@ -143,31 +148,30 @@ function boot() {
     W = pin.clientWidth; H = pin.clientHeight;
     narrow = W / H < 0.85;
     fit();
-    if (!renderer) return;
-    const pr = Math.min(devicePixelRatio || 1, 1.5);
-    renderer.setPixelRatio(pr);
-    renderer.setSize(W, H, false);
-    backCv.width = frontCv.width = renderer.domElement.width;
-    backCv.height = frontCv.height = renderer.domElement.height;
-    camera.aspect = W / H;
-    camera.updateProjectionMatrix();
+    if (!back) return;
+    const pr = Math.max(0.5, Math.min(devicePixelRatio || 1, 1.5) * Q.scale);
+    for (const L of [back, front]) {
+      L.renderer.setPixelRatio(pr);
+      L.renderer.setSize(W, H, false);
+      L.camera.aspect = W / H;
+      L.camera.updateProjectionMatrix();
+    }
     visH = 2 * CAM_Z * Math.tan(rad(FOV / 2));
-    visW = visH * camera.aspect;
+    visW = visH * (W / H);
     items.forEach(sizeDish);
   }
 
   /* ---------- loading: whatever is needed soonest first ---------- */
-  let Ts = 0, loading = 0, started = false;
+  let Ts = 0, loading = 0;
   // where a dish sits along the loop (0 = the right-hand end of the stack, negative = further left); wraps round the 24
   const slot = i => { const dlo = layout().dlo; return ((((Ts - i - dlo) % N) + N) % N) + dlo; };
   async function loadOne(it) {
     it.loading = true; loading++;
     try {
-      const file = it.d.model.split('/').pop();
-      const entry = await loadEntry(BASE, { model: 'lite/' + file, rot: it.d.rot });
+      const entry = await loadEntry(BASE, { model: cardModel(it.d), rot: it.d.rot });
       const dd = buildDish(entry, it.d, 1.2, 20);
       dd.root.visible = false;
-      scene.add(dd.root);
+      (it.front ? front : back).scene.add(dd.root);
       it.dish = dd;
       sizeDish(it);
     } catch (e) { it.failed = true; }
@@ -176,7 +180,7 @@ function boot() {
   }
   function pump() {
     if (!glOK) return;
-    while (loading < 3) {
+    while (loading < (LOW ? 2 : 3)) {
       const want = items.filter(x => !x.dish && !x.loading && !x.failed)
         .sort((a, b) => Math.abs(slot(a.i) + 2.5) - Math.abs(slot(b.i) + 2.5))[0];
       if (!want) return;
@@ -211,12 +215,12 @@ function boot() {
     L.dlo = -((0.74 + L.uR) / L.sp) - 1;           // the far-left end of the loop: where a dish waits before it slides in
     return L;
   }
-  function draw(front) {
-    for (const it of items) if (it.dish) it.dish.root.visible = it.show && it.front === front;
-    renderer.render(scene, camera);
-    const ctx = front ? frontCtx : backCtx;
-    ctx.clearRect(0, 0, frontCv.width, frontCv.height);
-    ctx.drawImage(renderer.domElement, 0, 0);
+  function draw(L, isFront) {
+    let any = false;
+    for (const it of items) if (it.dish && it.front === isFront) { it.dish.root.visible = it.show; if (it.show) any = true; }
+    if (!any && !L.busy) return;      // nothing here now and nothing left on the canvas to clear
+    L.busy = any;
+    L.renderer.render(L.scene, L.camera);
   }
   function frame(t) {
     const dt = clamp((t - prevT) / 1000, 0.001, 0.05); prevT = t;
@@ -248,17 +252,42 @@ function boot() {
         it.sx = (u + 0.5) * W; it.sy = (0.5 - y / visH) * H;
         it.sr = dd.radius * s * (W / visW) * 1.05;
       }
-      draw(false);
-      draw(true);
+      draw(back, false);
+      draw(front, true);
     }
   }
 
   /* ---------- run only while the section is on screen ---------- */
-  let raf = 0, vis = false;
-  const loop = t => { raf = 0; if (!vis || document.hidden) return; frame(t); raf = requestAnimationFrame(loop); };
-  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !raf) { prevT = performance.now(); raf = requestAnimationFrame(loop); } }).observe(root);
-  new IntersectionObserver(es => { if (es[0].isIntersecting) start(); }, { rootMargin: '1600px 0px' }).observe(root);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && vis && !raf) { prevT = performance.now(); raf = requestAnimationFrame(loop); } });
+  // The governor: every 1.5 s, if frames are taking longer than ~26 ms on average, the picture drops a size (down to 0.6x), and if it is
+  // still too slow after that, the river is drawn every other frame. It only ever goes down (no flip-flopping). Add ?gov=0 to switch it off.
+  const GOV = !location.search.includes('gov=0');
+  let raf = 0, vis = false, lastRaf = 0, winT = 0, winN = 0, tick = 0;
+  function govern(t) {
+    if (lastRaf) { winT += Math.min(t - lastRaf, 250); winN++; }
+    lastRaf = t;
+    if (!GOV || winT < 1500) return;
+    const avg = winT / winN; winT = winN = 0;
+    if (avg > 26) {
+      if (Q.scale > 0.65) { Q.scale = Math.max(0.6, Q.scale * 0.8); resize(); }
+      else Q.skip = true;
+    }
+  }
+  const loop = t => {
+    raf = 0; if (!vis || document.hidden) return;
+    raf = requestAnimationFrame(loop);
+    govern(t);
+    if (Q.skip && (++tick & 1)) return;
+    frame(t);
+  };
+  const wake = () => { prevT = performance.now(); lastRaf = 0; winT = winN = 0; if (!raf) raf = requestAnimationFrame(loop); };
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !raf) wake(); }).observe(root);
+  // the dishes start loading a moment after the page itself has finished, so the first screen gets the whole connection
+  const quiet = new Promise(res => {
+    const go = () => (window.requestIdleCallback ? requestIdleCallback(res, { timeout: 1500 }) : setTimeout(res, 300));
+    document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
+  });
+  new IntersectionObserver(es => { if (es[0].isIntersecting) quiet.then(start); }, { rootMargin: '1600px 0px' }).observe(root);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && vis && !raf) wake(); });
   new ResizeObserver(resize).observe(pin);
   new IntersectionObserver(es => { if (es[0].isIntersecting) quotes.forEach(q => q.el.setAttribute('data-pos', 'on')); }).observe(root);   // the letters rise in once
   fit();

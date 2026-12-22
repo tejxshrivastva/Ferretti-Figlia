@@ -3,11 +3,22 @@
 // No plate: the dish is the whole show.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 export const rad = THREE.MathUtils.degToRad;
 export const clamp = THREE.MathUtils.clamp;
-const loader = new GLTFLoader();
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);   // the models in /3d/m are meshopt-compressed (see tools/optimize-models.mjs)
 const cache = new Map(); // model url -> Promise<entry>
+
+// What this device can comfortably draw. Phones and weak laptops get the small models and a lighter picture; everything else the full-fat ones.
+const mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
+export const PHONE = matchMedia('(max-width: 820px)').matches || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 820);
+export const LOW = PHONE || mem <= 4 || cores <= 4;
+export const TIER = LOW ? 'mini' : 'lite';          // cards and the river: ~8k triangles + 512px textures, or ~18k + 1024px
+const FULL_TIER = PHONE ? 'lite' : 'full';          // product page: the whole detail on a computer, the lite model on a phone
+const fileOf = d => d.model.split('/').pop();
+export const cardModel = d => 'm/' + TIER + '/' + fileOf(d);
+export const pdpModel = d => 'm/' + FULL_TIER + '/' + fileOf(d);
 
 // How big a dish LOOKS, not how long its longest side is: the area of its silhouette (convex outline), averaged over a half turn,
 // seen from a little above. A flat wide cake and a tall loaf with the same number come out looking the same size.
@@ -72,9 +83,20 @@ export function loadEntry(base, d, onProgress) {
     });
     p.catch(() => cache.delete(url));
     cache.set(url, p);
-    if (cache.size > 9) cache.delete(cache.keys().next().value); // forget the oldest (GC reclaims it)
+    if (cache.size > 12) cache.delete(cache.keys().next().value); // forget the oldest (GC reclaims it)
   }
   return p;
+}
+
+// Hands a dish's graphics memory back (its vertex buffers and textures). Nothing is lost: if the dish is drawn again the
+// renderer uploads it again by itself. Used so that a long scroll through 24 dishes never piles up hundreds of MB on a phone.
+export function releaseGPU(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    o.geometry.dispose();
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    ms.forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } });
+  });
 }
 
 // root -> tilt (leans the top a little towards the viewer) -> spin (turns) -> the dish itself.

@@ -7,7 +7,8 @@
 //   v.dispose();   // frees the WebGL context
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=11';
+import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights, pdpModel, LOW } from './dish-core.js';
+import { scaleU } from './vetrina-data.js';
 
 const TARGET = 2.7;   // how big every dish LOOKS, in world units: same silhouette area for all (see dish-core), so they all look the same size
 
@@ -18,12 +19,12 @@ export function createDishViewer(el, dish, opts = {}) {
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch (err) {
     onStatus('The 3D view needs WebGL, which this browser has switched off.');
     return { dispose() {}, unsupported: true };
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -47,7 +48,7 @@ export function createDishViewer(el, dish, opts = {}) {
   // elastic pull: x/y are the dish's offset from its place, in world units; tx/ty are where the pointer wants it (pixels, already rubber-banded)
   const pull = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, sx: 0, sy: 0 };
   const rubber = (d, L) => Math.sign(d) * L * (1 - Math.exp(-Math.abs(d) / L));   // 1:1 at first, then it gets harder to pull; never passes L
-  const reach = () => clamp(0.2 * el.clientHeight, 80, 190);
+  const reach = () => clamp(0.2 * el.clientHeight, 80 * scaleU(), 190 * scaleU());
 
   function layout() {
     const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
@@ -81,7 +82,7 @@ export function createDishViewer(el, dish, opts = {}) {
     onStatus('Plating');
     let entry;
     try {
-      entry = await loadEntry(base, d, ev => { if (my === token && ev.total) onStatus('Plating · ' + Math.round(ev.loaded / ev.total * 100) + '%'); });
+      entry = await loadEntry(base, { model: pdpModel(d), rot: d.rot }, ev => { if (my === token && ev.total) onStatus('Plating · ' + Math.round(ev.loaded / ev.total * 100) + '%'); });
     } catch (err) {
       if (my === token) onStatus('This one is still in the oven');
       return;

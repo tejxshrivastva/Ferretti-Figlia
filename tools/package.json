@@ -1,0 +1,19 @@
+{
+  "name": "ferretti-figlia-tools",
+  "private": true,
+  "description": "Build tools for the site: model optimiser, image baker and the JS bundler. The site itself stays static; run these only when assets or scripts change.",
+  "type": "module",
+  "scripts": {
+    "models": "node optimize-models.mjs",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/extensions": "^4.0.0",
+    "@gltf-transform/functions": "^4.0.0",
+    "esbuild": "^0.24.0",
+    "meshoptimizer": "^0.22.0",
+    "sharp": "^0.33.0",
+    "three": "0.160.0"
+  }
+}

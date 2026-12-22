@@ -7,14 +7,18 @@
 // 24 WebGL canvases would crash a phone, so ONE renderer draws every dish and each result is copied into the small 2D
 // canvas that lives inside its own card (plus a tiny blurred copy that shows through the glass). That keeps the dish
 // an ordinary piece of the page: it scrolls with the card and is clipped by the rail like everything else.
-// The models are the light versions in /3d/lite (about 0.5 MB each instead of 4 MB).
+// The models are the small versions in /3d/m (mini on phones, lite elsewhere: 0.1 to 0.5 MB each).
+// Kept light on purpose: the picture is only as big as the card on this screen, every dish's spot in its picture is
+// stored (card-layout.js) instead of being searched for, pictures far off screen give their memory back, and only a few
+// dishes at a time keep their textures in the graphics card.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { DISHES } from './vetrina-data.js?v=3';
-import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights } from './dish-core.js?v=11';
+import { DISHES, BASE3D } from './vetrina-data.js';
+import { rad, clamp, loadEntry, buildDish, blobMaterial, addLights, cardModel, releaseGPU, LOW } from './dish-core.js';
+import { LAYOUT } from './card-layout.js';
 
-const BASE = new URL('../', import.meta.url).href;   // the 3d/ folder
-const PX = 800;                                      // the square every dish is drawn into
+const BASE = BASE3D;                                 // the 3d/ folder
+let PX = 800;                                        // the square every dish is drawn into; set from the size of a card on this screen
 const TARGET = 2.1;                                  // how big every dish LOOKS (same silhouette area for all, see dish-core)
 const VIEW = 2.7 / 0.8;                           // world units across the picture, at the dish
 const TILT = 24;                                     // degrees the top leans towards you, so flat cakes show their top
@@ -37,8 +41,15 @@ const anim = new Set();     // instances that are moving right now
 let raf = 0, loading = 0, shown = null;
 const queue = [];
 
-function initGL() {
+// as many pixels as the card shows on this screen (and no more): a card 350 px wide on a 2x screen needs 700
+function pxFor(canvas) {
+  const w = canvas.getBoundingClientRect().width || 360;
+  return clamp(Math.round(w * Math.min(devicePixelRatio || 1, LOW ? 1.75 : 2) / 16) * 16, 320, 1024);
+}
+
+function initGL(canvas) {
   if (renderer || glFailed) return !!renderer;
+  PX = pxFor(canvas);
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch (e) { glFailed = true; return false; }
@@ -67,13 +78,12 @@ function initGL() {
 
 /* ---------------- loading, a few at a time ---------------- */
 function pump() {
-  while (loading < 3 && queue.length) {
+  while (loading < (LOW ? 2 : 3) && queue.length) {
     const inst = queue.shift();
     if (!inst.vis) { inst.state = 'idle'; continue; }       // scrolled away before its turn: ask again later
     loading++;
-    const file = inst.d.model.split('/').pop();
-    loadEntry(BASE, { model: 'lite/' + file, rot: inst.d.rot }).then(entry => {
-      if (!initGL()) throw new Error('no webgl');
+    loadEntry(BASE, { model: cardModel(inst.d), rot: inst.d.rot }).then(entry => {
+      if (!initGL(inst.canvas)) throw new Error('no webgl');
       build(inst, entry);
     }).catch(() => { inst.state = 'failed'; inst.canvas.closest('.slot')?.classList.add('no3d'); })
       .finally(() => { loading--; pump(); });
@@ -92,19 +102,9 @@ function measure() {
   return x1 < 0 ? null : { x0: x0 / 128, x1: (x1 + 1) / 128, y0: y0 / 128, y1: (y1 + 1) / 128 };
 }
 
-function build(inst, entry) {
-  if (shown) { shown.dd.root.visible = shown.blob.visible = false; shown = null; }   // only this dish may be in the scene while it is measured
-  const dd = buildDish(entry, inst.d, TARGET, TILT);
-  const blob = new THREE.Mesh(blobGeo, blobMat.clone());
-  blob.rotation.x = -Math.PI / 2;
-  blob.renderOrder = 1;
-  dd.root.visible = blob.visible = false;
-  scene.add(dd.root, blob);
-  dd.ground = -(dd.height / 2) - 0.2;
-  inst.dd = dd; inst.blob = blob;
-  inst.rest = REST_BY[inst.slug] ?? REST;
-  inst.a = inst.rest;
-
+// Where each dish stands in its picture. Found once by search (solve, below) and stored in card-layout.js, so a phone
+// does not have to render every dish dozens of times just to centre it. Dishes missing from the file are still searched for.
+function solve(inst, entry, dd) {
   // find the size and spot that give every dish the same footing: standing on the same line, centred, and as big as
   // the card can take. Then turn it all the way round at hover size, see the widest and tallest it ever gets, and if that
   // would touch the edge of its picture, make it a little smaller and try again. So the turn can never cut it off.
@@ -149,11 +149,49 @@ function build(inst, entry) {
     cap = base.s * f * 0.97;
     base = place(cap);
   }
-  inst.base = base;
+  return base;
+}
+
+function build(inst, entry) {
+  if (shown) { shown.dd.root.visible = shown.blob.visible = false; shown = null; }   // only this dish may be in the scene while it is measured
+  const dd = buildDish(entry, inst.d, TARGET, TILT);
+  const blob = new THREE.Mesh(blobGeo, blobMat.clone());
+  blob.rotation.x = -Math.PI / 2;
+  blob.renderOrder = 1;
+  dd.root.visible = blob.visible = false;
+  scene.add(dd.root, blob);
+  dd.ground = -(dd.height / 2) - 0.2;
+  inst.dd = dd; inst.blob = blob; inst.entry = entry;
+  inst.rest = REST_BY[inst.slug] ?? REST;
+  inst.a = inst.rest;
+  const L = LAYOUT[inst.slug];
+  inst.base = L ? { s: L.s, x: L.x, y: L.y } : solve(inst, entry, dd);
   inst.state = 'ready';
   frame(inst);
   inst.canvas.classList.add('is-ready');
   if (inst.hoverT) wake(inst);
+}
+
+// Only a few dishes keep their textures in the graphics card at once; the least recently drawn hand theirs back (and
+// are uploaded again by themselves if they are drawn once more).
+const resident = [];
+function use(entry) {
+  const i = resident.indexOf(entry); if (i >= 0) resident.splice(i, 1);
+  resident.push(entry);
+  while (resident.length > (LOW ? 4 : 6)) releaseGPU(resident.shift().scene);
+}
+
+// A picture far off screen gives its pixels back; it is drawn again (quickly) when you scroll back near it.
+function release(inst) {
+  if (inst.state !== 'ready') return;
+  anim.delete(inst);
+  if (shown === inst) shown = null;
+  scene.remove(inst.dd.root, inst.blob);
+  inst.blob.material.dispose();
+  inst.dd = inst.blob = inst.base = inst.entry = null;
+  inst.canvas.width = inst.canvas.height = 0;
+  inst.canvas.classList.remove('is-ready');
+  inst.state = 'idle'; inst.h = inst.hoverT = inst.v = inst.p = 0; inst.target = null; inst.drag = false;
 }
 
 /* ---------------- drawing ---------------- */
@@ -176,6 +214,7 @@ function frame(inst) {
   renderer.render(scene, camera);
   inst.ctx.clearRect(0, 0, PX, PX);
   inst.ctx.drawImage(renderer.domElement, 0, 0);
+  use(inst.entry);
 }
 
 function step(inst, t) {
@@ -215,9 +254,12 @@ const io = new IntersectionObserver(entries => {
   entries.forEach(e => {
     const inst = all.get(e.target); if (!inst) return;
     inst.vis = e.isIntersecting;
-    if (inst.vis && inst.state === 'idle') { inst.state = 'loading'; inst.canvas.width = inst.canvas.height = PX; queue.push(inst); pump(); }
+    if (inst.vis && inst.state === 'idle') { inst.state = 'loading'; if (!renderer) PX = pxFor(inst.canvas); inst.canvas.width = inst.canvas.height = PX; queue.push(inst); pump(); }
   });
 }, { rootMargin: '360px 120px' });
+const far = new IntersectionObserver(entries => {
+  entries.forEach(e => { const inst = all.get(e.target); if (inst && !e.isIntersecting) release(inst); });
+}, { rootMargin: '1400px 900px' });
 
 function bind(canvas) {
   if (all.has(canvas)) return;
@@ -264,6 +306,7 @@ function bind(canvas) {
     card.addEventListener('click', e => { if (inst.moved) { e.stopPropagation(); e.preventDefault(); inst.moved = false; } }, true);
   }
   io.observe(canvas);
+  far.observe(canvas);
 }
 function scan(root) { (root || document).querySelectorAll('canvas.dish3d').forEach(bind); }
 
@@ -271,3 +314,24 @@ scan();
 let pend = 0;
 new MutationObserver(() => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; scan(); }); })
   .observe(document.body, { childList: true, subtree: true });
+
+/* ---------------- dev tool: work out every dish's stored spot ----------------
+   Open the page with ?layouts=1 (at the top of the page, before any card is on screen), run  await __ffLayouts()  in the console and
+   save the result as card-layout.js. Needed again only when a model or the picture framing changes. */
+if (location.search.includes('layouts=1')) {
+  window.__ffLayouts = async () => {
+    const out = {};
+    for (const d of DISHES) {
+      const slug = slugify(d.name);
+      const entry = await loadEntry(BASE, { model: 'm/lite/' + d.model.split('/').pop(), rot: d.rot });
+      if (!initGL({ getBoundingClientRect: () => ({ width: 400 }) })) throw new Error('no webgl');
+      renderer.setSize(800, 800, false); PX = 800;
+      const dd = buildDish(entry, d, TARGET, TILT);
+      dd.root.visible = false; scene.add(dd.root);
+      const b = solve({ rest: REST_BY[slug] ?? REST, d, slug }, entry, dd);
+      scene.remove(dd.root);
+      out[slug] = { s: +b.s.toFixed(5), x: +b.x.toFixed(5), y: +b.y.toFixed(5) };
+    }
+    return out;
+  };
+}

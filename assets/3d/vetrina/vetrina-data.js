@@ -3,6 +3,12 @@
 // so the catalog card and La Vetrina share one cart line and one price.
 // size = largest dimension of the food on the plate, in plate units (plate = 1.9).
 
+// The 3d/ folder, whatever the page is called or wherever the scripts end up (the scripts are bundled into assets/dist).
+export const BASE3D = new URL('assets/3d/', document.baseURI).href;
+
+// The page's screen scale (--u in the stylesheet): 1 on laptops and phones, more on big screens and TVs. For the few pixel sizes that live in scripts.
+export const scaleU = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+
 export const CATS = [
   { key: 'pasticceria', label: 'Pasticceria', en: 'Pastries' },
   { key: 'torte', label: 'Torte', en: 'Cakes' },

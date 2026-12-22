@@ -1,62 +1,17 @@
 # Ferretti & Figlia — bakery site
 
-Standalone, framework-free implementation of the Claude Design project
-(`claude.ai/design/p/8ae6d978-…`). No build step, no runtime — open the `.html`
-files directly, or serve the folder (e.g. `python3 -m http.server`).
+Static site: one `index.html`, served as it is (GitHub Pages). The page's scripts are bundled by a small build step, so
+**after changing anything in `assets/shop`, `assets/3d/vetrina/*.js` or `assets/app-entry.js`, run:**
 
-## Pages
-- **`index.html`** (homepage) ← `Home.dc.html`
-  - Fullscreen video hero (Cormorant Garamond wordmark).
-  - "Our Story" — draggable photo collage that scatters/gathers on scroll (desktop),
-    stacked photo grids on mobile.
-  - "What We Make" — category chips + a 24-item catalog with **add-to-cart**, a sticky
-    order bar, and **WhatsApp checkout** (`wa.me/919575270453`).
-  - "Locations" — two cards with live Google Maps embeds, hours and phone.
-  - Shared floating nav, reveal-on-scroll, card-shine, footer.
-- **`Wholesale.html`** ← `Wholesale.dc.html`
-  - Dark hero + lazy video, "What We Supply" shine cards, a 420vh 3D scroll-wheel
-    ("The wholesale difference"), and an enquiry form → `mailto:` + inline success.
+    cd tools && npm install   # once
+    npm run build             # bundles the scripts into assets/dist/ and points index.html at them
 
-Nav/footer links point to `Home.html` / `Wholesale.html` (the `.dc.html` comps become
-plain `.html`).
+Other tools (all in `tools/`):
+- `npm run models`  — rebuilds the compressed dish models in `assets/3d/m/{full,lite,mini}` from the originals in `assets/3d/NN-name/model/`.
+- `python3 tools/bake-hero.py` — bakes the hero photo (colour grade + film grain) into `assets/hero-bg.webp` / `hero-bg-m.webp`.
+- `tools/compare.html` — side-by-side look of the model sizes (`?d=tartufo`).
+- Card placement of each dish is stored in `assets/3d/vetrina/card-layout.js` (how to regenerate: see the dev tool at the bottom of `card-dishes.js`).
 
-## Assets — IMPORTANT
-Filenames match the design exactly, so dropping these `.html` files into the exported
-Claude Design project folder (which already ships a full `assets/`) makes everything
-resolve with no edits.
-
-A few real assets were larger than the design API's 256 KiB read limit, so this folder
-ships **branded placeholders** (each stamped "PLACEHOLDER"). Replace with the export
-originals:
-
-**Real (pulled from the design):** `logo-trimmed.png`, `cur-cake.png`,
-`cur-strawberry.png`, `icon-cakes.png`, `icon-pastries.png`, `icon-seasonal.png`.
-
-**Placeholders to swap:**
-- `story-1…8.jpeg` — Our Story collage
-- `w-supply-bread/pastry/catering.jpeg` — Wholesale supply cards
-- `c-nonna / c-ricotta / c-crostata / c-caprese / c-millefoglie.jpeg` and
-  `s-panettone / s-colomba / s-castagnaccio / s-fico / s-zeppole / s-pandoro.jpeg` — cake & seasonal photos
-- `loc-carlton.jpeg`, `loc-brunswick.jpeg` — location photos
-- `story-bg.jpg` — repeating paper texture
-- `icon-breads.png` — Seasonal chip icon (line glyph)
-- `hero-poster.jpg` — poster shown until `hero.mp4` is present
-- **Missing (copy from export):** `hero.mp4` (Home), `wholesale-hero.mp4` (Wholesale)
-
-Products in Pastries & Breads (and Tiramisù) intentionally render the design's empty
-image-slot look — a soft ceramic tile with the item name — matching the comp.
-
-## Favicon & social thumbnail (drop-in)
-Both pages already reference these two files — just add them to `assets/`:
-- `assets/favicon.png` — the bread-and-wheat logo (square, e.g. 512×512). Used for the
-  browser tab and the iOS home-screen icon.
-- `assets/thumbnail.jpg` — social share image shown when the site is linked (Open Graph /
-  Twitter card; ~1200×630 recommended).
-
-On deploy, change the two `og:image` / `twitter:image` paths to your full
-`https://…/assets/thumbnail.jpg` URL — most scrapers require an absolute URL.
-
-## Notes
-- Enquiry form and footer email links use `tejxshrivastava@gmail.com` (from the comps).
-  Swap for a real endpoint (e.g. Web3Forms) for server-side handling.
-- Everything is theme-fixed to the brand palette; no dark-mode handling (matches design).
+How it stays fast: dish models are meshopt-compressed in three sizes (phones get `mini`), card pictures are only as big as the card,
+the river draws straight to two canvases and lowers its own quality on slow devices, fonts are self-hosted, one hashed script.
+Every pixel size in the CSS is `calc(Npx*var(--u))`; `--u` is 1 up to laptop size and steps up on big monitors and TVs (write new sizes the same way).

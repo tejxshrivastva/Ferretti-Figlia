@@ -1,0 +1,122 @@
+{
+ "cornetto-dorato": {
+  "full": 1010944,
+  "lite": 320688,
+  "mini": 141592
+ },
+ "il-gattopardo": {
+  "full": 1132512,
+  "lite": 383388,
+  "mini": 143524
+ },
+ "nuvola-alla-crema": {
+  "full": 1061868,
+  "lite": 380056,
+  "mini": 133464
+ },
+ "tiramisu-risveglio": {
+  "full": 1119620,
+  "lite": 383756,
+  "mini": 169608
+ },
+ "velluto-di-new-york": {
+  "full": 849140,
+  "lite": 274280,
+  "mini": 123204
+ },
+ "limone-damalfi": {
+  "full": 700544,
+  "lite": 216580,
+  "mini": 97728
+ },
+ "notte-di-cioccolato": {
+  "full": 1024452,
+  "lite": 340740,
+  "mini": 155204
+ },
+ "focaccia-dellalba": {
+  "full": 968136,
+  "lite": 319392,
+  "mini": 150704
+ },
+ "pane-del-cuore": {
+  "full": 1316560,
+  "lite": 459828,
+  "mini": 166224
+ },
+ "spaghetti-pomodoro": {
+  "full": 988032,
+  "lite": 333540,
+  "mini": 168496
+ },
+ "lasagna": {
+  "full": 966780,
+  "lite": 326416,
+  "mini": 158356
+ },
+ "new-york-cheesecake": {
+  "full": 829148,
+  "lite": 260304,
+  "mini": 125092
+ },
+ "blueberry-cheesecake": {
+  "full": 848064,
+  "lite": 272184,
+  "mini": 121736
+ },
+ "biscoff-cheesecake": {
+  "full": 1158140,
+  "lite": 410184,
+  "mini": 192840
+ },
+ "sfogliatella-riccia": {
+  "full": 1246648,
+  "lite": 424048,
+  "mini": 173360
+ },
+ "arancino": {
+  "full": 706772,
+  "lite": 219324,
+  "mini": 94232
+ },
+ "delizia-al-limone": {
+  "full": 528292,
+  "lite": 157612,
+  "mini": 76628
+ },
+ "cassata-siciliana": {
+  "full": 665624,
+  "lite": 201572,
+  "mini": 95500
+ },
+ "tartufo": {
+  "full": 1456244,
+  "lite": 498232,
+  "mini": 172648
+ },
+ "baba-al-rum": {
+  "full": 680936,
+  "lite": 200684,
+  "mini": 88488
+ },
+ "zeppola-di-san-giuseppe": {
+  "full": 1065552,
+  "lite": 349756,
+  "mini": 146052
+ },
+ "panino-caprese": {
+  "full": 1173636,
+  "lite": 391968,
+  "mini": 154148
+ },
+ "pandoro": {
+  "full": 1055916,
+  "lite": 368456,
+  "mini": 131972
+ },
+ "torta-della-nonna": {
+  "full": 1028404,
+  "lite": 341392,
+  "mini": 138940
+ }
+}

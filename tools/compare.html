@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>model compare</title>
+<!-- Side-by-side check of the model sizes: ?d=tartufo shows the old lite model, then new full / lite / mini, lit the way the site lights them. -->
+<style>body{margin:0;background:#FFF1F8;font:12px/1.2 system-ui}canvas{display:block}#t{position:fixed;left:0;right:0;bottom:6px;display:flex;justify-content:space-around;color:#555}</style>
+<script type="importmap">{"imports":{"three":"/tools/node_modules/three/build/three.module.js","three/addons/":"/tools/node_modules/three/examples/jsm/"}}</script>
+<div id="t"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search), name = q.get('d') || 'tartufo', rot = q.get('rot') === '1', yaw = +(q.get('yaw') || -0.55);
+const rows = [['old lite', `/assets/3d/lite/${name}.glb`], ['new full', `/assets/3d/m/full/${name}.glb`], ['new lite', `/assets/3d/m/lite/${name}.glb`], ['new mini', `/assets/3d/m/mini/${name}.glb`]];
+const W = 1600, H = 520;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xfff1e0, 0x3a2418, 0.8));
+const key = new THREE.DirectionalLight(0xfff0de, 2.4); key.position.set(2.6, 6, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffd6c4, 1.4); rim.position.set(-4, 3, -4.5); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xfff4ea, 0.7); fill.position.set(-4, 1.5, 4); scene.add(fill);
+const cam = new THREE.PerspectiveCamera(20, W / H, 0.1, 100); cam.position.set(0, 2.2, 14); cam.lookAt(0, 0, 0);
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const info = [];
+await Promise.all(rows.map(async ([label, url], i) => {
+  const t0 = performance.now();
+  let g; try { g = await loader.loadAsync(url + "?t=" + Date.now()); } catch (e) { info[i] = label + ': FAILED ' + e.message; return; }
+  const ms = Math.round(performance.now() - t0);
+  const root = new THREE.Group(); const holder = g.scene; if (rot) holder.rotation.x = Math.PI / 2;
+  root.add(holder); root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root, true), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  const k = 2.5 / Math.max(s.x, s.y, s.z); holder.position.sub(c); const wrap = new THREE.Group(); wrap.add(root); wrap.scale.setScalar(k);
+  wrap.position.set((i - 1.5) * 3.3, 0, 0); wrap.rotation.y = yaw; wrap.rotation.x = 0.28; scene.add(wrap);
+  let tris = 0; g.scene.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+  info[i] = `${label}: ${Math.round(tris / 1000)}k tris, load ${ms} ms`;
+}));
+renderer.render(scene, cam);
+document.getElementById('t').innerHTML = info.map(s => `<span>${s}</span>`).join('');
+window.__done = true;
+</script>
