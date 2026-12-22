@@ -29,6 +29,31 @@ const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().re
 DISHES.forEach((d, i) => { d.slug = slugify(d.name); d.i = i; });
 const BY_SLUG = {};
 DISHES.forEach(d => { BY_SLUG[d.slug] = d; });
+
+// Markings on some dishes: gold badges for the favourites, a sale price (the old price struck through), and a few "new" / "limited" notes.
+// kind: gold = solid gold seal, line = gold outline, sale = white seal with the old price shown, new = white outline.
+const MARKS = {
+  'Cornetto Dorato':        { kind: 'gold', text: 'Highly ordered' },
+  'Tiramisù del Risveglio': { kind: 'gold', text: 'Highly ordered' },
+  'Velluto di New York':    { kind: 'gold', text: 'Bestseller' },
+  'Notte di Cioccolato':    { kind: 'gold', text: 'Highly ordered' },
+  'Limone d’Amalfi':        { kind: 'gold', text: 'Chef’s pick' },
+  'Nuvola alla Crema':      { kind: 'sale', text: 'Sale', price: 4.5 },
+  'Focaccia dell’Alba':     { kind: 'sale', text: 'Sale', price: 6.5 },
+  'Domenica a Firenze':     { kind: 'sale', text: 'Sale', price: 7.5 },
+  'Conchiglia di Napoli':   { kind: 'new',  text: 'New' },
+  'Tartufo di Pizzo':       { kind: 'new',  text: 'New' },
+  'Il Re di Napoli':        { kind: 'line', text: 'Selling fast' },
+  'Delizia di Sorrento':    { kind: 'line', text: 'Limited batch' }
+};
+DISHES.forEach(d => {
+  const m = MARKS[d.name]; if (!m) return;
+  d.mark = m;
+  if (m.kind === 'gold') d.tag = '';                       // the gold seal replaces the older "Most ordered" tag
+  if (m.kind === 'sale') { d.was = d.price; d.price = m.price; }   // the cart and WhatsApp message use the sale price too
+});
+const markHTML = d => d.mark ? '<span class="prod-mark mk-' + d.mark.kind + '">' + (d.mark.kind === 'gold' ? '<i aria-hidden="true">★</i>' : '') + esc(d.mark.text) + '</span>' : '';
+const priceHTML = d => (d.was ? '<s class="was">' + money(d.was) + '</s>' : '') + money(d.price);
 const N = DISHES.length;
 
 /* ---------------- Cart (shared with La Vetrina) ---------------- */
@@ -108,12 +133,12 @@ function cardHTML(d) {
     '<div class="slot">' +
       '<canvas class="dish3d" role="img" aria-label="' + esc(d.name + ', ' + d.dish + ' (3D model, turns when you point at it)') + '"></canvas>' +
       '<span class="dish-grab" aria-hidden="true"></span>' +
-      (d.tag ? '<span class="prod-tag">' + esc(d.tag) + '</span>' : '') + '</div>' +
+      (d.tag ? '<span class="prod-tag">' + esc(d.tag) + '</span>' : '') + markHTML(d) + '</div>' +
     '<div class="prod-body">' +
       '<h4 class="prod-title"><a href="#/product/' + d.slug + '">' + esc(d.name) + '</a></h4>' +
       '<p class="prod-dish">' + esc(d.dish) + '</p>' +
       '<p class="prod-desc">' + esc(d.desc) + '</p>' +
-      '<div class="prod-foot"><span class="prod-price">' + money(d.price) + '<small>/ ' + esc(UNIT[d.unit] || d.unit) + '</small></span>' +
+      '<div class="prod-foot"><span class="prod-price">' + priceHTML(d) + '<small>/ ' + esc(UNIT[d.unit] || d.unit) + '</small></span>' +
         '<span class="prod-action" data-ctl="' + d.cartId + '"></span></div>' +
     '</div></article>';
 }
@@ -252,11 +277,11 @@ function pdpHTML(d) {
         '<p class="pdp-crumb">' + esc(cat.label) + ' <i></i> ' + pad(d.i + 1) + ' / ' + N + '</p></div>' +
       '<h1 class="pdp-name" style="--len:' + len + '" aria-label="' + esc(d.name) + '">' + lines.map(l => '<span>' + esc(l) + '</span>').join('') + '</h1>' +
       '<div class="pdp-left">' +
-        (d.tag ? '<span class="pdp-tag">' + esc(d.tag) + '</span>' : '') +
+        (d.tag ? '<span class="pdp-tag">' + esc(d.tag) + '</span>' : '') + (d.mark ? markHTML(d).replace('prod-mark', 'prod-mark pdp-mark') : '') +
         '<p class="pdp-dish">' + esc(d.dish) + '</p>' +
         '<p class="pdp-desc">' + esc(d.desc) + '</p></div>' +
       '<div class="pdp-right">' +
-        '<p class="pdp-price">' + money(d.price) + '<small>/ ' + esc(UNIT[d.unit] || d.unit) + '</small></p>' +
+        '<p class="pdp-price">' + priceHTML(d) + '<small>/ ' + esc(UNIT[d.unit] || d.unit) + '</small></p>' +
         '<div class="pdp-buy" data-ctl="' + d.cartId + '" data-style="pdp"></div>' +
         '<p class="pdp-note">Order here and finish on WhatsApp. Collect from Carlton or Brunswick East.</p></div>' +
     '</div></div>' +
