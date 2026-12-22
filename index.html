@@ -94,7 +94,7 @@ button{font-family:var(--ui);}
 .chip .arw{margin-left:auto;color:var(--ink-muted);font-size:16px;font-weight:500;}
 .cat-block{margin-bottom:clamp(56px,6vw,88px);scroll-margin-top:90px;}
 .cat-block:last-child{margin-bottom:0;}
-.cat-block-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:28px;}
+.cat-block-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:0;margin-bottom:4px;}
 .cat-block-head h3{font-family:var(--sans);font-weight:600;font-size:clamp(22px,2.2vw,24px);line-height:32px;letter-spacing:-.04em;margin:0;color:var(--ink);}
 .cat-block-head p{font-size:14px;font-weight:400;color:var(--ink-muted);margin:0;}
 .prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
@@ -334,7 +334,7 @@ html{scroll-padding-top:0;}   /* the header floats over the page, so every secti
    25% of the way down the card and rises above it, the text starts below that line, so they never touch.
    --rise is how far the tallest dish can poke above a card; the rails and grids keep that much room free. */
 .prod-rail,.pdp-more{container-type:inline-size;}
-.prod{--base:26cqw;--rise:54cqw;container-type:inline-size;position:relative;overflow:visible;border-radius:26px;
+.prod{--base:26cqw;--rise:40cqw;container-type:inline-size;position:relative;overflow:visible;border-radius:26px;
   background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.85);
   -webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
   box-shadow:0 0 0 1px rgba(23,23,23,.06),0 22px 40px -28px rgba(23,23,23,.34),inset 0 1px 0 #fff,inset 0 -26px 36px -26px rgba(255,255,255,.9);
@@ -349,9 +349,9 @@ html{scroll-padding-top:0;}   /* the header floats over the page, so every secti
 .prod-body{z-index:1;padding:6px 20px 20px;}
 .prod-title a::after{inset:calc(-1 * var(--rise)) 0 0 0;}   /* the whole card, and the part the dish rises into, opens the dish page */
 .prod-rail{--cw:calc((100cqw - 60px) / 4);}
-.prod-track{padding-top:calc(var(--cw) * .54 + 6px);padding-bottom:56px;margin-bottom:-56px;}
-.rail-btn{top:calc(50% + var(--cw) * .27 - 22px);}
-.pdp-more .prod-grid{--cw:calc((100cqw - 48px) / 3);padding-top:calc(var(--cw) * .54);row-gap:calc(var(--cw) * .54 + 24px);}
+.prod-track{padding-top:calc(var(--cw) * .40 + 6px);padding-bottom:56px;margin-bottom:-56px;}
+.rail-btn{top:calc(50% + var(--cw) * .2 - 22px);}
+.pdp-more .prod-grid{--cw:calc((100cqw - 48px) / 3);padding-top:calc(var(--cw) * .40);row-gap:calc(var(--cw) * .40 + 24px);}
 @media(max-width:1200px){.prod-rail{--cw:calc((100cqw - 40px) / 3);}}
 @media(max-width:1024px){.pdp-more .prod-grid{--cw:calc((100cqw - 24px) / 2);}}
 @media(max-width:760px){.prod-rail{--cw:78cqw;}}
@@ -360,7 +360,7 @@ html{scroll-padding-top:0;}   /* the header floats over the page, so every secti
 /* repeated cards only show while a rail loops */
 .prod-rail:not(.is-loop) .prod-clone{display:none;}
 /* the dish can be grabbed: an invisible layer over the dish area (it ends at the baseline, so the title and text stay clickable) */
-.dish-grab{position:absolute;z-index:3;left:50%;transform:translateX(-50%);top:calc(var(--base) - 0.8 * 100cqw);width:100cqw;height:calc(0.82 * 100cqw);cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+.dish-grab{position:absolute;z-index:3;left:50%;transform:translateX(-50%);top:calc(var(--base) - 0.66 * 100cqw);width:100cqw;height:calc(0.68 * 100cqw);cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
 .dish-grab:active{cursor:grabbing;}
 .prod-tag{z-index:4;}
 @supports not (container-type:inline-size){.prod-track{padding-top:110px;}.pdp-more .prod-grid{padding-top:110px;row-gap:134px;}.slot{height:120px;}.dish3d{width:300px;top:-110px;}}
@@ -415,7 +415,7 @@ html{scroll-padding-top:0;}   /* the header floats over the page, so every secti
   background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);
   -webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
   box-shadow:0 0 0 1px rgba(23,23,23,.07),0 16px 28px -14px rgba(23,23,23,.42),inset 0 1px 0 #fff;
-  top:calc(50% + var(--cw) * .27 - 45px);
+  top:calc(50% + var(--cw) * .2 - 45px);
   transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s ease,background .3s ease,opacity .3s ease;}
 .rail-btn:hover{transform:translateY(-4px);background:rgba(255,255,255,.96);border-color:#fff;
   box-shadow:0 0 0 1px rgba(23,23,23,.1),0 22px 32px -14px rgba(23,23,23,.48),inset 0 1px 0 #fff;}
