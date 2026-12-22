@@ -1,4 +1,4 @@
-// La Vetrina as a river of dishes.
+// La Vetrina as a floating cloud of dishes.
 // One screen. All 24 dishes drift across it on their own, left to right, scattered at different heights, 5 or 6 on screen at once,
 // and the river loops for ever: whatever leaves on the right comes round again on the left. Some dishes stand BEHIND the huge
 // block-letter text, some in FRONT of it, each turning on the spot. The river keeps its pace when you point at a dish.
@@ -57,7 +57,7 @@ function boot() {
       d, i, slug: slugify(d.name), dish: null, rot: i * 1.7, hov: 0, sx: 0, sy: 0, sr: 0, show: false,
       yf: (frac(i * 0.382 + 0.17) - 0.5) * 0.8,           // height across the screen, -0.4 .. 0.4 of its height
       jx: (h1 - 0.5) * 0.05,                               // a little sideways shuffle
-      front: FRONT.has(nm),                                // the ones he likes stand in front of the text, the rest behind it
+      front: false,                                        // set by layoutCloud: dishes nearer than the middle plane draw on the front canvas
       spin: 0.35 + h3 * 0.5, lean: (h2 - 0.5) * 0.4, ph: h3 * 6.28, dep: h1
     };
   });
@@ -113,7 +113,7 @@ function boot() {
       q.lines.forEach(l => { l.style.fontSize = sz.toFixed(1) + 'px'; });
     });
   }
-  if (document.fonts) { document.fonts.load('600 1em "Cormorant Garamond"').then(fit, () => {}); document.fonts.ready.then(fit); }
+  if (document.fonts) { const refit = () => { fit(); if (W > 50) layoutCloud(); }; document.fonts.load('600 1em "Cormorant Garamond"').then(refit, () => {}); document.fonts.ready.then(refit); }
 
   /* ---------- WebGL: one renderer per layer, each drawing into its own canvas ---------- */
   const FOV = 24, CAM_Z = 14;
@@ -148,12 +148,13 @@ function boot() {
     // every dish was built to look the same size (dish-core), so one number sizes them all; only the extremes are held back
     const wide = it.dish.radius * 2, tall = it.dish.height;
     const kw = visW * (narrow ? 0.3 : 0.19), kh = visH * (narrow ? 0.2 : 0.31);
-    it.k = Math.min(kw / 1.2 * 1.1, 1.3 * Math.min(kw / wide, kh / tall)) * (it.front ? 1.05 : 0.95);
+    it.k = Math.min(kw / 1.2 * 1.1, 1.3 * Math.min(kw / wide, kh / tall)) * 0.74;
   }
   function resize() {
     W = pin.clientWidth; H = pin.clientHeight;
     narrow = W / H < 0.85;
     fit();
+    layoutCloud();
     if (!back) return;
     const pr = Math.max(0.5, Math.min(devicePixelRatio || 1, 1.5) * Q.scale);
     for (const L of [back, front]) {
@@ -170,7 +171,6 @@ function boot() {
   /* ---------- loading: whatever is needed soonest first ---------- */
   let Ts = 0, loading = 0;
   // where a dish sits along the loop (0 = the right-hand end of the stack, negative = further left); wraps round the 24
-  const slot = i => { const dlo = layout().dlo; return ((((Ts - i - dlo) % N) + N) % N) + dlo; };
   async function loadOne(it) {
     it.loading = true; loading++;
     try {
@@ -188,7 +188,7 @@ function boot() {
     if (!glOK) return;
     while (loading < (LOW ? 2 : 3)) {
       const want = items.filter(x => !x.dish && !x.loading && !x.failed)
-        .sort((a, b) => Math.abs(slot(a.i) + 2.5) - Math.abs(slot(b.i) + 2.5))[0];
+        .sort((a, b) => (a.prio ?? a.i) - (b.prio ?? b.i))[0];
       if (!want) return;
       loadOne(want);
     }
@@ -216,11 +216,42 @@ function boot() {
 
   /* ---------- one frame ---------- */
   let prevT = 0, slow = 0;
-  function layout() {
-    const L = narrow ? { sp: 0.36, uR: 0.33 } : { sp: 0.19, uR: 0.4 };
-    L.dlo = -((0.74 + L.uR) / L.sp) - 1;           // the far-left end of the loop: where a dish waits before it slides in
-    return L;
+  /* ---------- the cloud: each dish has a fixed spot on the screen and its own depth ---------- */
+  // Spots are found by a simple search: scatter candidates, keep those clear of the text and of each other. Positions are in pixels from the middle
+  // of the screen; the depth (z) decides the dish's size through perspective, and whether it draws on the back or the front canvas.
+  function layoutCloud() {
+    const q = quotes.find(x => x.el.style.display !== 'none') || quotes[0];
+    const inEl = q && q.lines[0] && q.lines[0].firstChild;
+    const tw = inEl ? Math.max(...q.lines.map(l => l.firstChild.getBoundingClientRect().width)) : W * 0.6;
+    const hw = tw / 2 + 0.02 * W, hh = Math.max(txtHalf, 10) + 0.02 * H;
+    const R0 = (narrow ? 0.078 : 0.135) * H;             // a dish's rough on-screen radius at the middle depth
+    const placed = [];
+    const rnd = i => frac(Math.sin(i * 127.1 + 311.7) * 43758.5453);
+    for (let n = 0; n < N; n++) {
+      // best-candidate scatter: try a batch of spots (outside the text) and keep the one farthest from the dishes already placed, so they spread evenly
+      let c = null, bd = -1;
+      for (let j = 0; j < 90; j++) {
+        const k = n * 131 + j * 17 + 5;
+        const z = (rnd(k * 3 + 1) - 0.62) * 7.5;            // about -4.7 .. +2.8 world units from the middle plane
+        const f = 14 / (14 - z);                              // perspective: nearer is bigger
+        const r = R0 * f * (0.8 + 0.4 * items[n].dep);
+        const x = (rnd(k * 5 + 2) - 0.5) * 2 * Math.max(0, W / 2 - r * 0.85), y = (rnd(k * 7 + 3) - 0.5) * 2 * Math.max(0, H / 2 - r * 0.55 - 36);
+        if (Math.abs(x) < hw + r && Math.abs(y) < hh + r) continue;                  // never over the text
+        let d = 1e9;
+        for (const p of placed) d = Math.min(d, Math.hypot(p.x - x, p.y - y) / (p.r + r));
+        if (d > bd) { bd = d; c = { x, y, z, f, r }; }
+      }
+      if (!c) c = { x: ((n % 6) - 2.5) * W / 6, y: (n < 12 ? -1 : 1) * (hh + R0 * 1.3 + (n % 3) * R0 * 0.6), z: 0, f: 1, r: R0 };   // only on a screen with no room at all
+      placed.push(c);
+      const it = items[n];
+      it.cx = c.x; it.cy = c.y; it.cz = c.z; it.cf = c.f;
+      const wantFront = c.z > -0.6;
+      if (it.dish && wantFront !== it.front) (wantFront ? front : back).scene.add(it.dish.root);
+      it.front = wantFront;
+      it.prio = Math.hypot(c.x / W, c.y / H);
+    }
   }
+
   function draw(L, isFront) {
     let any = false;
     for (const it of items) if (it.dish && it.front === isFront) { it.dish.root.visible = it.show; if (it.show) any = true; }
@@ -228,43 +259,53 @@ function boot() {
     L.busy = any;
     L.renderer.render(L.scene, L.camera);
   }
+  let tmx = 0, tmy = 0;
+  const vec = new THREE.Vector3();
+  const tanH = Math.tan(rad(FOV / 2));
   function frame(t) {
     const dt = clamp((t - prevT) / 1000, 0.001, 0.05); prevT = t;
-    const L = layout();
-    const speed = reduced ? 0 : 0.9;      // dishes per second; the river never slows down, even while you point at a dish
-    const prev = Ts;
-    Ts += speed * dt;
-    const vel = (Ts - prev) / dt;
+    if (!reduced) Ts += dt;                                  // float time, in seconds
+
+    // the pointer steers the camera a little: through perspective, near dishes shift more than far ones (parallax)
+    const nx = px > -1e3 ? clamp(px / W - 0.5, -0.5, 0.5) : 0, ny = py > -1e3 ? clamp(py / H - 0.5, -0.5, 0.5) : 0;
+    tmx += (nx - tmx) * Math.min(1, dt * 2.2); tmy += (ny - tmy) * Math.min(1, dt * 2.2);
+    // scrolling: arriving from the hero the cloud is far away and drifts in; leaving, the camera pushes on through it
+    const vhh = window.innerHeight || H, top = root.getBoundingClientRect().top / vhh;
+    const enter = clamp(top, 0, 1), exit = clamp(-top, 0, 1);
+    const camZ = CAM_Z + 8 * enter * enter - 9 * exit;
+    for (const L of [back, front]) if (L) {
+      L.camera.position.set(tmx * 1.7, -tmy * 1.1, camZ);
+      L.camera.lookAt(0, 0, 0);
+      L.camera.updateMatrixWorld();
+    }
 
     hover = glOK ? pick(px, py) : null;
-    slow += ((hover ? 1 : 0) - slow) * Math.min(1, dt * 4);
     pin.style.cursor = hover ? 'pointer' : '';
 
     if (glOK) {
+      const ppx = W / visW, ppy = H / visH;                  // pixels per world unit on the middle plane
       for (const it of items) {
-        const dd = it.dish; if (!dd) continue;
-        const u = L.uR + slot(it.i) * L.sp + it.jx + Math.sin(Ts * 0.17 + it.ph) * 0.03;  // where across the screen (0 = middle) this dish is; each drifts a little against the others
-        const edge = 1 - smooth(0.44, 0.72, Math.abs(u));
-        it.show = edge > 0.02;
+        const dd = it.dish; if (!dd || it.cx === undefined) continue;
+        if (it.born === undefined) it.born = t;
+        const k = clamp((t - it.born - it.i * 45) / 1000, 0, 1);
+        const c1 = 1.70158, c3 = c1 + 1, pop = 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2);     // each dish pops in with a little overshoot
+        it.show = k > 0.004;
         if (!it.show) { dd.root.visible = false; continue; }
         it.hov += ((hover === it ? 1 : 0) - it.hov) * Math.min(1, dt * 9);
-        // two lanes, one above the text and one below it, dishes taking them in turn; a dish is kept inside its lane (shrunk if the lane is short)
-        // so it can never touch the text, whatever the screen shape
-        const s0 = it.k * edge * (1 + 0.1 * it.hov) * (0.88 + 0.24 * it.dep);         // some dishes sit nearer the camera (a touch bigger)
-        const unit = (dd.height / 2 + 0.4 * dd.radius) * 1.1;          // half the dish's height at scale 1, with its lean and nod
-        const lo = txtHalf / H * visH + 0.04 * visH, hi = Math.min(0.5 * visH * 0.97, lo + 0.34 * visH);   // the two rows stay close to the text: each lane is only about one dish tall
-        const s = Math.max(0.0001, Math.min(s0, (hi - lo) / (2 * unit)));
-        const ext = unit * s;
-        const lane = reduced ? frac(it.i * 0.382 + 0.17) : 0.5 + 0.5 * Math.sin(Ts * (0.55 + 0.5 * it.dep) + it.ph);   // each dish swoops up and down across its lane as it travels
-        const y = ((it.i & 1) ? -1 : 1) * (lo + ext + lane * Math.max(0, hi - lo - 2 * ext));
+        const f = 14 / (14 - it.cz);                           // perspective at its depth
+        const bob = reduced ? 0 : 1;
+        const wx = it.cx / ppx / f + bob * Math.sin(Ts * 0.42 + it.ph) * 0.13;
+        const wy = -it.cy / ppy / f + bob * Math.sin(Ts * 0.57 + it.ph * 1.7) * 0.17;
+        const s = it.k * (0.88 + 0.24 * it.dep) * (1 + 0.14 * it.hov) * Math.max(pop, 0.0001);
         dd.root.scale.setScalar(s);
-        dd.root.position.set(u * visW, y, it.front ? 0.4 : -0.4);
-        it.rot += dt * (reduced ? 0 : it.spin + Math.abs(vel) * 1.2 + it.hov * 1.2);
+        dd.root.position.set(wx, wy, it.cz);
+        it.rot += dt * (reduced ? 0 : it.spin * 0.55 + it.hov * 1.6);
         dd.spin.rotation.y = it.rot;
         dd.tilt.rotation.z = it.lean;
-        dd.tilt.rotation.x = reduced ? 0 : Math.sin(Ts * 0.45 + it.ph * 1.3) * 0.38;   // a slow nod, so you see the tops and undersides
-        it.sx = (u + 0.5) * W; it.sy = (0.5 - y / visH) * H;
-        it.sr = dd.radius * s * (W / visW) * 1.05;
+        dd.tilt.rotation.x = reduced ? 0 : Math.sin(Ts * 0.4 + it.ph * 1.3) * 0.3;
+        vec.set(wx, wy, it.cz).project(front ? front.camera : back.camera);
+        it.sx = (vec.x * 0.5 + 0.5) * W; it.sy = (0.5 - vec.y * 0.5) * H;
+        it.sr = dd.radius * s * H / (2 * Math.max(0.5, camZ - it.cz) * tanH) * 1.05;
       }
       if (hover !== tipFor) { tipFor = hover; if (hover) tip.textContent = hover.d.name + '  ·  $' + hover.d.price; tip.classList.toggle('on', !!hover); }
       if (hover) tip.style.transform = 'translate(' + Math.round(hover.sx) + 'px,' + Math.round(clamp(hover.sy + hover.sr + 10, 8, H - 40)) + 'px) translateX(-50%)';
