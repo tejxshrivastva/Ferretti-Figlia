@@ -691,17 +691,14 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
   border-left:calc(1px*var(--u)) solid var(--line);border-bottom:calc(1px*var(--u)) solid var(--line);
   text-decoration:underline;text-decoration-color:transparent;text-underline-offset:calc(5px*var(--u));
   transition:text-decoration-color .25s ease;animation:heroCell .9s cubic-bezier(.2,.7,.2,1) both;}
-/* an arrow slides in top-right on hover */
-.hero-nav a::after{content:"\2197";position:absolute;top:calc(7px*var(--u));right:calc(9px*var(--u));font-size:calc(11px*var(--u));line-height:1;opacity:0;transform:translate(calc(-6px*var(--u)),calc(6px*var(--u)));transition:opacity .25s ease,transform .3s cubic-bezier(.2,.7,.2,1);}
 .hero-nav a:hover,.hero-nav a:focus-visible{text-decoration-color:#fff;}
-.hero-nav a:hover::after,.hero-nav a:focus-visible::after{opacity:1;transform:none;}
 .hero-nav a:nth-child(-n+3){border-top:calc(1px*var(--u)) solid var(--line);}
 .hero-nav a:nth-child(3),.hero-nav a:nth-child(5),.hero-nav a:nth-child(6){border-right:calc(1px*var(--u)) solid var(--line);}
 .hero-nav a:nth-child(1){grid-column:1;grid-row:1;animation-delay:.30s;}.hero-nav a:nth-child(2){grid-column:2;grid-row:1;animation-delay:.38s;}.hero-nav a:nth-child(3){grid-column:3;grid-row:1;animation-delay:.46s;}
 .hero-nav a:nth-child(4){grid-column:2;grid-row:2;animation-delay:.54s;}.hero-nav a:nth-child(5){grid-column:3;grid-row:2;animation-delay:.62s;}.hero-nav a:nth-child(6){grid-column:3;grid-row:3;animation-delay:.70s;}
 @keyframes heroCell{from{opacity:0;transform:translateY(calc(-10px*var(--u)));}to{opacity:1;transform:none;}}
 @media(max-width:1100px){.hero-nav{--cw:clamp(calc(88px*var(--u)),12vw,calc(170px*var(--u)));}}
-@media(max-width:620px){.hero-nav{--cw:23vw;}.hero-nav a{font-size:calc(9.5px*var(--u));letter-spacing:.03em;padding:calc(6px*var(--u)) calc(6px*var(--u));}.hero-nav a::after{right:calc(6px*var(--u));}}
+@media(max-width:620px){.hero-nav{--cw:23vw;}.hero-nav a{font-size:calc(9.5px*var(--u));letter-spacing:.03em;padding:calc(6px*var(--u)) calc(6px*var(--u));}}
 @media(prefers-reduced-motion:reduce){.hero-nav a{animation:none;}}
 /* Speed: the same look for less work. The glass cards sit on a flat colour, so blurring what is behind them changed nothing (a tint difference of 1 in 255)
    but cost a blur pass per card on every frame; the river's 100 letters and the reveal words no longer hold a graphics layer each, forever. */
