@@ -686,19 +686,28 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 /* Hero layout: a small logo bottom-left, and the six links as a staircase of boxes top-right (3 + 2 + 1).
    No fill behind the boxes, only fine white lines. The floating pill header takes over once the hero has scrolled away. */
 .hero-logo{justify-content:flex-start;padding:calc(var(--head) + calc(12px*var(--u))) var(--gutter) clamp(calc(16px*var(--u)),3.5vh,calc(40px*var(--u)));}
-.hero-logo img{width:clamp(calc(170px*var(--u)),21vw,calc(400px*var(--u)));}
-@media(max-width:600px){.hero-logo img{width:min(52vw,calc(240px*var(--u)));}}
-.hero-nav{--cell:clamp(calc(92px*var(--u)),10.1vw,calc(210px*var(--u)));position:absolute;top:0;right:0;z-index:3;display:grid;grid-template-columns:repeat(3,var(--cell));grid-auto-rows:var(--cell);font-family:var(--ui);animation:heroFade 1.4s .35s ease both;}
-.hero-nav a{display:flex;align-items:center;justify-content:center;padding:0 calc(8px*var(--u));text-align:center;font-size:calc(12px*var(--u));font-weight:400;letter-spacing:.07em;text-transform:uppercase;color:#fff;
-  border-left:calc(1px*var(--u)) solid rgba(255,255,255,.55);border-bottom:calc(1px*var(--u)) solid rgba(255,255,255,.55);transition:opacity .2s ease,text-decoration-color .2s ease;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:calc(5px*var(--u));}
+.hero-logo img{width:clamp(calc(230px*var(--u)),32vw,calc(620px*var(--u)));}
+@media(max-width:600px){.hero-logo img{width:min(74vw,calc(320px*var(--u)));}}
+.hero-nav{--cw:clamp(calc(132px*var(--u)),14vw,calc(300px*var(--u)));--ch:clamp(calc(58px*var(--u)),6.4vw,calc(132px*var(--u)));--line:rgba(255,255,255,.55);
+  position:absolute;top:0;right:0;z-index:3;display:grid;grid-template-columns:repeat(3,var(--cw));grid-auto-rows:var(--ch);font-family:var(--ui);counter-reset:hn;}
+.hero-nav a{counter-increment:hn;position:relative;display:flex;align-items:flex-end;justify-content:flex-start;padding:calc(10px*var(--u)) calc(14px*var(--u));
+  font-size:calc(12px*var(--u));font-weight:400;letter-spacing:.09em;text-transform:uppercase;color:#fff;white-space:nowrap;
+  border-left:calc(1px*var(--u)) solid var(--line);border-bottom:calc(1px*var(--u)) solid var(--line);
+  text-decoration:underline;text-decoration-color:transparent;text-underline-offset:calc(5px*var(--u));
+  transition:text-decoration-color .25s ease;animation:heroCell .9s cubic-bezier(.2,.7,.2,1) both;}
+/* a tiny index number top-left, and an arrow that slides in top-right on hover */
+.hero-nav a::before{content:counter(hn,decimal-leading-zero);position:absolute;top:calc(9px*var(--u));left:calc(14px*var(--u));font-size:calc(9px*var(--u));letter-spacing:.14em;opacity:.6;}
+.hero-nav a::after{content:"\2197";position:absolute;top:calc(8px*var(--u));right:calc(12px*var(--u));font-size:calc(13px*var(--u));line-height:1;opacity:0;transform:translate(calc(-6px*var(--u)),calc(6px*var(--u)));transition:opacity .25s ease,transform .3s cubic-bezier(.2,.7,.2,1);}
 .hero-nav a:hover,.hero-nav a:focus-visible{text-decoration-color:#fff;}
-.hero-nav a:nth-child(-n+3){border-top:calc(1px*var(--u)) solid rgba(255,255,255,.55);}
-.hero-nav a:nth-child(3),.hero-nav a:nth-child(5),.hero-nav a:nth-child(6){border-right:calc(1px*var(--u)) solid rgba(255,255,255,.55);}
-.hero-nav a:nth-child(1){grid-column:1;grid-row:1;}.hero-nav a:nth-child(2){grid-column:2;grid-row:1;}.hero-nav a:nth-child(3){grid-column:3;grid-row:1;}
-.hero-nav a:nth-child(4){grid-column:2;grid-row:2;}.hero-nav a:nth-child(5){grid-column:3;grid-row:2;}.hero-nav a:nth-child(6){grid-column:3;grid-row:3;}
-@media(max-width:1100px){.hero-nav{--cell:clamp(calc(92px*var(--u)),15vw,calc(210px*var(--u)));}}
-@media(max-width:620px){.hero-nav{--cell:27vw;}.hero-nav a{font-size:calc(11px*var(--u));letter-spacing:.05em;padding:0 calc(4px*var(--u));}}
-@media(prefers-reduced-motion:reduce){.hero-nav{animation:none;}}
+.hero-nav a:hover::after,.hero-nav a:focus-visible::after{opacity:1;transform:none;}
+.hero-nav a:nth-child(-n+3){border-top:calc(1px*var(--u)) solid var(--line);}
+.hero-nav a:nth-child(3),.hero-nav a:nth-child(5),.hero-nav a:nth-child(6){border-right:calc(1px*var(--u)) solid var(--line);}
+.hero-nav a:nth-child(1){grid-column:1;grid-row:1;animation-delay:.30s;}.hero-nav a:nth-child(2){grid-column:2;grid-row:1;animation-delay:.38s;}.hero-nav a:nth-child(3){grid-column:3;grid-row:1;animation-delay:.46s;}
+.hero-nav a:nth-child(4){grid-column:2;grid-row:2;animation-delay:.54s;}.hero-nav a:nth-child(5){grid-column:3;grid-row:2;animation-delay:.62s;}.hero-nav a:nth-child(6){grid-column:3;grid-row:3;animation-delay:.70s;}
+@keyframes heroCell{from{opacity:0;transform:translateY(calc(-10px*var(--u)));}to{opacity:1;transform:none;}}
+@media(max-width:1100px){.hero-nav{--cw:clamp(calc(120px*var(--u)),21vw,calc(300px*var(--u)));--ch:clamp(calc(56px*var(--u)),9.5vw,calc(132px*var(--u)));}}
+@media(max-width:620px){.hero-nav{--cw:30vw;--ch:15.5vw;}.hero-nav a{font-size:calc(10.5px*var(--u));letter-spacing:.05em;padding:calc(8px*var(--u)) calc(8px*var(--u));}.hero-nav a::before{left:calc(8px*var(--u));top:calc(7px*var(--u));}.hero-nav a::after{right:calc(7px*var(--u));}}
+@media(prefers-reduced-motion:reduce){.hero-nav a{animation:none;}}
 /* Speed: the same look for less work. The glass cards sit on a flat colour, so blurring what is behind them changed nothing (a tint difference of 1 in 255)
    but cost a blur pass per card on every frame; the river's 100 letters and the reveal words no longer hold a graphics layer each, forever. */
 .prod,.what .prod,.pdp-more .prod,.fx-card{-webkit-backdrop-filter:none;backdrop-filter:none;}
