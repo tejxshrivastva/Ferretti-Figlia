@@ -107,7 +107,7 @@ function boot() {
       q.lines.forEach(l => { l.style.fontSize = sz.toFixed(1) + 'px'; });
     });
   }
-  if (document.fonts) { document.fonts.load('1em "Bowlby One"').then(fit, () => {}); document.fonts.ready.then(fit); }
+  if (document.fonts) { document.fonts.load('600 1em "Cormorant Garamond"').then(fit, () => {}); document.fonts.ready.then(fit); }
 
   /* ---------- WebGL: one renderer per layer, each drawing into its own canvas ---------- */
   const FOV = 24, CAM_Z = 14;

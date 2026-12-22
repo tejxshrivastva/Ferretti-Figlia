@@ -5,8 +5,8 @@
 /* the quote: huge block letters, three lines, centred behind the dishes */
 .river-quotes{position:absolute;inset:0;z-index:1;pointer-events:none;}
 .river-q{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;
-  font-family:'Bowlby One','Geist',sans-serif;font-weight:400;letter-spacing:.005em;color:#fff;}
-.river-q .ln{display:block;overflow:hidden;white-space:nowrap;line-height:1.02;padding:.02em 0 .06em;}
+  font-family:var(--sans);font-weight:700;letter-spacing:.005em;color:#fff;}
+.river-q .ln{display:block;overflow:hidden;white-space:nowrap;line-height:1.04;padding:.04em 0 .2em;margin-bottom:-.12em;}
 .river-q .ln-in{display:inline-block;}
 .river-q .l{display:inline-block;will-change:transform;
   transition:transform .8s cubic-bezier(.2,.75,.2,1) calc(var(--k) * 14ms),opacity .5s ease calc(var(--k) * 14ms);}
