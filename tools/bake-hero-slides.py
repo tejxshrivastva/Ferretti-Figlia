@@ -16,7 +16,7 @@ assert len(files) == len(FOCUS), f'expected {len(FOCUS)} images, found {len(file
 for n, (f, fx) in enumerate(zip(files, FOCUS), 1):
     im = Image.open(f).convert('RGB')
     w, h = im.size
-    im.save(os.path.join(OUT, f'h{n}.webp'), 'WEBP', quality=80, method=6)
+    im.save(os.path.join(OUT, f'h{n}.webp'), 'WEBP', quality=74, method=6)
     cw = round(h * 9 / 16)
     x0 = max(0, min(w - cw, round(fx * w - cw / 2)))
     m = im.crop((x0, 0, x0 + cw, h)).resize((600, 1067), Image.LANCZOS)

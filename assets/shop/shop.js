@@ -361,4 +361,6 @@ document.querySelector('[data-ff-order]')?.addEventListener('click', () => {
 });
 
 // the dishes in the cards are live 3D models (one shared renderer, loaded lazily as cards come into view)
-import('../3d/vetrina/card-dishes.js').catch(() => {});
+// (after the page has loaded and the browser is idle, so the hero and the first paint get the whole connection)
+{ const go = () => (window.requestIdleCallback ? requestIdleCallback(() => import('../3d/vetrina/card-dishes.js').catch(() => {}), { timeout: 2000 }) : setTimeout(() => import('../3d/vetrina/card-dishes.js').catch(() => {}), 400));
+  document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); }

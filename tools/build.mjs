@@ -25,8 +25,7 @@ const outs = res.metafile.outputs, rel = f => path.relative(ROOT, path.resolve(R
 const entry = Object.keys(outs).find(f => outs[f].entryPoint);
 const seen = new Set();
 (function walk(f) { for (const i of outs[f].imports) if (i.kind === 'import-statement' && outs[i.path] && !seen.has(i.path)) { seen.add(i.path); walk(i.path); } })(entry);
-// the card dishes chunk is loaded by a dynamic import right at start-up, so hint it too
-for (const [f, o] of Object.entries(outs)) if (o.inputs && Object.keys(o.inputs).some(k => k.endsWith('card-dishes.js'))) seen.add(f);
+// (the 3D chunks load on idle after the page has loaded, so they are NOT preloaded: that would take the connection from the hero)
 
 const tags = [`<script type="module" crossorigin src="${rel(entry)}"></script>`, ...[...seen].map(f => `<link rel="modulepreload" href="${rel(f)}">`)].join('\n');
 const htmlPath = path.join(ROOT, 'index.html');

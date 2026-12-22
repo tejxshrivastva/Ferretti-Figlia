@@ -286,7 +286,11 @@ function boot() {
     const go = () => (window.requestIdleCallback ? requestIdleCallback(res, { timeout: 1500 }) : setTimeout(res, 300));
     document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
   });
-  new IntersectionObserver(es => { if (es[0].isIntersecting) quiet.then(start); }, { rootMargin: '1600px 0px' }).observe(root);
+  // the dishes (several MB) are fetched when the section first comes into view, not while the visitor is still looking at the hero.
+  // A visitor who lingers on a fast, unmetered connection gets them quietly prefetched after a few seconds.
+  new IntersectionObserver(es => { if (es[0].isIntersecting) quiet.then(start); }, { rootMargin: '0px 0px -24px 0px' }).observe(root);   // (-24px: the river sits flush under the hero, and an edge that merely touches counts as visible)
+  const net = navigator.connection || {};
+  if (!net.saveData && (!net.effectiveType || net.effectiveType === '4g') && !LOW) quiet.then(() => setTimeout(start, 6000));
   document.addEventListener('visibilitychange', () => { if (!document.hidden && vis && !raf) wake(); });
   new ResizeObserver(resize).observe(pin);
   new IntersectionObserver(es => { if (es[0].isIntersecting) quotes.forEach(q => q.el.setAttribute('data-pos', 'on')); }).observe(root);   // the letters rise in once
