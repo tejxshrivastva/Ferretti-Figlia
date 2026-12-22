@@ -91,6 +91,7 @@ function boot() {
     return { el, lines: els, mid: lines.length >> 1 };
   }
   const quotes = [buildQuote(TEXT), buildQuote(TEXT_NARROW)];
+  let txtHalf = 0;        // half the height of the text block in pixels: the dishes keep clear of it
   // the middle word is set far bigger than the rest; together they fill the width and never the whole height
   function fit() {
     const vw = pin.clientWidth, vh = pin.clientHeight, nar = vw / vh < 0.85;
@@ -104,6 +105,8 @@ function boot() {
       let sz = Math.min(...q.lines.map(l => 100 * (vw - 2 * padX) / Math.max(l.firstChild.scrollWidth, 1)));
       const tall = 1.08 * q.lines.length * sz, cap = vh - 2 * padY;
       if (tall > cap) sz *= cap / tall;
+      sz = Math.min(sz, vh * (nar ? 0.034 : 0.044));      // the text is small, a quiet line in the middle; the dishes flow above and below it
+      txtHalf = 0.58 * q.lines.length * sz;               // (one line pitch is about 1.16 em)
       q.lines.forEach(l => { l.style.fontSize = sz.toFixed(1) + 'px'; });
     });
   }
@@ -241,9 +244,16 @@ function boot() {
         const edge = 1 - smooth(0.44, 0.72, Math.abs(u));
         it.show = edge > 0.02;
         if (!it.show) { dd.root.visible = false; continue; }
-        const y = (it.yf * 0.66 - 0.02 + Math.sin(Ts * 0.6 + it.ph) * 0.025 + (reduced ? 0 : Math.sin(t * 0.0006 + it.ph) * 0.012)) * visH;
         it.hov += ((hover === it ? 1 : 0) - it.hov) * Math.min(1, dt * 9);
-        const s = it.k * edge * (1 + 0.1 * it.hov);
+        // two lanes, one above the text and one below it, dishes taking them in turn; a dish is kept inside its lane (shrunk if the lane is short)
+        // so it can never touch the text, whatever the screen shape
+        const s0 = it.k * edge * (1 + 0.1 * it.hov);
+        const unit = (dd.height / 2 + 0.22 * dd.radius) * 1.1;          // half the dish's height at scale 1, with its lean
+        const lo = txtHalf / H * visH + 0.055 * visH, hi = 0.5 * visH * 0.97;
+        const s = Math.max(0.0001, Math.min(s0, (hi - lo) / (2 * unit)));
+        const ext = unit * s;
+        const lane = frac(it.i * 0.382 + 0.17);
+        const y = ((it.i & 1) ? -1 : 1) * (lo + ext + lane * Math.max(0, hi - lo - 2 * ext)) + (reduced ? 0 : Math.sin(Ts * 0.6 + it.ph) * 0.02 * visH);
         dd.root.scale.setScalar(s);
         dd.root.position.set(u * visW, y, it.front ? 0.4 : -0.4);
         it.rot += dt * (reduced ? 0 : it.spin + Math.abs(vel) * 1.2 + it.hov * 1.2);
