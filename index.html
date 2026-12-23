@@ -881,6 +881,9 @@ img,canvas{-webkit-user-select:none;user-select:none;}
 
 /* on wide screens the hero logo (and the cupcake in it) sits in the middle of the right half: halfway between the centre and the right edge */
 
+
+/* on wide screens the heading runs on one line; on narrow ones it breaks after "recipe" */
+@media(min-width:1000px){.what-head h2{white-space:nowrap;max-width:none;}.what-head h2 br{display:none;}}
 </style>
 </head>
 <body>
@@ -944,7 +947,7 @@ img,canvas{-webkit-user-select:none;user-select:none;}
       <div class="what-head">
         <div class="wh-l">
           <p class="eyebrow">What We Make</p>
-          <h2>The secret recipe<br><span class="hl">is always love.</span></h2>
+          <h2>The secret recipe <br><span class="hl">is always love.</span></h2>
         </div>
       </div>
       <nav class="cat-chips" aria-label="Counters">
