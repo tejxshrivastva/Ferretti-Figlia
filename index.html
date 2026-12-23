@@ -790,6 +790,17 @@ html,body{background:#000;}
 /* the little cupcake on the hero: its canvas sits under the logo (z 2) and over the photos; you can drag it, and it springs back */
 .hero-cup{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block;}
 .hero{touch-action:pan-y;}
+
+/* Footer slideshow: ten kitchen photos behind the footer, darkened so every word stays readable. Same gentle fade and slow zoom as the hero; it pauses when the footer is off screen. */
+.ff-foot{overflow:clip;}
+.fx-bg{position:absolute;inset:0;z-index:0;background:#000;overflow:hidden;pointer-events:none;}
+.fs{position:absolute;inset:0;opacity:0;transform:scale(1);transform-origin:var(--ox,50%) var(--oy,50%);animation:heroSlide 55s linear infinite;animation-delay:calc(var(--i)*5.5s);}
+.fs img{display:block;width:100%;height:100%;object-fit:cover;}
+.fs:nth-child(odd){--ox:35%;--oy:55%;}.fs:nth-child(even){--ox:65%;--oy:45%;}
+.fx-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.72) 38%,rgba(0,0,0,.74) 62%,rgba(0,0,0,.9) 100%);}
+.ff-foot.is-off .fs{animation-play-state:paused;}
+.ff-foot-inner{position:relative;z-index:1;}
+@media(prefers-reduced-motion:reduce){.fs{animation:none;}.fs:first-child{opacity:1;}}
 </style>
 </head>
 <body>
@@ -871,6 +882,7 @@ html,body{background:#000;}
 
 <!-- Footer (imported from SiteFooter) -->
 <footer class="ff-foot" id="visit">
+  <div class="fx-bg" aria-hidden="true"><div class="fs" style="--i:0"><img data-n="1" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:1"><img data-n="2" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:2"><img data-n="3" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:3"><img data-n="4" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:4"><img data-n="5" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:5"><img data-n="6" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:6"><img data-n="7" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:7"><img data-n="8" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:8"><img data-n="9" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:9"><img data-n="10" alt="" width="1672" height="941" decoding="async"></div></div>
   <div class="ff-foot-inner">
 
     <div class="fx-top">
@@ -1286,6 +1298,16 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
     if(!coarse)hero.addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-0.5;my=e.clientY/innerHeight-0.5;go();},{passive:true});
     hero.addEventListener('pointerleave',function(){mx=my=0;go();});}
   addEventListener('scroll',go,{passive:true});addEventListener('resize',go);go();
+})();
+</script>
+<script>
+(function(){
+  /* footer slideshow: the pictures are fetched when the footer is within a couple of screens of view (a phone gets the narrow crops), and the animation pauses off screen */
+  var ft=document.querySelector('.ff-foot'),imgs=[].slice.call(document.querySelectorAll('.fs img[data-n]')),done=false;
+  if(!ft||!imgs.length||!('IntersectionObserver' in window))return;
+  function load(){if(done)return;done=true;var m=matchMedia('(max-width:600px)').matches;imgs.forEach(function(im){im.src='assets/footer/f'+im.dataset.n+(m?'-m':'')+'.webp';});}
+  new IntersectionObserver(function(es){if(es[0].isIntersecting)load();},{rootMargin:'1800px 0px'}).observe(ft);
+  new IntersectionObserver(function(es){ft.classList.toggle('is-off',!es[0].isIntersecting);}).observe(ft);
 })();
 </script>
 <!-- bundle:start -->
