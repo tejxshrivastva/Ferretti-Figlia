@@ -782,6 +782,10 @@ html,body{background:#000;}
   .prod-track .prod-clone,.prod-rail.is-loop .prod-clone{display:none !important;}
   .rail-btn{display:none !important;}
 }
+
+/* each product row sits in the vertical middle of the screen when it is snapped to (on a phone, where a row is taller than the screen, it still snaps at its top) */
+.cat-block{scroll-snap-align:center;scroll-margin-top:0;}
+@media(max-width:760px){.cat-block{scroll-snap-align:start;scroll-margin-top:calc(80px*var(--u));}}
 </style>
 </head>
 <body>
@@ -1128,6 +1132,12 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
     if(!r||!w) return null;
     return [0, Math.round(r.getBoundingClientRect().top+scrollY), Math.round(w.getBoundingClientRect().top+scrollY)];
   }
+  /* where to scroll to bring an element up: a product row is centred on the screen (if it fits), anything else sits under its scroll margin */
+  function targetY(el){
+    var r=el.getBoundingClientRect(), y=r.top+scrollY;
+    if(el.classList.contains('cat-block') && r.height<innerHeight-120) return Math.round(y-(innerHeight-r.height)/2);
+    return Math.round(y-(parseFloat(getComputedStyle(el).scrollMarginTop)||0));
+  }
   function ease(t){ return t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }   /* slow start, smooth middle, soft landing */
   function glide(y,done){
     var from=scrollY, dist=y-from;
@@ -1163,7 +1173,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
       if(dy>0&&fr>6&&fr<innerHeight-20){ e.preventDefault(); glide(fy); return; }
       if(dy<0&&Math.abs(fr)<6){
         var cb=document.querySelectorAll('.cat-block'), last=cb[cb.length-1];
-        if(last){ e.preventDefault(); glide(Math.max(0,Math.round(last.getBoundingClientRect().top+y-(parseFloat(getComputedStyle(last).scrollMarginTop)||0)))); return; }
+        if(last){ e.preventDefault(); glide(Math.max(0,targetY(last))); return; }
       }
     }
     var at=-1; for(var i=0;i<S.length;i++) if(Math.abs(y-S[i])<6) at=i;
@@ -1180,7 +1190,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
     var h=a.getAttribute('href'); if(!h||h.length<2||h.charAt(1)==='/') return;
     var el=h==='#top'?document.body:document.getElementById(h.slice(1)); if(!el) return;
     e.preventDefault();
-    var y=h==='#top'?0:Math.round(el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(el).scrollMarginTop)||0));
+    var y=h==='#top'?0:targetY(el);
     y=Math.max(0,Math.min(y,root.scrollHeight-innerHeight));
     glide(y);
   });
