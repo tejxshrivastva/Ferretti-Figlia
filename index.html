@@ -845,10 +845,13 @@ html,body{background:#000;}
 
 /* business block under the footer headline: order ahead on WhatsApp, or a wholesale and catering enquiry */
 .fx-cta{margin-top:calc(16px*var(--u));display:flex;flex-direction:column;align-items:flex-start;gap:calc(10px*var(--u));}
-.fx-cta .fx-btn{height:calc(46px*var(--u));padding:0 calc(18px*var(--u));font-size:calc(13px*var(--u));letter-spacing:.09em;white-space:nowrap;gap:calc(8px*var(--u));}
-.fx-cta .fx-btn-main{background:#fff;border-color:#fff;color:#171717;}
-.fx-cta .fx-btn-main:hover{background:#e4e4e7;border-color:#e4e4e7;color:#171717;}
-@media(max-width:1100px){.fx-cta{align-items:center;width:100%;}.fx-cta .fx-btn{width:min(100%,calc(320px*var(--u)));justify-content:center;}}
+.fx-cta .fx-btn,.fx-cta .fx-btn:hover{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:calc(8px*var(--u));height:calc(40px*var(--u));padding:0 calc(18px*var(--u));border:0;border-radius:calc(999px*var(--u));background:#ffffff;color:#171717;font-size:calc(11.5px*var(--u));font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;text-decoration:none;
+  --sh:rgba(100,112,135,.42);--sh-fr:rgba(100,112,135,.1);
+  box-shadow:0 0 0 calc(1px*var(--u)) rgba(255,255,255,.55),0 calc(10px*var(--u)) calc(26px*var(--u)) calc(-10px*var(--u)) rgba(255,255,255,.5);
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease;}
+.fx-cta .fx-btn>*:not(.glint){position:relative;z-index:1;}
+.fx-cta .fx-btn:hover{transform:translateY(calc(-3px*var(--u)));box-shadow:0 0 0 calc(1px*var(--u)) rgba(255,255,255,.8),0 calc(14px*var(--u)) calc(34px*var(--u)) calc(-8px*var(--u)) rgba(255,255,255,.7),0 0 calc(24px*var(--u)) rgba(255,255,255,.35);}
+@media(max-width:1100px){.fx-cta{align-items:center;width:100%;}.fx-cta .fx-btn,.fx-cta .fx-btn:hover{width:min(100%,calc(320px*var(--u)));justify-content:center;}}
 
 /* nothing on the page is a draggable picture: no ghost image when you click and drag the logo, photos, links or 3D canvases */
 img,a,canvas,svg{-webkit-user-drag:none;user-drag:none;}
@@ -948,8 +951,8 @@ img,canvas{-webkit-user-select:none;user-select:none;}
         <h2 class="fx-title">Love at<br>first bite.</h2>
         <p class="fx-note">Order ahead and skip the queue. Cakes need 48 hours&rsquo; notice; trays and catering for ten or more.</p>
         <div class="fx-cta">
-          <a class="fx-btn fx-btn-main" href="https://wa.me/919575270453?text=Hi%20Ferretti%20%26%20Figlia!%20I%27d%20like%20to%20place%20an%20order%20for%20pickup.%0A%0AItems%3A%0APickup%20location%20(Carlton%20or%20Brunswick%20East)%3A%0APickup%20date%20and%20time%3A%0AName%3A" target="_blank" rel="noopener">Order on WhatsApp <span aria-hidden="true">&#8599;</span></a>
-          <a class="fx-btn" href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20%26%20catering%20enquiry&amp;body=Business%20name%3A%0AWhat%20you%20need%20(items%20and%20quantities)%3A%0ADelivery%20or%20pickup%20and%20how%20often%3A%0APhone%3A">Wholesale &amp; catering <span aria-hidden="true">&#8599;</span></a>
+          <a class="fx-btn" href="https://wa.me/919575270453?text=Hi%20Ferretti%20%26%20Figlia!%20I%27d%20like%20to%20place%20an%20order%20for%20pickup.%0A%0AItems%3A%0APickup%20location%20(Carlton%20or%20Brunswick%20East)%3A%0APickup%20date%20and%20time%3A%0AName%3A" target="_blank" rel="noopener"><i class="glint" aria-hidden="true"></i><span>Order on WhatsApp</span><span aria-hidden="true">&#8599;</span></a>
+          <a class="fx-btn" href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20%26%20catering%20enquiry&amp;body=Business%20name%3A%0AWhat%20you%20need%20(items%20and%20quantities)%3A%0ADelivery%20or%20pickup%20and%20how%20often%3A%0APhone%3A"><i class="glint" aria-hidden="true"></i><span>Wholesale &amp; catering</span><span aria-hidden="true">&#8599;</span></a>
         </div>
         <div class="fx-tape" data-donut aria-hidden="true">
           <canvas class="fd-3d"></canvas>
@@ -1414,14 +1417,14 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 document.addEventListener('dragstart',function(e){var t=e.target;if(t&&t.closest&&t.closest('img,a,canvas,svg'))e.preventDefault();});
 </script>
 <!-- bundle:start -->
-<script type="module" crossorigin src="assets/dist/app-JC3M5LGD.js"></script>
+<script type="module" crossorigin src="assets/dist/app-65NAQEYY.js"></script>
 <link rel="modulepreload" href="assets/dist/chunks/chunk-336HC7DT.js">
 <!-- bundle:end -->
 <script>
 /* Shine: each glass card plays its shine when it comes into view, and again every time it comes back into view */
 (function(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
-  var SEL='.prod,.fx-card', seen=new WeakSet();
+  var SEL='.prod,.fx-card,.fx-cta .fx-btn', seen=new WeakSet();
   var io=new IntersectionObserver(function(es){
     es.forEach(function(e){
       var el=e.target;

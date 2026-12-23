@@ -1,4 +1,4 @@
-// The heart donut in the footer, drawn live in 3D. It wobbles very gently, gives one swift turn every few seconds, leans toward the pointer when you come near it, spins once
+// The heart donut in the footer, drawn live in 3D. It keeps a steady beat: a very gentle wobble, then one swift swivel (always showing its pink side), over and over. It leans toward the pointer when you come near it, swivels harder
 // when you click it, and can be dragged (it stretches like elastic and springs back; the drag itself is in index.html).
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -62,8 +62,8 @@ async function boot() {
   // ---- life: pointer lean, click spin, drag lean ----
   let vis = true, raf = 0, prev = 0, sec = 0, held = false;
   new MutationObserver(() => { held = host.classList.contains('is-held'); lastX = null; vx = 0; wake(); }).observe(host, { attributes: true, attributeFilter: ['class'] });
-  let tx = 0, ty = 0, lx = 0, ly = 0, near = 0, nextSpin = 3.5;                  // where the pointer is relative to the donut (-1..1) and the smoothed lean
-  let spinT = -1;                                      // time into a click spin (s), -1 = none
+  let tx = 0, ty = 0, lx = 0, ly = 0;                  // where the pointer is relative to the donut (-1..1) and the smoothed lean
+  let tapT = -1;                                       // time into a tap swivel (s), -1 = none
   let dragLean = 0, lastX = null, vx = 0;
   new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) wake(); }).observe(foot);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
@@ -71,12 +71,11 @@ async function boot() {
     const r = host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy), reach = Math.max(420, r.width * 1.8);
     const k = clamp(1 - d / reach, 0, 1);              // only leans when the pointer is near
-    near = k;
     tx = clamp(dx / (r.width * 0.9), -1, 1) * k; ty = clamp(dy / (r.width * 0.9), -1, 1) * k;
     if (held) { if (lastX !== null) vx = e.clientX - lastX; lastX = e.clientX; }
   }, { passive: true });
   foot.addEventListener('pointerleave', () => { tx = ty = 0; });
-  host.addEventListener('donut-tap', () => { if (!reduced) spinT = 0; });   // a tap (not a drag): one playful spin (the page script sends this)
+  host.addEventListener('donut-tap', () => { if (!reduced) tapT = 0; });   // a tap (not a drag): one playful spin (the page script sends this)
   function wake() { if (!raf && vis && !document.hidden) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
 
   function frame(t) {
@@ -85,19 +84,21 @@ async function boot() {
     sec += dt;
     lx += (tx - lx) * Math.min(1, dt * 4); ly += (ty - ly) * Math.min(1, dt * 4);
     vx *= Math.pow(0.02, dt); dragLean += ((held ? clamp(vx / 14, -1, 1) : 0) - dragLean) * Math.min(1, dt * 8);
-    let spin = 0;
-    if (spinT >= 0) {                                   // a full turn with a small overshoot at the end
-      spinT += dt; const k = clamp(spinT / 0.8, 0, 1), e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
-      spin = e * Math.PI * 2; if (k >= 1) spinT = -1;
+    // A steady rhythm, always showing the pink side: it rests with a very gentle wobble, then gives one swift swivel (left, right, back to centre), and repeats.
+    // (It never turns past the sides, so the plain back is never seen.)  A tap triggers a bigger swivel straight away.
+    const P = 4.4, REST = 3.3, SW = 0.95;                 // a 4.4 s beat: 3.3 s of calm, then a 0.95 s swivel
+    const ph = sec % P;
+    let swivel = 0;
+    if (!reduced && ph >= REST) { const u = (ph - REST) / SW; swivel = 0.8 * Math.sin(Math.PI * 2 * u) * (1 - 0.25 * u); }
+    if (tapT >= 0) {                                     // a tap: a bigger swivel on top
+      tapT += dt; const u = clamp(tapT / 1.0, 0, 1); swivel += 1.05 * Math.sin(Math.PI * 2 * u) * (1 - 0.3 * u); if (u >= 1) tapT = -1;
     }
     const calm = reduced ? 0 : 1;
-    // mostly still, with a very gentle wobble; every few seconds it gives one swift turn
-    if (!reduced && !held && spinT < 0 && sec >= nextSpin) { spinT = 0; nextSpin = sec + 6 + Math.random() * 3; }
-    wob.rotation.y = calm * Math.sin(sec * 0.9) * 0.1 + lx * 0.4 + spin;
-    wob.rotation.x = 0.2 + calm * Math.sin(sec * 0.7 + 1) * 0.04 + ly * 0.3;
-    wob.rotation.z = calm * Math.sin(sec * 0.8 + 2) * 0.03 - dragLean * 0.3;
-    wob.position.y = -0.01 * visH + calm * Math.sin(sec * 1.0) * 0.03;
-    const breath = 1 + calm * Math.sin(sec * 1.1) * 0.012;
+    wob.rotation.y = clamp(calm * Math.sin(sec * 1.3) * 0.05 + swivel + lx * 0.35, -1.3, 1.3);   // never past ~75 degrees, so the back is never shown
+    wob.rotation.x = 0.2 + calm * Math.sin(sec * 0.9 + 1) * 0.03 + ly * 0.28;
+    wob.rotation.z = calm * Math.sin(sec * 1.1 + 2) * 0.025 - dragLean * 0.3;
+    wob.position.y = -0.01 * visH + calm * Math.sin(sec * 1.2) * 0.025;
+    const breath = 1 + calm * Math.sin(sec * (Math.PI * 2 / 4.4) - 0.6) * 0.018;   // breathes once per beat
     faceUp.scale.set(breath, breath, breath);
     renderer.render(scene, camera);
     raf = requestAnimationFrame(frame);
