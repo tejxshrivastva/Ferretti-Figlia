@@ -842,6 +842,13 @@ html,body{background:#000;}
 .fx-facts p{margin:0;font-size:calc(15px*var(--u));line-height:1.35;color:rgba(255,255,255,.86);}
 @media(max-height:780px){.fx-facts{display:none;}}
 @media(max-width:1100px){.fx-note{text-align:center;max-width:36ch;margin-left:auto;margin-right:auto;}.fx-facts{display:none;}}
+
+/* business block under the footer headline: order ahead on WhatsApp, or a wholesale and catering enquiry */
+.fx-cta{margin-top:calc(16px*var(--u));display:flex;flex-direction:column;align-items:flex-start;gap:calc(10px*var(--u));}
+.fx-cta .fx-btn{height:calc(46px*var(--u));padding:0 calc(18px*var(--u));font-size:calc(13px*var(--u));letter-spacing:.09em;white-space:nowrap;gap:calc(8px*var(--u));}
+.fx-cta .fx-btn-main{background:#fff;border-color:#fff;color:#171717;}
+.fx-cta .fx-btn-main:hover{background:#e4e4e7;border-color:#e4e4e7;color:#171717;}
+@media(max-width:1100px){.fx-cta{align-items:center;width:100%;}.fx-cta .fx-btn{width:min(100%,calc(320px*var(--u)));justify-content:center;}}
 </style>
 </head>
 <body>
@@ -935,11 +942,10 @@ html,body{background:#000;}
     <div class="fx-grid">
       <div class="fx-brand">
         <h2 class="fx-title">Love at<br>first bite.</h2>
-        <p class="fx-note">A family bakery on Lygon Street since 1996. The ovens are lit at 4am, so everything on the counter is still warm.</p>
-        <div class="fx-facts">
-          <div class="fx-line"><span class="fx-lbl">Daily</span><p>Bread, pastries and cakes, baked on site</p></div>
-          <div class="fx-line"><span class="fx-lbl">Wholesale</span><p>Cafés and caterers, by the tray or the dozen</p></div>
-          <div class="fx-line"><span class="fx-lbl">Order</span><p>Online or on WhatsApp, collect in store</p></div>
+        <p class="fx-note">Order ahead and skip the queue. Cakes need 48 hours&rsquo; notice; trays and catering for ten or more.</p>
+        <div class="fx-cta">
+          <a class="fx-btn fx-btn-main" href="https://wa.me/919575270453?text=Hi%20Ferretti%20%26%20Figlia!%20I%27d%20like%20to%20place%20an%20order%20for%20pickup.%0A%0AItems%3A%0APickup%20location%20(Carlton%20or%20Brunswick%20East)%3A%0APickup%20date%20and%20time%3A%0AName%3A" target="_blank" rel="noopener">Order on WhatsApp <span aria-hidden="true">&#8599;</span></a>
+          <a class="fx-btn" href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20%26%20catering%20enquiry&amp;body=Business%20name%3A%0AWhat%20you%20need%20(items%20and%20quantities)%3A%0ADelivery%20or%20pickup%20and%20how%20often%3A%0APhone%3A">Wholesale &amp; catering <span aria-hidden="true">&#8599;</span></a>
         </div>
         <div class="fx-tape" data-donut aria-hidden="true">
           <canvas class="fd-3d"></canvas>
@@ -1400,7 +1406,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 })();
 </script>
 <!-- bundle:start -->
-<script type="module" crossorigin src="assets/dist/app-YQUHPBSK.js"></script>
+<script type="module" crossorigin src="assets/dist/app-YWF6PVEP.js"></script>
 <link rel="modulepreload" href="assets/dist/chunks/chunk-336HC7DT.js">
 <!-- bundle:end -->
 <script>
