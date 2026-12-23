@@ -797,7 +797,7 @@ html,body{background:#000;}
 .fs{position:absolute;inset:0;opacity:0;transform:scale(1);transform-origin:var(--ox,50%) var(--oy,50%);animation:heroSlide 55s linear infinite;animation-delay:calc(var(--i)*5.5s);}
 .fs img{display:block;width:100%;height:100%;object-fit:cover;}
 .fs:nth-child(odd){--ox:35%;--oy:55%;}.fs:nth-child(even){--ox:65%;--oy:45%;}
-.fx-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.56) 38%,rgba(0,0,0,.6) 62%,rgba(0,0,0,.82) 100%);}
+.fx-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.46) 0%,rgba(0,0,0,.26) 38%,rgba(0,0,0,.3) 62%,rgba(0,0,0,.6) 100%);}
 .ff-foot.is-off .fs{animation-play-state:paused;}
 .ff-foot-inner{position:relative;z-index:1;text-shadow:0 0 calc(18px*var(--u)) rgba(0,0,0,.5),0 calc(1px*var(--u)) calc(3px*var(--u)) rgba(0,0,0,.35);}
 @media(prefers-reduced-motion:reduce){.fs{animation:none;}.fs:first-child{opacity:1;}}
@@ -855,6 +855,29 @@ html,body{background:#000;}
 /* nothing on the page is a draggable picture: no ghost image when you click and drag the logo, photos, links or 3D canvases */
 img,a,canvas,svg{-webkit-user-drag:none;user-drag:none;}
 img,canvas{-webkit-user-select:none;user-select:none;}
+
+/* The whole hero and the whole footer catch the light like a glass card: one slow diagonal sweep of soft light every ten seconds */
+.sec-glint{z-index:6;border-radius:0;--sh:rgba(255,255,255,.42);--sh-fr:rgba(255,255,255,.14);}
+.sec-glint::before{will-change:transform;animation:secShine 10s cubic-bezier(.45,.05,.3,1) var(--d,0s) infinite;}
+@keyframes secShine{
+  0%{transform:translate(-50%,-50%) rotate(45deg) translateX(-200%);}
+  24%{transform:translate(-50%,-50%) rotate(45deg) translateX(200%);}
+  100%{transform:translate(-50%,-50%) rotate(45deg) translateX(200%);}
+}
+.hero.is-off .sec-glint::before,.ff-foot.is-off .sec-glint::before{animation-play-state:paused;}
+@media(prefers-reduced-motion:reduce){.sec-glint{display:none;}}
+
+/* each link box in the hero catches the light on its own, at its own moment, like separate glass objects */
+.hero-nav a{isolation:isolate;}
+.hero-nav a>.glint{z-index:-1;border-radius:0;--sh:rgba(255,255,255,.5);--sh-fr:rgba(255,255,255,.16);}
+.cell-glint::before{will-change:transform;animation:cellShine 7s cubic-bezier(.45,.05,.3,1) var(--d,0s) infinite;}
+@keyframes cellShine{
+  0%{transform:translate(-50%,-50%) rotate(45deg) translateX(-200%);}
+  22%{transform:translate(-50%,-50%) rotate(45deg) translateX(200%);}
+  100%{transform:translate(-50%,-50%) rotate(45deg) translateX(200%);}
+}
+.hero.is-off .cell-glint::before{animation-play-state:paused;}
+@media(prefers-reduced-motion:reduce){.cell-glint{display:none;}}
 </style>
 </head>
 <body>
@@ -888,13 +911,14 @@ img,canvas{-webkit-user-select:none;user-select:none;}
     <div class="hero-shade"></div>
     <canvas class="hero-cup" aria-hidden="true"></canvas>
     <div class="hero-veil" aria-hidden="true"></div>
+    <i class="glint sec-glint" aria-hidden="true" style="--d:2.4s"></i>
     <nav class="hero-nav" aria-label="Main">
-      <a href="#vetrina">La Vetrina</a>
-      <a href="#cat-pasticceria">Pasticceria</a>
-      <a href="#cat-torte">Torte</a>
-      <a href="#top">Home</a>
-      <a href="#cat-speciali">Speciali</a>
-      <a href="#cat-cucina">Cucina</a>
+      <a href="#vetrina"><i class="glint cell-glint" aria-hidden="true" style="--d:0.4s"></i>La Vetrina</a>
+      <a href="#cat-pasticceria"><i class="glint cell-glint" aria-hidden="true" style="--d:1.9s"></i>Pasticceria</a>
+      <a href="#cat-torte"><i class="glint cell-glint" aria-hidden="true" style="--d:3.2s"></i>Torte</a>
+      <a href="#top"><i class="glint cell-glint" aria-hidden="true" style="--d:4.7s"></i>Home</a>
+      <a href="#cat-speciali"><i class="glint cell-glint" aria-hidden="true" style="--d:2.6s"></i>Speciali</a>
+      <a href="#cat-cucina"><i class="glint cell-glint" aria-hidden="true" style="--d:5.5s"></i>Cucina</a>
     </nav>
     <div class="hero-logo" data-reveal-skip>
       <h1 class="vh">Ferretti &amp; Figlia</h1>
@@ -936,6 +960,7 @@ img,canvas{-webkit-user-select:none;user-select:none;}
 
 <!-- Footer (imported from SiteFooter) -->
 <footer class="ff-foot" id="visit">
+  <i class="glint sec-glint" aria-hidden="true" style="--d:1s"></i>
   <div class="fx-bg" aria-hidden="true"><div class="fs" style="--i:0"><img data-n="1" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:1"><img data-n="2" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:2"><img data-n="3" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:3"><img data-n="4" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:4"><img data-n="5" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:5"><img data-n="6" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:6"><img data-n="7" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:7"><img data-n="8" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:8"><img data-n="9" alt="" width="1672" height="941" decoding="async"></div><div class="fs" style="--i:9"><img data-n="10" alt="" width="1672" height="941" decoding="async"></div></div>
   <div class="ff-foot-inner">
 
