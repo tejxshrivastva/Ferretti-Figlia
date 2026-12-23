@@ -37,7 +37,7 @@ async function boot() {
     const narrow = W / H < 0.85;
     sizePx = clamp(narrow ? W * 0.3 : H * 0.23, 100, 380);
     // on wide screens the logo sits in the middle of the right half (see index.html), so the cupcake moves with it
-    bx = W * (narrow ? 0.52 : W >= 900 ? 0.765 : 0.515); by = H * (narrow ? 0.775 : 0.61);
+    bx = W * (narrow ? 0.52 : W >= 900 ? 0.74 : 0.515); by = H * (narrow ? 0.775 : 0.61);
   }
   function resize() {
     const r = hero.getBoundingClientRect();
