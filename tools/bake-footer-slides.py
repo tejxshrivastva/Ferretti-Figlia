@@ -9,7 +9,7 @@ from PIL import Image
 SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'footer')
 os.makedirs(OUT, exist_ok=True)
-FOCUS = [.45, .55, .50, .55, .50, .50, .30, .50, .50, .35]   # where the subject sits across the picture, for the phone crop
+FOCUS = [.45, .55, .50, .55, .58, .50, .22, .50, .55, .80]   # where the subject sits across the picture, for the phone crop
 files = sorted(glob.glob(os.path.join(SRC, '*.webp')))
 assert len(files) == len(FOCUS), f'expected {len(FOCUS)} images, found {len(files)}'
 for n, (f, fx) in enumerate(zip(files, FOCUS), 1):

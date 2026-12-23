@@ -795,7 +795,7 @@ html,body{background:#000;}
 .ff-foot{overflow:clip;}
 .fx-bg{position:absolute;inset:0;z-index:0;background:#000;overflow:hidden;pointer-events:none;}
 .fs{position:absolute;inset:0;opacity:0;transform:scale(1);transform-origin:var(--ox,50%) var(--oy,50%);animation:heroSlide 55s linear infinite;animation-delay:calc(var(--i)*5.5s);}
-.fs img{display:block;width:100%;height:100%;object-fit:cover;}
+.fs img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--px,50%) 50%;}
 .fs:nth-child(odd){--ox:35%;--oy:55%;}.fs:nth-child(even){--ox:65%;--oy:45%;}
 .fx-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.46) 0%,rgba(0,0,0,.26) 38%,rgba(0,0,0,.3) 62%,rgba(0,0,0,.6) 100%);}
 .ff-foot.is-off .fs{animation-play-state:paused;}
@@ -887,6 +887,25 @@ img,canvas{-webkit-user-select:none;user-select:none;}
 
 /* where the faces sit in each wide photo, so a narrow screen crops around them */
 .hs:nth-child(1){--px:53%;}.hs:nth-child(2){--px:33%;}.hs:nth-child(3){--px:54%;}.hs:nth-child(4){--px:78%;}.hs:nth-child(5){--px:72%;}.hs:nth-child(6){--px:64%;}.hs:nth-child(7){--px:67%;}.hs:nth-child(8){--px:22%;}.hs:nth-child(9){--px:22%;}.hs:nth-child(10){--px:50%;}
+
+/* where the subject sits in each wide footer photo, so a narrow screen crops around it */
+.fs:nth-child(1){--px:43%;}.fs:nth-child(2){--px:57%;}.fs:nth-child(3){--px:50%;}.fs:nth-child(4){--px:57%;}.fs:nth-child(5){--px:61%;}.fs:nth-child(6){--px:50%;}.fs:nth-child(7){--px:11%;}.fs:nth-child(8){--px:50%;}.fs:nth-child(9){--px:57%;}.fs:nth-child(10){--px:92%;}
+
+/* on phones the Explore / Get in touch links sit in the centre of the screen */
+@media(max-width:640px){
+  .fx-col{text-align:center;}.fx-col .fx-links{align-items:center;}.fx-col .fx-links a:hover{transform:none;}
+  /* and everything inside the two shop cards */
+  .fx-card{text-align:center;}
+  .fx-head{align-items:center;}
+  .fx-line{grid-template-columns:minmax(0,1fr);row-gap:calc(2px*var(--u));justify-items:center;}
+  .fx-lbl{padding-top:0;}
+  .fx-row{flex-direction:column;justify-content:center;align-items:center;}
+  .fx-top .fx-logo{width:100%;max-width:calc(420px*var(--u));}   /* the logo fills the width */
+  /* the headline on one line, and the note justified with its last line centred */
+  .fx-brand .fx-title{white-space:nowrap;font-size:clamp(28px,9.4vw,56px);}
+  .fx-brand .fx-title br{display:none;}
+  .fx-note{width:100%;max-width:min(100%,34ch);text-align:justify;text-align-last:center;hyphens:auto;-webkit-hyphens:auto;}
+}
 </style>
 </head>
 <body>
@@ -981,7 +1000,7 @@ img,canvas{-webkit-user-select:none;user-select:none;}
 
     <div class="fx-grid">
       <div class="fx-brand">
-        <h2 class="fx-title">Love at<br>first bite.</h2>
+        <h2 class="fx-title">Love at <br>first bite.</h2>
         <p class="fx-note">Order ahead and skip the queue. Cakes need 48 hours&rsquo; notice; trays and catering for ten or more.</p>
         <div class="fx-cta">
           <a class="fx-btn" href="https://wa.me/919575270453?text=Hi%20Ferretti%20%26%20Figlia!%20I%27d%20like%20to%20place%20an%20order%20for%20pickup.%0A%0AItems%3A%0APickup%20location%20(Carlton%20or%20Brunswick%20East)%3A%0APickup%20date%20and%20time%3A%0AName%3A" target="_blank" rel="noopener"><i class="glint" aria-hidden="true"></i><span>Order on WhatsApp</span><span aria-hidden="true">&#8599;</span></a>
@@ -1403,8 +1422,10 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   /* footer slideshow: the pictures are fetched when the footer is within a couple of screens of view (a phone gets the narrow crops), and the animation pauses off screen */
   var ft=document.querySelector('.ff-foot'),imgs=[].slice.call(document.querySelectorAll('.fs img[data-n]')),done=false;
   if(!ft||!imgs.length||!('IntersectionObserver' in window))return;
-  function load(){if(done)return;done=true;var m=matchMedia('(max-width:600px)').matches;imgs.forEach(function(im){im.src='assets/footer/f'+im.dataset.n+(m?'-m':'')+'.webp';});}
-  new IntersectionObserver(function(es){if(es[0].isIntersecting)load();},{rootMargin:'1800px 0px'}).observe(ft);
+  var mq=matchMedia('(max-width:600px)');
+  function load(){done=true;var m=mq.matches;imgs.forEach(function(im){var s='assets/footer/f'+im.dataset.n+(m?'-m':'')+'.webp';if(im.getAttribute('src')!==s)im.src=s;});}
+  if(mq.addEventListener)mq.addEventListener('change',function(){if(done)load();});
+  new IntersectionObserver(function(es){if(es[0].isIntersecting&&!done)load();},{rootMargin:'1800px 0px'}).observe(ft);
   new IntersectionObserver(function(es){ft.classList.toggle('is-off',!es[0].isIntersecting);}).observe(ft);
 })();
 </script>
