@@ -942,6 +942,16 @@ img,canvas{-webkit-user-select:none;user-select:none;}
 
 /* tablets: the hero's link boxes are wide enough for their words */
 @media(min-width:621px) and (max-width:1100px){.hero-nav{--cw:clamp(calc(104px*var(--u)),14vw,calc(170px*var(--u)));}.hero-nav a{font-size:calc(10.5px*var(--u));letter-spacing:.07em;}}
+
+/* the small print: links, copyright and the acknowledgement, like any real shop's footer */
+.fx-legal{margin-top:clamp(calc(18px*var(--u)),2.6vh,calc(30px*var(--u)));padding-top:clamp(calc(14px*var(--u)),2vh,calc(22px*var(--u)));border-top:calc(1px*var(--u)) solid rgba(255,255,255,.2);text-align:center;font-family:var(--ui);color:rgba(255,255,255,.78);}
+.fx-legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(4px*var(--u)) calc(22px*var(--u));}
+.fx-legal a{color:inherit;font-size:calc(12px*var(--u));letter-spacing:.1em;text-transform:uppercase;transition:color .2s ease;}
+.fx-legal a:hover{color:#ffffff;}
+.fx-legal-line{margin:calc(10px*var(--u)) 0 0;font-size:calc(12.5px*var(--u));line-height:1.5;color:rgba(255,255,255,.72);}
+.fx-legal-line a{font-size:inherit;letter-spacing:.02em;text-transform:none;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:calc(3px*var(--u));}
+.fx-ack{margin:calc(8px*var(--u)) auto 0;max-width:calc(900px*var(--u));font-size:calc(11.5px*var(--u));line-height:1.5;color:rgba(255,255,255,.72);font-style:italic;font-family:var(--sans);}
+@media(max-width:640px){.fx-legal{margin-top:calc(34px*var(--u));padding-top:calc(22px*var(--u));}.fx-legal-links{gap:calc(8px*var(--u)) calc(18px*var(--u));}.fx-ack{font-size:calc(12.5px*var(--u));}}
 </style>
 </head>
 <body>
@@ -1039,8 +1049,8 @@ img,canvas{-webkit-user-select:none;user-select:none;}
         <h2 class="fx-title">Love at <br>first bite.</h2>
         <p class="fx-note">Order ahead and skip the queue. Cakes need 48 hours&rsquo; notice; trays and catering for ten or more.</p>
         <div class="fx-cta">
-          <a class="fx-btn" href="https://wa.me/919575270453?text=Hi%20Ferretti%20%26%20Figlia!%20I%27d%20like%20to%20place%20an%20order%20for%20pickup.%0A%0AItems%3A%0APickup%20location%20(Carlton%20or%20Brunswick%20East)%3A%0APickup%20date%20and%20time%3A%0AName%3A" target="_blank" rel="noopener"><i class="glint" aria-hidden="true"></i><span>Order on WhatsApp</span><span aria-hidden="true">&#8599;</span></a>
-          <a class="fx-btn" href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20%26%20catering%20enquiry&amp;body=Business%20name%3A%0AWhat%20you%20need%20(items%20and%20quantities)%3A%0ADelivery%20or%20pickup%20and%20how%20often%3A%0APhone%3A"><i class="glint" aria-hidden="true"></i><span>Wholesale &amp; catering</span><span aria-hidden="true">&#8599;</span></a>
+          <a class="fx-btn" href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener"><i class="glint" aria-hidden="true"></i><span>Order on WhatsApp</span><span aria-hidden="true">&#8599;</span></a>
+          <a class="fx-btn" href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener"><i class="glint" aria-hidden="true"></i><span>Wholesale &amp; catering</span><span aria-hidden="true">&#8599;</span></a>
         </div>
         <div class="fx-tape" data-donut aria-hidden="true">
           <canvas class="fd-3d"></canvas>
@@ -1055,11 +1065,11 @@ img,canvas{-webkit-user-select:none;user-select:none;}
         </div>
         <div class="fx-info">
           <div class="fx-line"><span class="fx-lbl">Find us</span><p class="fx-addr">247 Lygon Street<br>Carlton VIC 3053</p></div>
-          <div class="fx-line"><span class="fx-lbl">Hours</span><p class="fx-hours">Tue&ndash;Fri 7am&ndash;4pm<br>Sat&ndash;Sun 7:30am&ndash;3pm</p></div>
+          <div class="fx-line"><span class="fx-lbl">Hours</span><p class="fx-hours">Tue&ndash;Fri 7am&ndash;4pm<br>Sat&ndash;Sun 7:30am&ndash;3pm<br>Mon closed</p></div>
         </div>
         <div class="fx-row">
-          <a href="tel:+61355500142" class="phone">(03) 5550 0142</a>
-          <a class="fx-dir" href="https://www.google.com/maps/search/?api=1&amp;query=247+Lygon+Street+Carlton+VIC+3053" target="_blank" rel="noopener">Get directions <span aria-hidden="true">&#8599;</span></a>
+          <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener" class="phone">(03) 5550 0142</a>
+          <a class="fx-dir" href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">Get directions <span aria-hidden="true">&#8599;</span></a>
         </div>
       </div>
 
@@ -1071,11 +1081,11 @@ img,canvas{-webkit-user-select:none;user-select:none;}
         </div>
         <div class="fx-info">
           <div class="fx-line"><span class="fx-lbl">Find us</span><p class="fx-addr">18 Weston Street<br>Brunswick East VIC 3057</p></div>
-          <div class="fx-line"><span class="fx-lbl">Hours</span><p class="fx-hours">Wed&ndash;Fri 7am&ndash;3pm<br>Sat&ndash;Sun 8am&ndash;2pm</p></div>
+          <div class="fx-line"><span class="fx-lbl">Hours</span><p class="fx-hours">Wed&ndash;Fri 7am&ndash;3pm<br>Sat&ndash;Sun 8am&ndash;2pm<br>Mon&ndash;Tue closed</p></div>
         </div>
         <div class="fx-row">
-          <a href="tel:+61355500187" class="phone">(03) 5550 0187</a>
-          <a class="fx-dir" href="https://www.google.com/maps/search/?api=1&amp;query=18+Weston+Street+Brunswick+East+VIC+3057" target="_blank" rel="noopener">Get directions <span aria-hidden="true">&#8599;</span></a>
+          <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener" class="phone">(03) 5550 0187</a>
+          <a class="fx-dir" href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">Get directions <span aria-hidden="true">&#8599;</span></a>
         </div>
       </div>
 
@@ -1085,20 +1095,33 @@ img,canvas{-webkit-user-select:none;user-select:none;}
           <div class="fx-links">
             <a href="#vetrina">La Vetrina</a>
             <a href="#what">What We Make</a>
-            <a href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20enquiry">Wholesale enquiry</a>
+            <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">Wholesale enquiry</a>
             <a href="#visit">Visit us</a>
           </div>
         </div>
         <div class="fx-grp">
           <h4>Get in touch</h4>
           <div class="fx-links">
-            <a href="mailto:tejxshrivastava@gmail.com">hello@ferrettiandfiglia.com.au</a>
-            <a href="mailto:tejxshrivastava@gmail.com?subject=Wholesale%20enquiry">wholesale@ferrettiandfiglia.com.au</a>
-            <a href="https://www.instagram.com/tejxshrivastva/" target="_blank" rel="noopener">Instagram <span aria-hidden="true">&#8599;</span></a>
-            <a href="https://tejasshrivastava.com" target="_blank" rel="noopener">Google listing <span aria-hidden="true">&#8599;</span></a>
+            <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">hello@ferrettiandfiglia.com.au</a>
+            <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">wholesale@ferrettiandfiglia.com.au</a>
+            <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">@ferrettiandfiglia <span aria-hidden="true">&#8599;</span></a>
+            <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">Find us on Google <span aria-hidden="true">&#8599;</span></a>
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="fx-legal">
+      <nav class="fx-legal-links" aria-label="More about us">
+        <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">Privacy</a>
+        <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">Terms of sale</a>
+        <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">Allergens &amp; dietary</a>
+        <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">Careers</a>
+        <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">Gift cards</a>
+        <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">Accessibility</a>
+      </nav>
+      <p class="fx-legal-line">&copy; 2026 Ferretti &amp; Figlia Pty Ltd &middot; Family bakers since 1996 &middot; <a href="https://tejasshrivastava.com/?ref=ferretti-figlia#contact" target="_blank" rel="noopener">Site by Tejas Shrivastava</a></p>
+      <p class="fx-ack">We acknowledge the Wurundjeri Woi Wurrung people of the Kulin Nation, the Traditional Custodians of the land where we bake, and pay our respects to Elders past and present.</p>
     </div>
 
     <div class="fx-bottom" data-reveal-skip></div>
