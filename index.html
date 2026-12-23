@@ -773,6 +773,15 @@ html,body{background:#000;}
 /* a bit more air between one category and the next */
 .cat-block{margin-bottom:clamp(calc(96px*var(--u)),10vw,calc(150px*var(--u)));}
 .cat-block:last-child{margin-bottom:0;}
+
+/* Phone: the product cards stack one under another (full width, one at a time) instead of sliding sideways. The cloned cards that make the sideways loop are hidden. */
+@media(max-width:760px){
+  .prod-rail{--cw:100cqw;}
+  .prod-track{flex-direction:column;overflow:visible;scroll-snap-type:none;gap:calc(var(--cw) * .40 + calc(28px*var(--u)));margin:0;padding-right:0;padding-bottom:0;}
+  .prod-track .prod{flex:0 0 auto;width:100%;}
+  .prod-track .prod-clone,.prod-rail.is-loop .prod-clone{display:none !important;}
+  .rail-btn{display:none !important;}
+}
 </style>
 </head>
 <body>
