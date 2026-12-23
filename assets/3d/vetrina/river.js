@@ -62,6 +62,7 @@ function boot() {
     };
   });
   const N = items.length;
+  const MAXV = reduced ? N : Math.max(8, Math.round(N * 0.66));   // how many dishes are on screen at once; the rest wait their turn
   // a small label that follows the dish you point at: its name and price
   const tip = document.createElement('div'); tip.className = 'river-tip'; tip.setAttribute('aria-hidden', 'true'); pin.appendChild(tip);
   let tipFor = null;
@@ -243,13 +244,33 @@ function boot() {
       }
       if (!c) c = { x: ((n % 6) - 2.5) * W / 6, y: (n < 12 ? -1 : 1) * (hh + R0 * 1.3 + (n % 3) * R0 * 0.6), z: 0, f: 1, r: R0 };   // only on a screen with no room at all
       placed.push(c);
-      const it = items[n];
-      it.cx = c.x; it.cy = c.y; it.cz = c.z; it.cf = c.f;
-      const wantFront = c.z > -0.6;
-      if (it.dish && wantFront !== it.front) (wantFront ? front : back).scene.add(it.dish.root);
-      it.front = wantFront;
-      it.prio = Math.hypot(c.x / W, c.y / H);
+      items[n].prio = Math.hypot(c.x / W, c.y / H);
     }
+    spots = placed;
+    for (const it of items) { if (it.slot === undefined) it.slot = it.i; if (it.slot >= 0) applySpot(it, it.slot); }
+  }
+  // a dish takes a spot: its place on the screen and its depth (which also decides whether it draws behind or in front of the text)
+  let spots = [];
+  function applySpot(it, s) {
+    const c = spots[s];
+    it.slot = s; it.cx = c.x; it.cy = c.y; it.cz = c.z; it.cf = c.f;
+    const wantFront = c.z > -0.6;
+    if (it.dish && wantFront !== it.front) (wantFront ? front : back).scene.add(it.dish.root);
+    it.front = wantFront;
+  }
+  // a dish that is about to appear takes the free spot that sits farthest from the dishes already on screen (with a little chance in it), so the gaps fill in
+  function pickSlot(it) {
+    const taken = items.filter(x => x.slot >= 0);
+    let best = -1, bs = -1;
+    for (let s = 0; s < spots.length; s++) {
+      if (taken.some(x => x.slot === s)) continue;
+      let d = 1e9;
+      for (const x of taken) d = Math.min(d, Math.hypot(spots[s].x - spots[x.slot].x, spots[s].y - spots[x.slot].y) / (spots[s].r + spots[x.slot].r));
+      d *= 0.75 + 0.5 * Math.random();
+      if (s === it.lastSlot) d *= 0.5;                       // not straight back to the spot it just left
+      if (d > bs) { bs = d; best = s; }
+    }
+    return best;
   }
 
   function draw(L, isFront) {
@@ -285,12 +306,34 @@ function boot() {
 
     if (glOK) {
       const ppx = W / visW, ppy = H / visH;                  // pixels per world unit on the middle plane
+      // Dishes come and go: each pops in, stays a while (longer while you point at it), pops out, and after a short gap another takes a free spot.
+      let alive = 0;
+      for (const it of items) if (it.st === 1 || it.st === 2) alive++;
       for (const it of items) {
         const dd = it.dish; if (!dd || it.cx === undefined) continue;
-        if (it.born === undefined) it.born = t;
-        const k = clamp((t - it.born - it.i * 45) / 1000, 0, 1);
-        const c1 = 1.70158, c3 = c1 + 1, pop = 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2);     // each dish pops in with a little overshoot
-        it.show = k > 0.004;
+        if (it.st === undefined) {
+          if (it.i < MAXV) { it.st = 1; it.birth = t + it.i * 45; it.death = reduced ? Infinity : it.birth + 5000 + Math.random() * 7000; alive++; }
+          else { it.st = 0; it.slot = -1; it.next = t + 1400 + (it.i - MAXV) * 650; }
+        }
+        if (it.st === 0) {
+          if (t < it.next || alive >= MAXV) { it.show = false; dd.root.visible = false; continue; }
+          const sl = pickSlot(it);
+          if (sl < 0) { it.show = false; dd.root.visible = false; continue; }
+          applySpot(it, sl); it.st = 1; it.birth = t; it.death = t + 5500 + Math.random() * 6500; it.rot += 1.2; alive++;
+        }
+        if (it.st === 1) {
+          if (hover === it) it.death = Math.max(it.death, t + 2500);
+          if (t >= it.death) { it.st = 2; it.outT = t; }
+        }
+        let out = 1;
+        if (it.st === 2) {
+          const o = clamp((t - it.outT) / 520, 0, 1);
+          out = (1 - o) * (1 - o);
+          if (o >= 1) { it.lastSlot = it.slot; it.slot = -1; it.st = 0; it.next = t + 900 + Math.random() * 2300; alive--; it.show = false; dd.root.visible = false; it.hov = 0; continue; }
+        }
+        const k = clamp((t - it.birth) / 1000, 0, 1);
+        const c1 = 1.70158, c3 = c1 + 1, pop = (1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2)) * out;     // each dish pops in with a little overshoot, and shrinks away on the way out
+        it.show = k > 0.004 && out > 0.004;
         if (!it.show) { dd.root.visible = false; continue; }
         it.hov += ((hover === it ? 1 : 0) - it.hov) * Math.min(1, dt * 9);
         const f = 14 / (14 - it.cz);                           // perspective at its depth
