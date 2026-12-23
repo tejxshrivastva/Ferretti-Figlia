@@ -32,11 +32,11 @@ async function boot() {
   scene.add(dish.root);
 
   let W = 1, H = 1, visH = 1, ppu = 1, bx = 0, by = 0, sizePx = 200, started = false, t0 = 0;
-  // where it lives: a spot on the left of the logo, partly under the lettering
+  // where it lives: in the middle of the logo's arch, between "AND" and "Carlton, Melbourne", tucked behind the lettering
   function place() {
     const narrow = W / H < 0.85;
-    sizePx = clamp(narrow ? W * 0.36 : H * 0.24, 130, 380);
-    bx = W * (narrow ? 0.24 : 0.305); by = H * (narrow ? 0.57 : 0.5);
+    sizePx = clamp(narrow ? W * 0.3 : H * 0.23, 100, 380);
+    bx = W * (narrow ? 0.52 : 0.515); by = H * (narrow ? 0.775 : 0.61);
   }
   function resize() {
     const r = hero.getBoundingClientRect();
