@@ -1,5 +1,5 @@
 // The heart donut in the footer, drawn live in 3D. It floats and sways gently by itself, leans toward the pointer when you come near it, spins once
-// when you click it, and can be dragged anywhere in the footer (the drag itself is in index.html; it stays where you drop it).
+// when you click it, and can be dragged (it stretches like elastic and springs back; the drag itself is in index.html).
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { BASE3D } from './vetrina-data.js';
@@ -61,6 +61,7 @@ async function boot() {
 
   // ---- life: pointer lean, click spin, drag lean ----
   let vis = true, raf = 0, prev = 0, sec = 0, held = false;
+  new MutationObserver(() => { held = host.classList.contains('is-held'); lastX = null; vx = 0; wake(); }).observe(host, { attributes: true, attributeFilter: ['class'] });
   let tx = 0, ty = 0, lx = 0, ly = 0;                  // where the pointer is relative to the donut (-1..1) and the smoothed lean
   let spinT = -1;                                      // time into a click spin (s), -1 = none
   let dragLean = 0, lastX = null, vx = 0;
@@ -74,14 +75,7 @@ async function boot() {
     if (held) { if (lastX !== null) vx = e.clientX - lastX; lastX = e.clientX; }
   }, { passive: true });
   foot.addEventListener('pointerleave', () => { tx = ty = 0; });
-  let down = null;
-  host.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; held = true; lastX = e.clientX; vx = 0; wake(); });
-  host.addEventListener('pointerup', e => {
-    held = false; lastX = null;
-    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6 && performance.now() - down.t < 500 && !reduced) spinT = 0;   // a tap, not a drag: one playful spin
-    down = null;
-  });
-  host.addEventListener('pointercancel', () => { held = false; lastX = null; down = null; });
+  host.addEventListener('donut-tap', () => { if (!reduced) spinT = 0; });   // a tap (not a drag): one playful spin (the page script sends this)
   function wake() { if (!raf && vis && !document.hidden) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
 
   function frame(t) {

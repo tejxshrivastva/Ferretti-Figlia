@@ -831,8 +831,17 @@ html,body{background:#000;}
 /* the donut sits in the left column without adding to its height (so the logo above keeps its room); on phones it is simply part of the stack */
 .fx-brand{position:relative;--ft:clamp(calc(34px*var(--u)),3.6vw,calc(64px*var(--u)));}
 .fx-brand .fx-title{font-size:var(--ft);}
-.fx-tape{position:absolute;left:0;top:calc(var(--ft) * 2.1 + calc(8px*var(--u)));}
-@media(max-width:1100px){.fx-brand .fx-title{font-size:clamp(calc(34px*var(--u)),7vw,calc(56px*var(--u)));}.fx-tape{position:relative;left:auto;top:auto;}}
+.fx-tape{position:absolute;left:calc(var(--ft) * 4.5);top:calc(var(--ft) * -0.7);transform:translate(-50%,-50%);z-index:-1;pointer-events:none;}   /* its fixed spot (measured from the headline, so it keeps the same place on every screen), in the layer BELOW the text */
+.fx-tape.is-held{z-index:-1;}
+@media(max-width:1100px){.fx-brand .fx-title{font-size:clamp(calc(34px*var(--u)),7vw,calc(56px*var(--u)));}.fx-tape{position:relative;left:auto;top:auto;transform:none;z-index:auto;}.fx-tape.is-held{z-index:auto;}}
+
+/* a few lines under the headline, so the left column is not bare (the donut sits behind them) */
+.fx-note{margin:calc(14px*var(--u)) 0 0;max-width:calc(300px*var(--u));font-size:calc(17px*var(--u));line-height:1.45;color:rgba(255,255,255,.86);}
+.fx-facts{margin-top:calc(18px*var(--u));max-width:calc(310px*var(--u));display:flex;flex-direction:column;gap:calc(10px*var(--u));}
+.fx-facts .fx-line{grid-template-columns:calc(98px*var(--u)) minmax(0,1fr);}
+.fx-facts p{margin:0;font-size:calc(15px*var(--u));line-height:1.35;color:rgba(255,255,255,.86);}
+@media(max-height:780px){.fx-facts{display:none;}}
+@media(max-width:1100px){.fx-note{text-align:center;max-width:36ch;margin-left:auto;margin-right:auto;}.fx-facts{display:none;}}
 </style>
 </head>
 <body>
@@ -926,6 +935,12 @@ html,body{background:#000;}
     <div class="fx-grid">
       <div class="fx-brand">
         <h2 class="fx-title">Love at<br>first bite.</h2>
+        <p class="fx-note">A family bakery on Lygon Street since 1996. The ovens are lit at 4am, so everything on the counter is still warm.</p>
+        <div class="fx-facts">
+          <div class="fx-line"><span class="fx-lbl">Daily</span><p>Bread, pastries and cakes, baked on site</p></div>
+          <div class="fx-line"><span class="fx-lbl">Wholesale</span><p>Cafés and caterers, by the tray or the dozen</p></div>
+          <div class="fx-line"><span class="fx-lbl">Order</span><p>Online or on WhatsApp, collect in store</p></div>
+        </div>
         <div class="fx-tape" data-donut aria-hidden="true">
           <canvas class="fd-3d"></canvas>
         </div>
@@ -1347,22 +1362,45 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 </script>
 <script>
 (function(){
-  /* the footer donut: drag it anywhere inside the footer; it stays where you drop it */
+  /* the footer donut: it lives in a fixed spot below the text. Drag it (it stretches like elastic) and let go: it springs back. Because the text sits above it,
+     the pointer is tested against the donut's outline rather than relying on it being the top element. */
   var t=document.querySelector('[data-donut]'),ft=document.querySelector('.ff-foot');
   if(!t||!ft)return;
-  var ox=0,oy=0,ax=0,ay=0,sx=0,sy=0,bx=0,by=0,id=-1;
-  function clampTo(){var f=ft.getBoundingClientRect(),r=t.getBoundingClientRect();
-    /* r is where the sticker is NOW (with the offset already applied: ax, ay); keep the whole sticker inside the footer */
-    var dxMin=f.left-(r.left-ax),dxMax=f.right-(r.right-ax),dyMin=f.top-(r.top-ay),dyMax=f.bottom-(r.bottom-ay);
-    ox=Math.min(Math.max(ox,dxMin),dxMax);oy=Math.min(Math.max(oy,dyMin),dyMax);}
-  t.addEventListener('pointerdown',function(e){if(e.button>0)return;id=e.pointerId;sx=e.clientX;sy=e.clientY;bx=ox;by=oy;t.classList.add('is-held');try{t.setPointerCapture(id);}catch(_){}e.preventDefault();});
-  t.addEventListener('pointermove',function(e){if(e.pointerId!==id)return;ox=bx+e.clientX-sx;oy=by+e.clientY-sy;clampTo();ax=ox;ay=oy;t.style.translate=ox+'px '+oy+'px';});
-  function up(e){if(e.pointerId!==id)return;id=-1;t.classList.remove('is-held');}
-  t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
+  var ox=0,oy=0,vx=0,vy=0,drag=false,id=-1,sx=0,sy=0,t0=0,far=0,raf=0,prev=0;
+  function rub(d,L){return (d<0?-1:1)*L*(1-Math.exp(-Math.abs(d)/L));}
+  function inside(e){var r=t.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=(e.clientX-cx)/(r.width*0.47),dy=(e.clientY-cy)/(r.height*0.45);return dx*dx+dy*dy<=1;}
+  function put(){t.style.translate=ox+'px '+oy+'px';}
+  function spring(now){
+    raf=0;if(drag)return;
+    var el=Math.min(.3,(now-prev)/1000||.016),k=150,c=10;prev=now;
+    while(el>0){var dt=Math.min(.016,el);el-=dt;vx+=(-k*ox-c*vx)*dt;vy+=(-k*oy-c*vy)*dt;ox+=vx*dt;oy+=vy*dt;}   /* small fixed steps, so it behaves the same at any frame rate */
+    put();
+    if(Math.abs(ox)<.1&&Math.abs(oy)<.1&&Math.abs(vx)<.5&&Math.abs(vy)<.5){ox=oy=vx=vy=0;t.style.translate='';return;}
+    raf=requestAnimationFrame(spring);
+  }
+  ft.addEventListener('pointerdown',function(e){
+    if(e.button>0||e.target.closest('a,button,input,textarea')||!inside(e))return;
+    drag=true;id=e.pointerId;sx=e.clientX;sy=e.clientY;t0=performance.now();far=0;vx=vy=0;
+    t.classList.add('is-held');try{ft.setPointerCapture(id);}catch(_){}e.preventDefault();
+  });
+  ft.addEventListener('pointermove',function(e){
+    if(drag&&e.pointerId===id){
+      var dx=e.clientX-sx,dy=e.clientY-sy,L=Math.min(innerWidth,innerHeight)*.26;far=Math.max(far,Math.hypot(dx,dy));
+      ox=rub(dx,L);oy=rub(dy,L);put();return;
+    }
+    if(e.pointerType==='mouse'){var on=inside(e);ft.style.cursor=on?'grab':'';}
+  },{passive:true});
+  function up(e){
+    if(!drag||e.pointerId!==id)return;
+    drag=false;t.classList.remove('is-held');ft.style.cursor='';try{ft.releasePointerCapture(id);}catch(_){}
+    if(far<6&&performance.now()-t0<500)t.dispatchEvent(new CustomEvent('donut-tap'));   /* a tap, not a drag */
+    prev=performance.now();if(!raf)raf=requestAnimationFrame(spring);
+  }
+  ft.addEventListener('pointerup',up);ft.addEventListener('pointercancel',up);
 })();
 </script>
 <!-- bundle:start -->
-<script type="module" crossorigin src="assets/dist/app-Y4G5SAAN.js"></script>
+<script type="module" crossorigin src="assets/dist/app-WRYS4ZVV.js"></script>
 <link rel="modulepreload" href="assets/dist/chunks/chunk-336HC7DT.js">
 <!-- bundle:end -->
 <script>
