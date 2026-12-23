@@ -269,10 +269,10 @@ function boot() {
     // the pointer steers the camera a little: through perspective, near dishes shift more than far ones (parallax)
     const nx = px > -1e3 ? clamp(px / W - 0.5, -0.5, 0.5) : 0, ny = py > -1e3 ? clamp(py / H - 0.5, -0.5, 0.5) : 0;
     tmx += (nx - tmx) * Math.min(1, dt * 2.2); tmy += (ny - tmy) * Math.min(1, dt * 2.2);
-    // scrolling: arriving from the hero the cloud is far away and drifts in; leaving, the camera pushes on through it
+    // scrolling: arriving from the hero the cloud is far away and drifts in; leaving, it simply scrolls away with the page
     const vhh = window.innerHeight || H, top = root.getBoundingClientRect().top / vhh;
     const enter = clamp(top, 0, 1), exit = clamp(-top, 0, 1);
-    const camZ = CAM_Z + 8 * enter * enter - 9 * exit;
+    const camZ = CAM_Z + 8 * enter * enter;           // (nothing on the way out: no zoom, so the section hands over to the next one as if it were the same page)
     const camYv = -tmy * 1.1;
     for (const L of [back, front]) if (L) {
       L.camera.position.set(tmx * 1.7, camYv, camZ);
