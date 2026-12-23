@@ -797,9 +797,9 @@ html,body{background:#000;}
 .fs{position:absolute;inset:0;opacity:0;transform:scale(1);transform-origin:var(--ox,50%) var(--oy,50%);animation:heroSlide 55s linear infinite;animation-delay:calc(var(--i)*5.5s);}
 .fs img{display:block;width:100%;height:100%;object-fit:cover;}
 .fs:nth-child(odd){--ox:35%;--oy:55%;}.fs:nth-child(even){--ox:65%;--oy:45%;}
-.fx-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.72) 38%,rgba(0,0,0,.74) 62%,rgba(0,0,0,.9) 100%);}
+.fx-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.4) 38%,rgba(0,0,0,.44) 62%,rgba(0,0,0,.72) 100%);}
 .ff-foot.is-off .fs{animation-play-state:paused;}
-.ff-foot-inner{position:relative;z-index:1;}
+.ff-foot-inner{position:relative;z-index:1;text-shadow:0 0 calc(18px*var(--u)) rgba(0,0,0,.5),0 calc(1px*var(--u)) calc(3px*var(--u)) rgba(0,0,0,.35);}
 @media(prefers-reduced-motion:reduce){.fs{animation:none;}.fs:first-child{opacity:1;}}
 </style>
 </head>
