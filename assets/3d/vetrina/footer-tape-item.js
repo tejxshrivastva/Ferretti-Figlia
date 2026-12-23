@@ -9,7 +9,11 @@ import { rad, clamp, loadEntry, addLights, LOW } from './dish-core.js';
 const host = document.querySelector('[data-tape]');
 const cv = host && host.querySelector('.tp-3d');
 const foot = document.querySelector('.ff-foot');
-if (cv && foot) boot();
+// the donut (and its generated tape) is only fetched and built when the footer is a couple of screens away, so a visitor who never gets there pays nothing
+if (cv && foot) {
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); boot(); } }, { rootMargin: '1600px 0px' });
+  io.observe(foot);
+}
 
 // the tape's look: a woven silver-grey cloth, drawn once on a small canvas
 function tapeTexture() {
