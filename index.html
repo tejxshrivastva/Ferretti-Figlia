@@ -906,6 +906,42 @@ img,canvas{-webkit-user-select:none;user-select:none;}
   .fx-brand .fx-title br{display:none;}
   .fx-note{width:100%;max-width:min(100%,34ch);text-align:justify;text-align-last:center;hyphens:auto;-webkit-hyphens:auto;}
 }
+
+/* ===== Phones: one even rhythm, everything on the centre line ===== */
+@media(max-width:620px){
+  /* the floating pill: five links share the width evenly, whatever the phone */
+  .ff-nav{width:min(calc(100vw - 24px),400px);justify-content:space-between;}
+  .ff-nav a{flex:1 1 auto;justify-content:center;padding:0 1.2vw;font-size:clamp(8.5px,2.55vw,11px);letter-spacing:.04em;}
+  /* the hero's link boxes: three equal columns that always fit their words */
+  .hero-nav{--cw:24vw;}
+  .hero-nav a{font-size:clamp(7.4px,2.5vw,10px);letter-spacing:.03em;padding:0 calc(2px*var(--u));}
+}
+@media(max-width:640px){
+  /* footer: clear air between the shop cards and the link lists, and room at the very end */
+  .fx-col{margin-top:calc(34px*var(--u));}
+  .ff-foot-inner{padding-bottom:max(calc(36px*var(--u)),env(safe-area-inset-bottom));}
+}
+@media(max-width:760px){
+  /* product page: title, dish and text all on the centre line, with less empty space around the dish */
+  .pdp-name{text-align:center;}
+  .pdp-stage{height:clamp(calc(280px*var(--u)),44vh,calc(420px*var(--u)));margin-top:0;}
+  .pdp-left,.pdp-right{text-align:center;}
+  .pdp-price small{margin-left:calc(6px*var(--u));}
+  .pdp-facts dt,.pdp-facts dd{text-align:center;}
+  .pdp-pager a b{font-size:calc(21px*var(--u));line-height:1.15;}
+  .pdp-pager a:first-child{padding-right:calc(14px*var(--u));}
+  .pdp-pager a:last-child{padding-left:calc(14px*var(--u));}
+  .pdp-more h2{text-align:center;}
+}
+
+/* the order bar: a dark panel with a white button (the all-black theme had turned it white-on-white) */
+.cart-panel{background:#141414;color:#ffffff;box-shadow:0 0 0 calc(1px*var(--u)) rgba(255,255,255,.18),0 calc(18px*var(--u)) calc(40px*var(--u)) calc(-14px*var(--u)) rgba(0,0,0,.9);}
+.cart-wa,.cart-wa:hover{color:#000000;}
+.cart-wa{background:#ffffff;}
+.cart-wa:hover{background:#e6e6e6;}
+
+/* tablets: the hero's link boxes are wide enough for their words */
+@media(min-width:621px) and (max-width:1100px){.hero-nav{--cw:clamp(calc(104px*var(--u)),14vw,calc(170px*var(--u)));}.hero-nav a{font-size:calc(10.5px*var(--u));letter-spacing:.07em;}}
 </style>
 </head>
 <body>
@@ -1473,7 +1509,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 document.addEventListener('dragstart',function(e){var t=e.target;if(t&&t.closest&&t.closest('img,a,canvas,svg'))e.preventDefault();});
 </script>
 <!-- bundle:start -->
-<script type="module" crossorigin src="assets/dist/app-IQG2NAW2.js"></script>
+<script type="module" crossorigin src="assets/dist/app-4E5JYH3H.js"></script>
 <link rel="modulepreload" href="assets/dist/chunks/chunk-336HC7DT.js">
 <!-- bundle:end -->
 <script>

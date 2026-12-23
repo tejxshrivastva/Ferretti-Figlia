@@ -62,7 +62,7 @@ function boot() {
     };
   });
   const N = items.length;
-  const MAXV = reduced ? N : Math.max(8, Math.round(N * 0.66));   // how many dishes are on screen at once; the rest wait their turn
+  let MAXV = reduced ? N : Math.max(8, Math.round(N * 0.66));   // how many dishes are on screen at once; the rest wait their turn (set again by layoutCloud for the screen)
   // a small label that follows the dish you point at: its name and price
   const tip = document.createElement('div'); tip.className = 'river-tip'; tip.setAttribute('aria-hidden', 'true'); pin.appendChild(tip);
   let tipFor = null;
@@ -109,7 +109,7 @@ function boot() {
       let sz = Math.min(...q.lines.map(l => 100 * (vw - 2 * padX) / Math.max(l.firstChild.scrollWidth, 1)));
       const tall = 1.08 * q.lines.length * sz, cap = vh - 2 * padY;
       if (tall > cap) sz *= cap / tall;
-      sz = Math.min(sz, vh * (nar ? 0.034 : 0.044));      // the text is small, a quiet line in the middle; the dishes flow above and below it
+      sz = Math.min(sz, vh * (nar ? 0.034 : vh < 560 ? 0.062 : 0.044));      // the text is small, a quiet line in the middle; the dishes flow above and below it
       txtHalf = 0.58 * q.lines.length * sz;               // (one line pitch is about 1.16 em)
       q.lines.forEach(l => { l.style.fontSize = sz.toFixed(1) + 'px'; });
     });
@@ -148,7 +148,7 @@ function boot() {
     if (!it.dish) return;
     // every dish was built to look the same size (dish-core), so one number sizes them all; only the extremes are held back
     const wide = it.dish.radius * 2, tall = it.dish.height;
-    const kw = visW * (narrow ? 0.3 : 0.19), kh = visH * (narrow ? 0.2 : 0.31);
+    const kw = narrow ? Math.min(visW * 0.27, visH * 0.14) : visW * 0.19, kh = visH * (narrow ? 0.15 : 0.31);
     it.k = Math.min(kw / 1.2 * 1.1, 1.3 * Math.min(kw / wide, kh / tall)) * 0.74;
   }
   function resize() {
@@ -225,29 +225,68 @@ function boot() {
     const inEl = q && q.lines[0] && q.lines[0].firstChild;
     const tw = inEl ? Math.max(...q.lines.map(l => l.firstChild.getBoundingClientRect().width)) : W * 0.6;
     const hw = tw / 2 + 0.02 * W, hh = Math.max(txtHalf, 10) + 0.02 * H;
-    const R0 = (narrow ? 0.078 : 0.135) * H;             // a dish's rough on-screen radius at the middle depth
+    const structured = narrow || H < 560;                 // phones (upright or on their side): an even, mirrored honeycomb; bigger screens: the loose scatter
     const placed = [];
-    const rnd = i => frac(Math.sin(i * 127.1 + 311.7) * 43758.5453);
-    for (let n = 0; n < N; n++) {
-      // best-candidate scatter: try a batch of spots (outside the text) and keep the one farthest from the dishes already placed, so they spread evenly
-      let c = null, bd = -1;
-      for (let j = 0; j < 90; j++) {
-        const k = n * 131 + j * 17 + 5;
-        const z = (rnd(k * 3 + 1) - 0.62) * 7.5;            // about -4.7 .. +2.8 world units from the middle plane
-        const f = 14 / (14 - z);                              // perspective: nearer is bigger
-        const r = R0 * f * (0.8 + 0.4 * items[n].dep);
-        const x = (rnd(k * 5 + 2) - 0.5) * 2 * Math.max(0, W / 2 - r * 0.85), y = (rnd(k * 7 + 3) - 0.5) * 2 * Math.max(0, H / 2 - r * 0.55 - 36);
-        if (Math.abs(x) < hw + r && Math.abs(y) < hh + r) continue;                  // never over the text
-        let d = 1e9;
-        for (const p of placed) d = Math.min(d, Math.hypot(p.x - x, p.y - y) / (p.r + r));
-        if (d > bd) { bd = d; c = { x, y, z, f, r }; }
+    if (structured) {
+      // A hexagonal lattice of spots above and below the text, the same above and below (so the whole thing is symmetric), and never over the words.
+      // The spacing comes from how wide a dish can get on this screen, so the dishes never touch each other or the edges.
+      const Dmax = (narrow ? Math.min(0.27 * W, 0.14 * H) : 0.19 * W) * 0.98;           // the widest a dish gets, in pixels
+      const R = Dmax / 2, safe = 8;
+      const cols = Math.max(2, Math.floor((W - 2 * safe - Dmax) / (Dmax * 1.18)) + 1);
+      const sx = (W - 2 * safe - Dmax) / (cols - 1), dy = sx * 0.72;
+      const y0 = hh + R + 10, yMax = H / 2 - R * 0.8;
+      const rows = Math.max(1, Math.floor((yMax - y0) / dy) + 1);
+      const grid = [];
+      for (let r = 0; r < rows; r++) {
+        const n = r % 2 === 0 ? cols : cols - 1;
+        for (let c = 0; c < n; c++) {
+          const x = (c - (n - 1) / 2) * sx;
+          const y = y0 + r * dy;
+          const z = ((r + c) % 2 === 0 ? -0.9 : 0.7);        // depth alternates, so the cloud still has some parallax
+          const f = 14 / (14 - z);
+          for (const sgn of [-1, 1]) grid.push({ x, y: sgn * y, z, f, r: R * f });
+        }
       }
-      if (!c) c = { x: ((n % 6) - 2.5) * W / 6, y: (n < 12 ? -1 : 1) * (hh + R0 * 1.3 + (n % 3) * R0 * 0.6), z: 0, f: 1, r: R0 };   // only on a screen with no room at all
-      placed.push(c);
-      items[n].prio = Math.hypot(c.x / W, c.y / H);
+      // order the spots so that any first handful is spread over the whole screen (the first dishes to appear take them in this order)
+      const order = [grid.reduce((bi, g, i) => (Math.hypot(g.x, g.y) < Math.hypot(grid[bi].x, grid[bi].y) ? i : bi), 0)];
+      const left = new Set(grid.keys()); left.delete(order[0]);
+      while (left.size) {
+        let best = -1, bd = -1;
+        for (const i of left) { let d = 1e9; for (const j of order) d = Math.min(d, Math.hypot(grid[i].x - grid[j].x, grid[i].y - grid[j].y)); if (d > bd + 1e-6) { bd = d; best = i; } }
+        order.push(best); left.delete(best);
+      }
+      for (const i of order) placed.push(grid[i]);
+      spots = placed;
+      MAXV = reduced ? spots.length : Math.max(6, Math.round(spots.length * 0.62));
+    } else {
+      const R0 = 0.135 * H;                                // a dish's rough on-screen radius at the middle depth
+      const rnd = i => frac(Math.sin(i * 127.1 + 311.7) * 43758.5453);
+      for (let n = 0; n < N; n++) {
+        // best-candidate scatter: try a batch of spots (outside the text) and keep the one farthest from the dishes already placed, so they spread evenly
+        let c = null, bd = -1;
+        for (let j = 0; j < 90; j++) {
+          const k = n * 131 + j * 17 + 5;
+          const z = (rnd(k * 3 + 1) - 0.62) * 7.5;            // about -4.7 .. +2.8 world units from the middle plane
+          const f = 14 / (14 - z);                              // perspective: nearer is bigger
+          const r = R0 * f * (0.8 + 0.4 * items[n].dep);
+          const x = (rnd(k * 5 + 2) - 0.5) * 2 * Math.max(0, W / 2 - r * 0.85), y = (rnd(k * 7 + 3) - 0.5) * 2 * Math.max(0, H / 2 - r * 0.55 - 36);
+          if (Math.abs(x) < hw + r && Math.abs(y) < hh + r) continue;                  // never over the text
+          let d = 1e9;
+          for (const p of placed) d = Math.min(d, Math.hypot(p.x - x, p.y - y) / (p.r + r));
+          if (d > bd) { bd = d; c = { x, y, z, f, r }; }
+        }
+        if (!c) c = { x: ((n % 6) - 2.5) * W / 6, y: (n < 12 ? -1 : 1) * (hh + R0 * 1.3 + (n % 3) * R0 * 0.6), z: 0, f: 1, r: R0 };   // only on a screen with no room at all
+        placed.push(c);
+      }
+      spots = placed;
+      MAXV = reduced ? N : Math.max(8, Math.round(N * 0.66));
     }
-    spots = placed;
-    for (const it of items) { if (it.slot === undefined) it.slot = it.i; if (it.slot >= 0) applySpot(it, it.slot); }
+    for (let n = 0; n < N; n++) items[n].prio = n < spots.length ? Math.hypot(spots[n].x / W, spots[n].y / H) : 9;
+    for (const it of items) {
+      if (it.slot === undefined) it.slot = it.i < MAXV && it.i < spots.length ? it.i : -1;
+      if (it.slot >= spots.length) { it.slot = -1; if (it.st !== undefined) { it.st = 0; it.next = 0; } }       // the screen has fewer spots now (it was turned or resized)
+      if (it.slot >= 0) applySpot(it, it.slot);
+    }
   }
   // a dish takes a spot: its place on the screen and its depth (which also decides whether it draws behind or in front of the text)
   let spots = [];
