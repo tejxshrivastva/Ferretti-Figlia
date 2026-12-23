@@ -801,6 +801,12 @@ html,body{background:#000;}
 .ff-foot.is-off .fs{animation-play-state:paused;}
 .ff-foot-inner{position:relative;z-index:1;text-shadow:0 0 calc(18px*var(--u)) rgba(0,0,0,.5),0 calc(1px*var(--u)) calc(3px*var(--u)) rgba(0,0,0,.35);}
 @media(prefers-reduced-motion:reduce){.fs{animation:none;}.fs:first-child{opacity:1;}}
+
+/* Footer: the logo takes the big centred spot at the top; "Love at first bite." moves into the left column where the logo used to be */
+.fx-top .fx-logo{max-width:none;width:clamp(calc(220px*var(--u)),min(23vw,44vh),calc(440px*var(--u)));margin:0 auto;}
+.fx-brand{align-items:flex-start;justify-content:flex-start;text-align:left;}
+.fx-brand .fx-title{font-size:clamp(calc(34px*var(--u)),3.6vw,calc(64px*var(--u)));line-height:1.02;text-align:left;}
+@media(max-width:1100px){.fx-brand{justify-content:center;text-align:center;}.fx-brand .fx-title{text-align:center;font-size:clamp(calc(34px*var(--u)),7vw,calc(56px*var(--u)));}.fx-top .fx-logo{width:clamp(calc(200px*var(--u)),44vw,calc(380px*var(--u)));}}
 </style>
 </head>
 <body>
@@ -886,14 +892,14 @@ html,body{background:#000;}
   <div class="ff-foot-inner">
 
     <div class="fx-top">
-      <h2 class="fx-title">Love at<br>first bite.</h2>
+      <a href="#top" class="fx-logo" aria-label="Ferretti &amp; Figlia, back to top">
+        <img src="assets/logo-ff-white.webp" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817" loading="lazy" decoding="async">
+      </a>
     </div>
 
     <div class="fx-grid">
       <div class="fx-brand">
-        <a href="#top" class="fx-logo" aria-label="Ferretti &amp; Figlia, back to top">
-          <img src="assets/logo-ff-white.webp" alt="Ferretti and Figlia — Carlton, Melbourne — Warm bread warm hearts — Est. 1996" width="1177" height="817" loading="lazy" decoding="async">
-        </a>
+        <h2 class="fx-title">Love at<br>first bite.</h2>
       </div>
 
       <div class="fx-card"><i class="glint" aria-hidden="true"></i>
