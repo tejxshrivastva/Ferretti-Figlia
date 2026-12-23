@@ -34,10 +34,12 @@ async function boot() {
   let W = 1, H = 1, visH = 1, ppu = 1, bx = 0, by = 0, sizePx = 200, started = false, t0 = 0;
   // where it lives: in the middle of the logo's arch, between "AND" and "Carlton, Melbourne", tucked behind the lettering
   function place() {
-    const narrow = W / H < 0.85;
-    sizePx = clamp(narrow ? W * 0.3 : H * 0.23, 100, 380);
-    // on wide screens the logo sits in the middle of the right half (see index.html), so the cupcake moves with it
-    bx = W * (narrow ? 0.52 : W >= 900 ? 0.74 : 0.515); by = H * (narrow ? 0.775 : 0.61);
+    // measured from the logo picture itself, so the cupcake stays in the same spot of its arch wherever the logo is and however big it is
+    const lg = hero.querySelector('.hero-logo img');
+    const lw = lg ? lg.offsetWidth : W * 0.5, lh = lg ? lg.offsetHeight : lw * 0.694;
+    const lx = lg ? lg.offsetLeft : (W - lw) / 2, ly = lg ? lg.offsetTop : H - lh;
+    sizePx = clamp(lw * 0.3, 100, 400);
+    bx = lx + lw * 0.534; by = ly + lh * 0.268;
   }
   function resize() {
     const r = hero.getBoundingClientRect();
@@ -51,6 +53,7 @@ async function boot() {
   }
   new ResizeObserver(resize).observe(hero);
   resize();
+  const lgi = hero.querySelector('.hero-logo img'); if (lgi && !lgi.complete) lgi.addEventListener('load', place, { once: true });
 
   // the drag: x/y are the offset from its place in pixels
   const off = { x: 0, y: 0, vx: 0, vy: 0 }, drag = { on: false, id: -1, sx: 0, sy: 0, ox: 0, oy: 0 };

@@ -668,7 +668,7 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 /* Hero layout: a small logo bottom-left, and the six links as a staircase of boxes top-right (3 + 2 + 1).
    No fill behind the boxes, only fine white lines. The floating pill header takes over once the hero has scrolled away. */
 .hero-logo{justify-content:center;padding:calc(var(--head) + calc(12px*var(--u))) var(--gutter) clamp(calc(16px*var(--u)),3.5vh,calc(40px*var(--u)));}
-.hero-logo img{width:clamp(calc(300px*var(--u)),44vw,calc(860px*var(--u)));}
+.hero-logo img{width:clamp(calc(300px*var(--u)),48vw,calc(940px*var(--u)));}
 @media(max-width:600px){.hero-logo img{width:min(90vw,calc(420px*var(--u)));}}
 .hero-nav{--cw:clamp(calc(88px*var(--u)),7.6vw,calc(170px*var(--u)));--ch:var(--cw);--line:rgba(255,255,255,.55);
   position:absolute;top:0;right:0;z-index:3;display:grid;grid-template-columns:repeat(3,var(--cw));grid-auto-rows:var(--ch);font-family:var(--ui);}
@@ -880,7 +880,7 @@ img,canvas{-webkit-user-select:none;user-select:none;}
 @media(prefers-reduced-motion:reduce){.cell-glint{display:none;}}
 
 /* on wide screens the hero logo (and the cupcake in it) sits in the middle of the right half: halfway between the centre and the right edge */
-@media(min-width:900px){.hero-logo{padding-left:50%;padding-right:5vw;}}
+@media(min-width:900px){.hero-logo{padding-left:45.4vw;padding-right:6.6vw;}}
 </style>
 </head>
 <body>
@@ -1444,7 +1444,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 document.addEventListener('dragstart',function(e){var t=e.target;if(t&&t.closest&&t.closest('img,a,canvas,svg'))e.preventDefault();});
 </script>
 <!-- bundle:start -->
-<script type="module" crossorigin src="assets/dist/app-3V6DKNEA.js"></script>
+<script type="module" crossorigin src="assets/dist/app-BHNKBTN3.js"></script>
 <link rel="modulepreload" href="assets/dist/chunks/chunk-336HC7DT.js">
 <!-- bundle:end -->
 <script>
