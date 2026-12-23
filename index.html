@@ -786,6 +786,10 @@ html,body{background:#000;}
 /* each product row sits in the vertical middle of the screen when it is snapped to (on a phone, where a row is taller than the screen, it still snaps at its top) */
 .cat-block{scroll-snap-align:center;scroll-margin-top:0;}
 @media(max-width:760px){.cat-block{scroll-snap-align:start;scroll-margin-top:calc(80px*var(--u));}}
+
+/* the little cupcake on the hero: its canvas sits under the logo (z 2) and over the photos; you can drag it, and it springs back */
+.hero-cup{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block;}
+.hero{touch-action:pan-y;}
 </style>
 </head>
 <body>
@@ -817,6 +821,7 @@ html,body{background:#000;}
       <div class="hs" style="--i:9"><img data-n="10" alt="" width="1672" height="941" decoding="async"></div>
     </div>
     <div class="hero-shade"></div>
+    <canvas class="hero-cup" aria-hidden="true"></canvas>
     <div class="hero-veil" aria-hidden="true"></div>
     <nav class="hero-nav" aria-label="Main">
       <a href="#vetrina">La Vetrina</a>
@@ -1209,11 +1214,11 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
     pill.style.opacity='1';pill.style.width=a.offsetWidth+'px';pill.style.transform='translateX('+a.offsetLeft+'px)';
   }
   /* the hero has its own staircase of links, so the floating pill stays hidden through the hero and La Vetrina, and first appears when the section after them is reached */
-  var hero=document.getElementById('top'),rv=document.getElementById('vetrina'),heroEnd=0;
+  var hero=document.getElementById('top'),rv=document.getElementById('vetrina'),ftr=document.querySelector('.ff-foot'),heroEnd=0;
   function measureHero(){heroEnd=hero?hero.offsetHeight-8:0;}
   var scrolled=null,shown=null;
   function onScroll(){
-    var y=window.scrollY,s=y>4,sh=rv?rv.getBoundingClientRect().bottom<=8:y>heroEnd;   // the pill starts at the section AFTER La Vetrina
+    var y=window.scrollY,s=y>4,sh=(rv?rv.getBoundingClientRect().bottom<=8:y>heroEnd) && !(ftr && ftr.getBoundingClientRect().top<innerHeight*0.6);   // the pill starts at the section AFTER La Vetrina, and is gone again on the footer page
     if(s!==scrolled){scrolled=s;head.classList.toggle('is-scrolled',s);}
     if(sh!==shown){shown=sh;head.classList.toggle('is-shown',sh);if(sh)movePill();}
   }
@@ -1255,7 +1260,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   var Q=function(s){return [].slice.call(document.querySelectorAll(s));};
   var layers=[];
   function add(sel,k){Q(sel).forEach(function(el){layers.push({el:el,k:k,y:0,vis:false});});}
-  add('.hero-bg',0.30);add('.hero-logo',-0.10);add('.hero-nav',-0.05);
+  add('.hero-bg',0.30);add('.hero-logo',-0.10);add('.hero-nav',-0.05);add('.hero-cup',-0.06);
   add('.what-head',-0.05);add('.cat-block-head',-0.035);add('.fx-title',0.06);add('.fx-grid',0.03);
   var hero=document.getElementById('top'),veil=document.querySelector('.hero-veil'),river=document.getElementById('vetrina'),rq=document.querySelector('.river-quotes'),foot=document.querySelector('.ff-foot-inner'),footEl=document.querySelector('.ff-foot');
   if(!layers.length)return;
@@ -1284,7 +1289,7 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 })();
 </script>
 <!-- bundle:start -->
-<script type="module" crossorigin src="assets/dist/app-GPN6LSMA.js"></script>
+<script type="module" crossorigin src="assets/dist/app-U2NQXPWQ.js"></script>
 <link rel="modulepreload" href="assets/dist/chunks/chunk-336HC7DT.js">
 <!-- bundle:end -->
 <script>
