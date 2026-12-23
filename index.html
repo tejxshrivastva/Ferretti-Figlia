@@ -884,6 +884,9 @@ img,canvas{-webkit-user-select:none;user-select:none;}
 
 /* on wide screens the heading runs on one line; on narrow ones it breaks after "recipe" */
 @media(min-width:1000px){.what-head h2{white-space:nowrap;max-width:none;}.what-head h2 br{display:none;}}
+
+/* where the faces sit in each wide photo, so a narrow screen crops around them */
+.hs:nth-child(1){--px:53%;}.hs:nth-child(2){--px:33%;}.hs:nth-child(3){--px:54%;}.hs:nth-child(4){--px:78%;}.hs:nth-child(5){--px:72%;}.hs:nth-child(6){--px:64%;}.hs:nth-child(7){--px:67%;}.hs:nth-child(8){--px:22%;}.hs:nth-child(9){--px:22%;}.hs:nth-child(10){--px:50%;}
 </style>
 </head>
 <body>
@@ -1349,7 +1352,9 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   /* hero slideshow: slide 1 is in the page; the other nine are fetched once the page has loaded and the browser is idle (a phone gets the narrow crops),
      and the animation pauses while the hero is scrolled out of view */
   var hero=document.getElementById('top'),imgs=[].slice.call(document.querySelectorAll('.hs img[data-n]'));
-  function load(){var m=matchMedia('(max-width:600px)').matches;imgs.forEach(function(im){im.src='assets/hero/h'+im.dataset.n+(m?'-m':'')+'.webp';});}
+  var mq=matchMedia('(max-width:600px)'),ready=false;
+  function load(){ready=true;var m=mq.matches;imgs.forEach(function(im){var s='assets/hero/h'+im.dataset.n+(m?'-m':'')+'.webp';if(im.getAttribute('src')!==s)im.src=s;});}
+  if(mq.addEventListener)mq.addEventListener('change',function(){if(ready)load();});
   function later(){(window.requestIdleCallback||function(f){setTimeout(f,600);})(load,{timeout:3000});}
   if(document.readyState==='complete')later();else addEventListener('load',later);
   if(hero&&'IntersectionObserver' in window)new IntersectionObserver(function(es){hero.classList.toggle('is-off',!es[0].isIntersecting);}).observe(hero);

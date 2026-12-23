@@ -9,7 +9,7 @@ SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'hero')
 os.makedirs(OUT, exist_ok=True)
 # where the face(s) sit across the picture (0 = left edge, 1 = right edge), so the phone crop keeps them
-FOCUS = [.52, .38, .55, .70, .66, .60, .62, .30, .30, .50]
+FOCUS = [.52, .38, .53, .70, .66, .60, .62, .30, .30, .50]
 
 files = sorted(glob.glob(os.path.join(SRC, '*.webp')))
 assert len(files) == len(FOCUS), f'expected {len(FOCUS)} images, found {len(files)}'
