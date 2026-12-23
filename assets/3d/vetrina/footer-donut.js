@@ -1,4 +1,4 @@
-// The heart donut in the footer, drawn live in 3D. It turns slowly like a turntable and floats by itself, leans toward the pointer when you come near it, spins once
+// The heart donut in the footer, drawn live in 3D. It wobbles very gently, gives one swift turn every few seconds, leans toward the pointer when you come near it, spins once
 // when you click it, and can be dragged (it stretches like elastic and springs back; the drag itself is in index.html).
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -62,7 +62,7 @@ async function boot() {
   // ---- life: pointer lean, click spin, drag lean ----
   let vis = true, raf = 0, prev = 0, sec = 0, held = false;
   new MutationObserver(() => { held = host.classList.contains('is-held'); lastX = null; vx = 0; wake(); }).observe(host, { attributes: true, attributeFilter: ['class'] });
-  let tx = 0, ty = 0, lx = 0, ly = 0, turn = 0, near = 0;                  // where the pointer is relative to the donut (-1..1) and the smoothed lean
+  let tx = 0, ty = 0, lx = 0, ly = 0, near = 0, nextSpin = 3.5;                  // where the pointer is relative to the donut (-1..1) and the smoothed lean
   let spinT = -1;                                      // time into a click spin (s), -1 = none
   let dragLean = 0, lastX = null, vx = 0;
   new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) wake(); }).observe(foot);
@@ -87,16 +87,16 @@ async function boot() {
     vx *= Math.pow(0.02, dt); dragLean += ((held ? clamp(vx / 14, -1, 1) : 0) - dragLean) * Math.min(1, dt * 8);
     let spin = 0;
     if (spinT >= 0) {                                   // a full turn with a small overshoot at the end
-      spinT += dt; const k = clamp(spinT / 1.0, 0, 1), e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
+      spinT += dt; const k = clamp(spinT / 0.8, 0, 1), e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
       spin = e * Math.PI * 2; if (k >= 1) spinT = -1;
     }
     const calm = reduced ? 0 : 1;
-    // it turns like a turntable (a full turn every ~9 s, a touch faster while you point at it), tipped a little toward us so we see its top, with a lazy nod, a tiny float and breath
-    turn += dt * calm * (0.7 + 0.5 * near);
-    wob.rotation.y = turn + lx * 0.4 + spin;
-    wob.rotation.x = 0.26 + calm * Math.sin(sec * 0.5 + 1) * 0.06 + ly * 0.3;
-    wob.rotation.z = calm * Math.sin(sec * 0.6 + 2) * 0.04 - dragLean * 0.3;
-    wob.position.y = -0.01 * visH + calm * Math.sin(sec * 0.9) * 0.05;
+    // mostly still, with a very gentle wobble; every few seconds it gives one swift turn
+    if (!reduced && !held && spinT < 0 && sec >= nextSpin) { spinT = 0; nextSpin = sec + 6 + Math.random() * 3; }
+    wob.rotation.y = calm * Math.sin(sec * 0.9) * 0.1 + lx * 0.4 + spin;
+    wob.rotation.x = 0.2 + calm * Math.sin(sec * 0.7 + 1) * 0.04 + ly * 0.3;
+    wob.rotation.z = calm * Math.sin(sec * 0.8 + 2) * 0.03 - dragLean * 0.3;
+    wob.position.y = -0.01 * visH + calm * Math.sin(sec * 1.0) * 0.03;
     const breath = 1 + calm * Math.sin(sec * 1.1) * 0.012;
     faceUp.scale.set(breath, breath, breath);
     renderer.render(scene, camera);
