@@ -230,9 +230,9 @@ function boot() {
     if (structured) {
       // A hexagonal lattice of spots above and below the text, the same above and below (so the whole thing is symmetric), and never over the words.
       // The spacing comes from how wide a dish can get on this screen, so the dishes never touch each other or the edges.
-      const Dmax = (narrow ? Math.min(0.27 * W, 0.14 * H) : 0.19 * W) * 0.98;           // the widest a dish gets, in pixels
+      const Dmax = (narrow ? Math.min(0.21 * W, 0.112 * H) : 0.19 * W) * 0.98;       // phones: smaller dishes, so many more fit on one screen           // the widest a dish gets, in pixels
       const R = Dmax / 2, safe = 8;
-      const cols = Math.max(2, Math.floor((W - 2 * safe - Dmax) / (Dmax * 1.18)) + 1);
+      const cols = Math.max(2, Math.floor((W - 2 * safe - Dmax) / (Dmax * (narrow ? 1.14 : 1.18))) + 1);
       const sx = (W - 2 * safe - Dmax) / (cols - 1), dy = sx * 0.72;
       const y0 = hh + R + 10, yMax = H / 2 - R * 0.8;
       const rows = Math.max(1, Math.floor((yMax - y0) / dy) + 1);
@@ -257,7 +257,7 @@ function boot() {
       }
       for (const i of order) placed.push(grid[i]);
       spots = placed;
-      MAXV = reduced ? spots.length : Math.max(6, Math.round(spots.length * 0.62));
+      MAXV = reduced ? spots.length : Math.max(6, Math.round(spots.length * (narrow ? 0.9 : 0.62)));   // phones: nearly every spot holds a dish at a time
     } else {
       const R0 = 0.135 * H;                                // a dish's rough on-screen radius at the middle depth
       const rnd = i => frac(Math.sin(i * 127.1 + 311.7) * 43758.5453);
