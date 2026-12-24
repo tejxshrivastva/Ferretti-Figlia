@@ -664,6 +664,8 @@ html.wd-on .wd-pre:not(.wd-in) .wd{opacity:0;transform:translateY(.6em);}
 .hs:nth-child(1){--ox:40%;--oy:40%;}.hs:nth-child(2){--ox:35%;--oy:35%;}.hs:nth-child(3){--ox:55%;--oy:45%;}.hs:nth-child(4){--ox:70%;--oy:40%;}.hs:nth-child(5){--ox:50%;--oy:40%;}
 .hs:nth-child(6){--ox:60%;--oy:40%;}.hs:nth-child(7){--ox:60%;--oy:45%;}.hs:nth-child(8){--ox:45%;--oy:35%;}.hs:nth-child(9){--ox:40%;--oy:40%;}.hs:nth-child(10){--ox:50%;--oy:50%;}
 .hero.is-off .hs{animation-play-state:paused;}
+/* the portrait hero photos (phones and any window taller than it is wide) are already framed for a tall screen: centre them */
+@media(max-aspect-ratio:1/1),(max-width:600px){.hs img{object-position:50% 50%;}}
 @media(prefers-reduced-motion:reduce){.hs{animation:none;}.hs:first-child{opacity:1;}}
 /* Hero layout: a small logo bottom-left, and the six links as a staircase of boxes top-right (3 + 2 + 1).
    No fill behind the boxes, only fine white lines. The floating pill header takes over once the hero has scrolled away. */
@@ -982,7 +984,7 @@ img,canvas{-webkit-user-select:none;user-select:none;}
   <!-- Hero -->
   <section id="top" class="hero">
     <div class="hero-bg">
-      <div class="hs" style="--i:0"><picture><source media="(max-width:600px)" srcset="assets/hero/h1-m.webp"><img src="assets/hero/h1.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async"></picture></div>
+      <div class="hs" style="--i:0"><picture><source media="(max-aspect-ratio:1/1),(max-width:600px)" srcset="assets/hero/h1-m.webp?v=2"><img src="assets/hero/h1.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async"></picture></div>
       <div class="hs" style="--i:1"><img data-n="2" alt="" width="1672" height="941" decoding="async"></div>
       <div class="hs" style="--i:2"><img data-n="3" alt="" width="1672" height="941" decoding="async"></div>
       <div class="hs" style="--i:3"><img data-n="4" alt="" width="1672" height="941" decoding="async"></div>
@@ -1441,8 +1443,8 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
   /* hero slideshow: slide 1 is in the page; the other nine are fetched once the page has loaded and the browser is idle (a phone gets the narrow crops),
      and the animation pauses while the hero is scrolled out of view */
   var hero=document.getElementById('top'),imgs=[].slice.call(document.querySelectorAll('.hs img[data-n]'));
-  var mq=matchMedia('(max-width:600px)'),ready=false;
-  function load(){ready=true;var m=mq.matches;imgs.forEach(function(im){var s='assets/hero/h'+im.dataset.n+(m?'-m':'')+'.webp';if(im.getAttribute('src')!==s)im.src=s;});}
+  var mq=matchMedia('(max-aspect-ratio:1/1),(max-width:600px)'),ready=false;   /* portrait photos on phones and in any window taller than it is wide */
+  function load(){ready=true;var m=mq.matches;imgs.forEach(function(im){var s='assets/hero/h'+im.dataset.n+(m?'-m.webp?v=2':'.webp');if(im.getAttribute('src')!==s)im.src=s;});}
   if(mq.addEventListener)mq.addEventListener('change',function(){if(ready)load();});
   function later(){(window.requestIdleCallback||function(f){setTimeout(f,600);})(load,{timeout:3000});}
   if(document.readyState==='complete')later();else addEventListener('load',later);
