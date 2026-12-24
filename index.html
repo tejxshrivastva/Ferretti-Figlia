@@ -292,6 +292,9 @@ html.is-pdp{scroll-snap-type:none !important;}
 
 .cat-block{scroll-snap-align:start;scroll-margin-top:calc(80px*var(--u));}
 @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none;}}
+/* A footer taller than the screen (phones, tablets, narrow windows) is one big snap area, not a top marker plus a bottom marker: with only those two stops a
+   small swipe from the top of the footer jumped straight to its end. As one area taller than the screen the page scrolls freely through it. */
+@media(max-width:1100px),(max-aspect-ratio:1/1){.ff-foot .snap{display:none;}.ff-foot{scroll-snap-align:start;scroll-snap-stop:normal;}}
 
 /* Header: Lemon bar, 64px, logo left, links, buttons right (v0 nav-bar). A hairline appears once the page scrolls. */
 :root{--head:calc(48px*var(--u));}
@@ -851,6 +854,12 @@ html,body{background:#000;}
   --sh:rgba(255,255,255,.3);--sh-fr:rgba(255,255,255,.08);
   transition:transform .3s cubic-bezier(.2,.7,.2,1),background .3s ease,border-color .3s ease,box-shadow .3s ease;}
 .fx-cta .fx-btn>*:not(.glint){position:relative;z-index:1;}
+/* "Add to order" on a product page: the same glass outline button as the footer's (outline, uppercase, travelling shine, lift and glow on hover) */
+.pdp-add,.pdp-add:hover{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:calc(8px*var(--u));width:100%;height:calc(46px*var(--u));padding:0 calc(22px*var(--u));border:calc(1.5px*var(--u)) solid rgba(255,255,255,.55);border-radius:calc(999px*var(--u));background:transparent;color:#ffffff;font-size:calc(13.5px*var(--u));font-weight:500;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;--sh:rgba(255,255,255,.3);--sh-fr:rgba(255,255,255,.08);
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),background .3s ease,border-color .3s ease,box-shadow .3s ease;}
+.pdp-add>*:not(.glint){position:relative;z-index:1;}
+.pdp-add:hover{transform:translateY(calc(-3px*var(--u)));background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.95);box-shadow:0 0 calc(22px*var(--u)) rgba(255,255,255,.28),inset 0 0 calc(14px*var(--u)) rgba(255,255,255,.08);}
+.pdp-step{height:calc(46px*var(--u));border:calc(1.5px*var(--u)) solid rgba(255,255,255,.55);background:transparent;}
 .fx-cta .fx-btn:hover{transform:translateY(calc(-3px*var(--u)));background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.95);box-shadow:0 0 calc(22px*var(--u)) rgba(255,255,255,.28),inset 0 0 calc(14px*var(--u)) rgba(255,255,255,.08);}
 @media(max-width:1100px){.fx-cta{align-items:center;width:100%;}.fx-cta .fx-btn,.fx-cta .fx-btn:hover{width:min(100%,calc(320px*var(--u)));justify-content:center;}}
 
@@ -973,8 +982,8 @@ img,canvas{-webkit-user-select:none;user-select:none;}
   <nav class="ff-nav" aria-label="Main">
     <a href="#top" data-spy="top">Home</a>
     <a href="#vetrina" data-spy="vetrina">La Vetrina</a>
-    <a href="#cat-pasticceria" data-spy="cat-pasticceria">Pasticceria</a>
     <a href="#cat-torte" data-spy="cat-torte">Torte</a>
+    <a href="#cat-pasticceria" data-spy="cat-pasticceria">Pasticceria</a>
     <a href="#cat-speciali" data-spy="cat-speciali">Speciali</a>
     <a href="#cat-cucina" data-spy="cat-cucina">Cucina</a>
   </nav>
@@ -1001,8 +1010,8 @@ img,canvas{-webkit-user-select:none;user-select:none;}
     <i class="glint sec-glint" aria-hidden="true" style="--d:2.4s"></i>
     <nav class="hero-nav" aria-label="Main">
       <a href="#vetrina"><i class="glint cell-glint" aria-hidden="true" style="--d:0.4s"></i>La Vetrina</a>
-      <a href="#cat-pasticceria"><i class="glint cell-glint" aria-hidden="true" style="--d:1.9s"></i>Pasticceria</a>
       <a href="#cat-torte"><i class="glint cell-glint" aria-hidden="true" style="--d:3.2s"></i>Torte</a>
+      <a href="#cat-pasticceria"><i class="glint cell-glint" aria-hidden="true" style="--d:1.9s"></i>Pasticceria</a>
       <a href="#top"><i class="glint cell-glint" aria-hidden="true" style="--d:4.7s"></i>Home</a>
       <a href="#cat-speciali"><i class="glint cell-glint" aria-hidden="true" style="--d:2.6s"></i>Speciali</a>
       <a href="#cat-cucina"><i class="glint cell-glint" aria-hidden="true" style="--d:5.5s"></i>Cucina</a>
@@ -1032,8 +1041,8 @@ img,canvas{-webkit-user-select:none;user-select:none;}
         </div>
       </div>
       <nav class="cat-chips" aria-label="Counters">
-        <a href="#cat-pasticceria" class="chip"><span class="no">01</span><b>Pasticceria</b><span class="sub">Pastries · 6 pieces</span><span class="arw" aria-hidden="true">→</span></a>
-        <a href="#cat-torte" class="chip"><span class="no">02</span><b>Torte</b><span class="sub">Cakes · 8 pieces</span><span class="arw" aria-hidden="true">→</span></a>
+        <a href="#cat-torte" class="chip"><span class="no">01</span><b>Torte</b><span class="sub">Cakes · 8 pieces</span><span class="arw" aria-hidden="true">→</span></a>
+        <a href="#cat-pasticceria" class="chip"><span class="no">02</span><b>Pasticceria</b><span class="sub">Pastries · 6 pieces</span><span class="arw" aria-hidden="true">→</span></a>
         <a href="#cat-speciali" class="chip"><span class="no">03</span><b>Speciali</b><span class="sub">Signatures · 4 pieces</span><span class="arw" aria-hidden="true">→</span></a>
         <a href="#cat-cucina" class="chip"><span class="no">04</span><b>Cucina</b><span class="sub">Bread &amp; kitchen · 6 pieces</span><span class="arw" aria-hidden="true">→</span></a>
       </nav>
@@ -1546,14 +1555,14 @@ document.querySelectorAll('.what,.ff-foot').forEach(function(sec){
 document.addEventListener('dragstart',function(e){var t=e.target;if(t&&t.closest&&t.closest('img,a,canvas,svg'))e.preventDefault();});
 </script>
 <!-- bundle:start -->
-<script type="module" crossorigin src="assets/dist/app-TADOEUGY.js"></script>
-<link rel="modulepreload" href="assets/dist/chunks/chunk-336HC7DT.js">
+<script type="module" crossorigin src="assets/dist/app-7UJDV7B4.js"></script>
+<link rel="modulepreload" href="assets/dist/chunks/chunk-2FNT3YPO.js">
 <!-- bundle:end -->
 <script>
 /* Shine: each glass card plays its shine when it comes into view, and again every time it comes back into view */
 (function(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
-  var SEL='.prod,.fx-card,.fx-cta .fx-btn', seen=new WeakSet();
+  var SEL='.prod,.fx-card,.fx-cta .fx-btn,.pdp-add', seen=new WeakSet();
   var io=new IntersectionObserver(function(es){
     es.forEach(function(e){
       var el=e.target;

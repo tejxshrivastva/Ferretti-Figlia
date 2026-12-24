@@ -48,7 +48,7 @@ function controlHTML(id, style) {
   if (style === 'pdp') {
     return qty
       ? '<span class="pdp-step"><button type="button" data-dec="' + id + '" aria-label="Remove one">−</button><span>' + qty + ' in your order</span><button type="button" data-inc="' + id + '" aria-label="Add one">+</button></span>'
-      : '<button type="button" class="pdp-add" data-add="' + id + '">Add to order</button>';
+      : '<button type="button" class="pdp-add" data-add="' + id + '"><i class="glint" aria-hidden="true"></i><span>Add to order</span></button>';
   }
   return qty
     ? '<span class="stepper"><button type="button" data-dec="' + id + '" aria-label="Remove one">−</button><span>' + qty + '</span><button type="button" data-inc="' + id + '" aria-label="Add one">+</button></span>'
@@ -358,7 +358,7 @@ updateCart();
 document.querySelector('[data-ff-order]')?.addEventListener('click', () => {
   const sum = document.querySelector('.cart-summary');
   if (!dock.hidden && sum) sum.click();
-  else location.hash = '#cat-pasticceria';
+  else location.hash = '#cat-torte';
 });
 
 // the dishes in the cards are live 3D models (one shared renderer, loaded lazily as cards come into view)

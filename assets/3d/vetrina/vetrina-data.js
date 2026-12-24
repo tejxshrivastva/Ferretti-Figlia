@@ -10,8 +10,8 @@ export const BASE3D = new URL('assets/3d/', document.baseURI).href;
 export const scaleU = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
 
 export const CATS = [
-  { key: 'pasticceria', label: 'Pasticceria', en: 'Pastries' },
   { key: 'torte', label: 'Torte', en: 'Cakes' },
+  { key: 'pasticceria', label: 'Pasticceria', en: 'Pastries' },
   { key: 'speciali', label: 'Speciali', en: 'Signatures' },
   { key: 'cucina', label: 'Cucina', en: 'Bread & Kitchen' }
 ];
